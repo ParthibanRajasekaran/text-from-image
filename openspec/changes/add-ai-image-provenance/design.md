@@ -72,18 +72,22 @@ Both walkers return `{ signals, warnings, error? }` and never throw. A shared ru
 
 ### 5. C2PA: a small reader, no signature work
 
-A hand-written JUMBF box reader finds the manifest store. The details below are working assumptions drawn from the C2PA specification and from review of this design. They have not been checked against real files. Task 1.1 confirms each one before any reader is written:
+A hand-written JUMBF box reader finds the manifest store. Task 1.1 checked the layout against the C2PA specification (2.2 and 2.5) and against three real JPEG files from the `contentauth/c2pa-rs` test fixtures (`C.jpg`, `CA.jpg`, `CACA.jpg`). Read here as: confirmed on real files, confirmed in the specification only, or not confirmed.
 
-- **JPEG:** each `APP11` segment holds `JP` (`0x4A50`), a 2-byte box instance number, a 4-byte sequence number, then box data. Fragments are grouped by instance number and ordered by sequence number. Continuation fragments repeat the 8-byte box header, which is stripped. A box length of 1 means an extended length field follows.
-- **PNG:** the `caBX` chunk holds the JUMBF data directly.
-- **Actions:** read assertions whose label starts with `c2pa.actions` (including `c2pa.actions.v2`), and read `digitalSourceType` from each action and from action templates. Only the active manifest is read, taken to be the last manifest in the manifest store (task 1.1 confirms this). Ingredient manifests are ignored and noted as `ingredients_not_scanned`.
+- **JPEG (confirmed on real files):** each `APP11` segment payload starts with `JP` (`0x4A50`), a 2-byte box instance number, a 4-byte sequence number, then box data. In all three files the instance number is the same for every fragment and the sequence numbers run 1 to N with no gaps. Fragments are grouped by instance number and ordered by sequence number. Every continuation fragment repeats the first fragment's 8-byte `LBox`/`TBox` header; the repeat is stripped, and a fragment whose repeated header differs makes the manifest unreadable. The C2PA text itself only says `APP11` segments per ISO/IEC 18477-3 and ISO 19566-5, so the field layout rests on these files, not on C2PA wording.
+- **Extended box length (not confirmed):** no sample used an `LBox` of 1 and the C2PA text does not mention it. The reader treats it as unreadable until a fixture shows otherwise.
+- **PNG (specification only):** the `caBX` chunk is ancillary, private and not safe to copy, and version 2.5 says it shall precede `IDAT`. No real PNG carrying a manifest was found, so that the chunk holds the JUMBF data directly is not confirmed on a real file. The reader accepts `caBX` anywhere and relies on built fixtures for tests.
+- **Active manifest (confirmed in the specification, section 15.5):** the last manifest superbox in the manifest store is the active one. In `CACA.jpg` the store holds two manifests and the last one points at the first through a `self#jumbf=` reference.
+- **Ingredients (corrected):** ingredient manifests may be embedded in the same store and are referenced by hashed JUMBF URI, but an ingredient assertion does not always bring its manifest along (`CA.jpg`). Ingredient manifests are never read, and their presence is noted as `ingredients_not_scanned`.
+- **Actions (confirmed on real files and in the specification):** `C.jpg` and `CA.jpg` use the label `c2pa.actions` and `CACA.jpg` uses `c2pa.actions.v2`. `digitalSourceType` appears in each action and, for version 2, in action templates. Values are full URIs: IPTC terms under `http://cv.iptc.org/newscodes/digitalsourcetype/` and C2PA terms under `http://c2pa.org/digitalsourcetype/` (`empty` and `trainedAlgorithmicData`). `C.jpg` carries `http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia`, which is not an AI claim and makes a useful fixture.
+- **Legacy form (not tested):** older files may carry a bare string such as `c2pa.trainedAlgorithmicData`. Under the exact full-URI rule it is not an AI claim, which is a false negative and not a false claim.
 - The reader extracts source type values only. It does not extract `claim_generator`, certificates or signatures.
 
 A small CBOR reader decodes only what is needed. It is about 100 lines and iterative with an explicit stack (no recursion). It enforces depth 32, an element budget and the 1 MiB manifest size, accepts definite and indefinite lengths, skips tags, and builds only null-prototype objects while ignoring `__proto__` keys. Any violation makes that signal unreadable, never a thrown error.
 
 *Alternatives rejected:* `@contentauth/c2pa-node` (native binaries, a Node 22 requirement reported by its README, and a licence stated at repo level but not in the package README, so unverified); `cbor` or `cbor-x` (extra dependency surface, and neither lets us enforce our own step budget on hostile input).
 
-If any layout assumption proves wrong, the reader reports the manifest as unreadable. It never guesses a claim.
+Where a layout detail is not confirmed (extended box length, PNG `caBX` on a real file), the reader reports the manifest as unreadable. It never guesses a claim.
 
 ### 6. XMP and text chunks: a small tokenizer, no XML parser
 
@@ -93,7 +97,10 @@ If any layout assumption proves wrong, the reader reports the manifest as unread
 - A small tokenizer reads `xmlns:` declarations and accepts any prefix bound to `http://iptc.org/std/Iptc4xmpExt/2008-02-29/`, so a different prefix still matches. It reads `DigitalSourceType` as an attribute value, as element text, or as an `rdf:resource` attribute, and applies the spec's exact full-URI match. It also reads `dcterms:provenance` for the remote-manifest note.
 - *Cost, stated plainly:* without a real XML parser, unusual constructs (character entities in the URI, ExtendedXMP, exotic encodings) can be missed. That is a false negative, never a false claim, and `conclusive` is always false.
 - PNG text: `tEXt` (Latin-1), `zTXt` and compressed `iTXt` (UTF-8), inflated with `zlib.inflateSync` and its `maxOutputLength` option set to 1 MiB. Hitting the cap makes the chunk unreadable. `JSON.parse` of a generator payload is wrapped in `try`/`catch`; a parse failure means the chunk is not a signal.
-- Generator recognition follows the spec: `prompt` is a JSON object where every value is an object with `class_type`; `workflow` is a JSON object with a `nodes` array; `parameters` contains both `Steps:` and `Sampler:`.
+- Generator recognition follows the spec: `prompt` is a JSON object where every value is an object with `class_type`; `workflow` is a JSON object with a `nodes` array; `parameters` contains both `Steps:` and `Sampler:`. Task 1.1 checked these against the generators' source (no real generator images were found):
+  - **ComfyUI:** `SaveImage` writes `prompt` as the JSON of the API-format dictionary, and the server rejects a node without `class_type`, so every node in a ComfyUI-written `prompt` has one. `workflow` is added from the frontend's extra data, so `prompt` alone is normal for API submissions, and either chunk may appear alone. The `nodes` array in `workflow` was not checked against a real file. `--disable-metadata` writes neither chunk.
+  - **Automatic1111:** the key is `parameters`. It is written as `tEXt`, or as uncompressed `iTXt` when the text is not Latin-1, so the reader accepts both. A genuine value is the prompt, an optional negative prompt line, then a settings line starting `Steps:` and normally containing `Sampler:`. `Sampler:` is left out when its value is empty, so requiring both terms can miss a genuine file. That is a deliberate false negative, never a false claim.
+  - The IPTC XMP namespace is `http://iptc.org/std/Iptc4xmpExt/2008-02-29/`, and IPTC term URIs use `http`, not `https`.
 
 ### 7. Limits as step budgets, not clocks
 
@@ -158,4 +165,5 @@ Additive only. A new command, a new MCP tool and a new export, with no change to
 ## Open Questions
 
 - Whether the help text should label the command experimental.
+- No real PNG with a C2PA manifest and no real ComfyUI or Automatic1111 images were available when task 1.1 ran. Tests use built fixtures for those, and the readers fail safe. If real samples turn up, add them as extra fixtures.
 - ExtendedXMP and WebP support, deferred until someone needs them.
