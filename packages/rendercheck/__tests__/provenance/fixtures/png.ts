@@ -12,7 +12,7 @@ export function pngFixtures(): Fixture[] {
   return [
     { name: 'stripped', fileName: 'photo.png', bytes: simplePng(), expected: { outcome: 'no_provenance_found' } },
     { name: 'gif', fileName: 'photo.gif', bytes: gif, expected: { outcome: 'invalid', reason: 'unsupported format' } },
-    { name: 'empty', fileName: 'photo.png', bytes: new Uint8Array(0), expected: { outcome: 'invalid' } },
+    { name: 'empty', fileName: 'photo.png', bytes: new Uint8Array(0), expected: { outcome: 'invalid', reason: 'empty file' } },
     { name: 'text-named-png', fileName: 'photo.png', bytes: textFile, expected: { outcome: 'invalid', reason: 'unsupported format' } },
     { name: 'png-named-txt', fileName: 'photo.txt', bytes: simplePng(), expected: { outcome: 'no_provenance_found' } },
     {
