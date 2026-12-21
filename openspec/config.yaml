@@ -1,0 +1,77 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Feature in scope: detecting whether an image file is AI generated, exposed
+  through the existing RenderCheck CLI and MCP server (packages/rendercheck).
+
+  v1 is provenance only. It reads signals that a file already carries (C2PA
+  manifests, XMP/IPTC DigitalSourceType, generator metadata in PNG chunks).
+  v1 has no ML classifier, no pixel-level forensics and no watermark decoding.
+  A classifier is a possible v2 and must not be designed into v1.
+
+  Out of scope for v1: screenshots and any image captured from a rendered
+  page. Screenshots lose provenance metadata, so v1 makes no claim about them.
+
+  Hard constraints:
+  - Offline only. No network calls, no uploads, no telemetry, no remote
+    manifest or trust-list fetching. Images never leave the machine.
+  - Honest verdicts. The report has an outcome field with exactly four
+    values: ai_claim_in_metadata, metadata_without_ai_claim,
+    no_provenance_found and invalid. Text about an AI signal says the file
+    "claims" something, never that AI was "detected", "identified" or
+    "flagged", because unsigned metadata can be added to any image. The tool
+    must never say an image is "not AI", "real", "authentic" or "verified".
+    Absence of a signal is not evidence, and conclusive is always false.
+    There is no boolean is_ai field.
+  - invalid means the file itself is unusable: empty, unsupported, oversized,
+    or a malformed container with nothing readable. A damaged manifest inside
+    a readable file is not invalid. It is listed as unreadable.
+  - v1 never validates C2PA signatures. Results carry validation:
+    "not_performed" and say "Manifest present, signature not validated."
+    A Validator seam is reserved, with no implementation in v1.
+  - Metadata text from an image is untrusted input that AI agents will read.
+    It goes only in a delimited, truncated, escaped untrusted_data field,
+    never in a summary line.
+  - Exit codes: 0 when a report is produced, 2 for a tool error or an invalid
+    file, 1 only with the opt-in --fail-on flag. Corrupt metadata inside a
+    readable file is listed in the report and does not change the exit code.
+  - Dependencies must be permissively licensed (MIT, Apache-2.0, BSD).
+    No copyleft or non-commercial code, models or weights.
+
+  Writing rules for every artifact: do not use em dashes. The repo bans them
+  in site copy, but npm run check:copy scans only pages, components,
+  src/seo.tsx and README.md, so it does not check openspec/. Check by hand,
+  for example with grep. Do not use marketing claims about accuracy.
+
+rules:
+  proposal:
+    - State what is out of scope, including screenshots and any classifier.
+    - List the exact signals v1 reads and who emits each one.
+    - Name each new dependency with its licence.
+  specs:
+    - Every requirement needs at least one scenario in WHEN/THEN form.
+    - Include scenarios for stripped metadata, unsigned metadata, an invalid
+      manifest, a corrupt file and an unsupported format.
+    - A requirement may not allow any output that claims an image is not AI.
+    - Each scenario must be testable with a fixture file, with no network.
+  design:
+    - Explain how offline operation is guaranteed, not just intended.
+    - Record the CLI exit code for each verdict and why.
+    - Keep CLI and MCP output derived from one shared result type.
+  tasks:
+    - Each task names the scenario it satisfies.
+    - Write the failing test for a scenario before its implementation.
+
+operations:
+  apply:
+    guidance:
+      - Do not run git commit or git push. The user commits.
+      - Stop and ask if a task would add a network call or a dependency
+        with a non-permissive licence.
+      - Before reporting a task as done, run npm run lint at the repo root,
+        and run npm test in packages/rendercheck (and npm run test:offline
+        there when a task touches provenance code).
+  archive:
+    guidance:
+      - Confirm every spec scenario has a passing test before archiving.
