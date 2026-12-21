@@ -7,6 +7,7 @@ export default defineConfig({
     'cypress/index': 'src/cypress/index.ts',
     'cypress/plugin': 'src/cypress/plugin.ts',
     'cli/index': 'src/cli/index.ts',
+    'provenance/index': 'src/provenance/index.ts',
   },
   format: ['cjs', 'esm'],
   dts: true,
