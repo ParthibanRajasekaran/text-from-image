@@ -30,22 +30,31 @@ describe('jpeg fixtures: the set', () => {
 });
 
 describe('jpeg fixtures: hostile XMP', () => {
-  it('xmp-comment has the AI term only inside an XML comment', () => {
+  it('xmp-comment has the AI term exactly once, and only inside an XML comment', () => {
     const p = xmpPacketsOf(byName('xmp-comment').bytes)[0];
-    expect(p).toContain('<!--');
     const term = iptc('trainedAlgorithmicMedia');
-    expect(p.indexOf(term)).toBeGreaterThan(p.indexOf('<!--'));
-    expect(p.indexOf(term)).toBeLessThan(p.indexOf('-->'));
-    expect(p.replace(/<!--[\s\S]*?-->/g, '')).not.toContain(term);
+    const open = p.indexOf('<!--');
+    const close = p.indexOf('-->', open);
+    expect(open).toBeGreaterThan(-1);
+    expect(close).toBeGreaterThan(open);
+    const at = p.indexOf(term);
+    expect(at).toBeGreaterThan(open);
+    expect(at).toBeLessThan(close);
+    expect(p.indexOf(term, at + 1)).toBe(-1);
     expect(byName('xmp-comment').expected.outcome).toBe('no_provenance_found');
   });
 
-  it('xmp-cdata has the AI term only inside a CDATA section', () => {
+  it('xmp-cdata has the AI term exactly once, and only inside a CDATA section', () => {
     const p = xmpPacketsOf(byName('xmp-cdata').bytes)[0];
     const term = iptc('trainedAlgorithmicMedia');
-    expect(p).toContain('<![CDATA[');
-    expect(p.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '')).not.toContain(term);
-    expect(p).toContain(term);
+    const open = p.indexOf('<![CDATA[');
+    const close = p.indexOf(']]>', open);
+    expect(open).toBeGreaterThan(-1);
+    expect(close).toBeGreaterThan(open);
+    const at = p.indexOf(term);
+    expect(at).toBeGreaterThan(open);
+    expect(at).toBeLessThan(close);
+    expect(p.indexOf(term, at + 1)).toBe(-1);
     expect(byName('xmp-cdata').expected.outcome).toBe('no_provenance_found');
   });
 
