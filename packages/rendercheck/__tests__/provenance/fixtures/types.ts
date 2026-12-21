@@ -5,6 +5,8 @@ export interface Expected {
   outcome: Outcome;
   reason?: string;
   warnings?: string[];
+  /** Plain notes the report must carry, such as the remote manifest note. */
+  notes?: string[];
   unreadableSignals?: string[];
   claims?: Array<{ type: 'c2pa' | 'xmp' | 'png-text'; strength: 'unsigned' | 'c2pa_not_validated'; kind: 'generated' | 'composited_or_edited' | 'generator_chunk' }>;
 }
