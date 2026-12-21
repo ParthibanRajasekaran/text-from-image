@@ -119,7 +119,7 @@ The system SHALL treat a source type as an AI claim only when it equals, exactly
 - **THEN** no signal is reported
 
 ### Requirement: Generator text chunks
-The system SHALL treat a PNG text chunk as an AI claim only when its key and value match a known generator format: key `prompt` whose value is a JSON object in which every value is an object with `class_type`, key `workflow` whose value is a JSON object with a `nodes` array, or key `parameters` whose value contains both `Steps:` and `Sampler:`. The system SHALL read `tEXt`, `zTXt` and `iTXt` chunks.
+The system SHALL treat a PNG text chunk as an AI claim only when its key and value match a known generator format: key `prompt` whose value is a JSON object with at least one value, in which every value is an object with `class_type`, key `workflow` whose value is a JSON object with a `nodes` array, or key `parameters` whose value contains both `Steps:` and `Sampler:`. The system SHALL read `tEXt`, `zTXt` and `iTXt` chunks.
 
 #### Scenario: ComfyUI prompt only
 - **WHEN** a PNG carries a `prompt` chunk with ComfyUI node JSON and no `workflow` chunk
@@ -132,6 +132,10 @@ The system SHALL treat a PNG text chunk as an AI claim only when its key and val
 #### Scenario: Parameters chunk in Automatic1111 form
 - **WHEN** a PNG carries a `parameters` chunk containing `Steps: 20, Sampler: Euler`
 - **THEN** the signal is an AI claim
+
+#### Scenario: Empty prompt object
+- **WHEN** a PNG carries a `prompt` chunk whose value is the empty JSON object `{}`
+- **THEN** no signal is reported
 
 #### Scenario: Prompt chunk that is not node JSON
 - **WHEN** a PNG carries a `prompt` chunk whose value is the text `a cat on a sofa`
@@ -328,23 +332,31 @@ The system SHALL apply these limits, counting characters as Unicode code points 
 - **THEN** the total untrusted text is cut to 4,096 characters and `untrusted_data_truncated` is true
 
 ### Requirement: Hostile input is bounded
-The system SHALL stop work on any signal that exceeds a limit and list it in `unreadable_signals`, SHALL stop scanning with the warning `scan_incomplete` when the chunk or segment count limit is reached, and SHALL always finish with a report or a call error without crashing or hanging.
+The system SHALL stop work on any signal that exceeds a limit and list it in `unreadable_signals`, SHALL stop scanning with the warning `scan_incomplete` when a file has more chunks or segments than the limit, and SHALL always finish with a report or a call error without crashing or hanging.
 
 #### Scenario: Decompression bomb
 - **WHEN** a PNG contains a compressed text chunk that would inflate beyond 1 MiB
 - **THEN** inflation stops at 1 MiB and the chunk is listed in `unreadable_signals`
 
 #### Scenario: Deeply nested data
-- **WHEN** a manifest contains data nested 33 levels deep
+- **WHEN** a manifest contains data nested 33 levels deep inside an action
 - **THEN** the manifest is listed in `unreadable_signals`
 
 #### Scenario: Deeply nested boxes
-- **WHEN** a manifest contains boxes nested 17 levels deep
+- **WHEN** a manifest contains boxes nested 17 levels deep, counting the manifest store as level 1 and counting superboxes only
 - **THEN** the manifest is listed in `unreadable_signals`
+
+#### Scenario: Nesting at the limit
+- **WHEN** a manifest contains boxes nested 16 levels deep, counted the same way, and an assertion whose data is 32 levels deep, counting its top-level item as level 1
+- **THEN** the manifest is read normally and is not listed in `unreadable_signals`
 
 #### Scenario: Oversized file
 - **WHEN** the input is larger than 64 MiB
 - **THEN** the outcome is `invalid`, `reason` names the size limit, and the file contents are never read
+
+#### Scenario: Exactly at the chunk limit
+- **WHEN** a PNG has exactly 10,000 chunks in total, counting every chunk, and none is a signal
+- **THEN** the whole file is scanned, no warning is added and the outcome is `no_provenance_found`
 
 #### Scenario: Too many chunks
 - **WHEN** a PNG contains 10,001 text chunks and none of the first 10,000 is a signal

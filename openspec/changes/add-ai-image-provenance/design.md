@@ -62,7 +62,7 @@ Not just by intent. Five layers:
 
 ### 4. Container walkers
 
-Both walkers return `{ signals, warnings, error? }` and never throw. A shared rule decides the outcome of a container error: if at least one signal was read before it, scanning stops, the signals read are kept and the warning `scan_incomplete` is added; if none was read, the result is `invalid` with a reason. Reaching the 10,000 chunk or segment limit always gives `scan_incomplete`, with the outcome following the signals read.
+Both walkers return `{ signals, warnings, error? }` and never throw. A shared rule decides the outcome of a container error: if at least one signal was read before it, scanning stops, the signals read are kept and the warning `scan_incomplete` is added; if none was read, the result is `invalid` with a reason. A file with more than 10,000 chunks or segments gives `scan_incomplete` once the 10,000th has been read, with the outcome following the signals read. A file with exactly 10,000 is scanned in full.
 
 **PNG.** Check the 8-byte signature. Then loop: read the 4-byte length and 4-byte type, reject a length that runs past the end of the file, handle the chunk if it is `tEXt`, `zTXt`, `iTXt` or `caBX`, skip its data and CRC (CRC is not checked, since nothing depends on it), and count it. The first `IEND` ends the image. Any bytes after it become the warning `trailing_data` and are not read. A PNG that ends between chunks without an `IEND` is a container error: signals already read are kept with `scan_incomplete`, and with none read the result is `invalid`.
 
@@ -81,6 +81,8 @@ A hand-written JUMBF box reader finds the manifest store. Task 1.1 checked the l
 - **Ingredients (corrected):** ingredient manifests may be embedded in the same store and are referenced by hashed JUMBF URI, but an ingredient assertion does not always bring its manifest along (`CA.jpg`). Ingredient manifests are never read, and their presence is noted as `ingredients_not_scanned`.
 - **Actions (confirmed on real files and in the specification):** `C.jpg` and `CA.jpg` use the label `c2pa.actions` and `CACA.jpg` uses `c2pa.actions.v2`. `digitalSourceType` appears in each action and, for version 2, in action templates. Values are full URIs: IPTC terms under `http://cv.iptc.org/newscodes/digitalsourcetype/` and C2PA terms under `http://c2pa.org/digitalsourcetype/` (`empty` and `trainedAlgorithmicData`). `C.jpg` carries `http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia`, which is not an AI claim and makes a useful fixture.
 - **Legacy form (not tested):** older files may carry a bare string such as `c2pa.trainedAlgorithmicData`. Under the exact full-URI rule it is not an AI claim, which is a false negative and not a false claim.
+- **Data depth** is counted from the top-level item of an assertion's data as level 1, so an action's `parameters` value already sits three levels down (the assertion map, the `actions` array, the action map). The limit is 32 levels of data in total.
+- **Box depth** is counted from the manifest store as level 1 and counts superboxes only, so leaf boxes never count. A store holding a manifest holding an assertion store is already 3 deep. The limit is 16, so 16 levels are read and 17 are not.
 - The reader extracts source type values only. It does not extract `claim_generator`, certificates or signatures.
 
 A small CBOR reader decodes only what is needed. It is about 100 lines and iterative with an explicit stack (no recursion). It enforces depth 32, an element budget and the 1 MiB manifest size, accepts definite and indefinite lengths, skips tags, and builds only null-prototype objects while ignoring `__proto__` keys. Any violation makes that signal unreadable, never a thrown error.
@@ -117,7 +119,7 @@ Where a layout detail is not confirmed (extended box length, PNG `caBX` on a rea
 
 ### 9. Untrusted text handling
 
-One function, `sanitiseUntrusted`, walks code points, replaces any in Unicode categories Cc, Cf, Co, Cs (lone surrogates included), Zl and Zp (which covers bidi controls, zero-width characters and tag characters) with U+FFFD, then cuts to 512 code points and enforces the 4,096 total. Caps count code points after replacement and before JSON encoding. Each entry is `{ text, truncated }`. Summaries are built only from the fixed templates in the spec, and every report key is a static string, so file text cannot become a field name.
+One function, `sanitiseUntrusted`, walks code points, replaces any in Unicode categories Cc, Cf, Co, Cs (lone surrogates included), Zl and Zp (which covers bidi controls, zero-width characters and tag characters) with U+FFFD, then cuts to 512 code points and enforces the 4,096 total. Caps count code points after replacement and before JSON encoding. Each entry is `{ text, truncated }`. There is one entry per signal, in file order: the whole value of a `prompt`, `workflow` or `parameters` text chunk, the source type value of an XMP packet, and the source type value of each action in a manifest. Summaries are built only from the fixed templates in the spec, and every report key is a static string, so file text cannot become a field name.
 
 ### 10. Exit codes and why
 
@@ -165,5 +167,6 @@ Additive only. A new command, a new MCP tool and a new export, with no change to
 ## Open Questions
 
 - Whether the help text should label the command experimental.
+- Whether a source type found only in a version 2 action template counts as an AI claim. The spec says every action; this design says actions and templates. Decide before task 8.3, and add a fixture for the answer.
 - No real PNG with a C2PA manifest and no real ComfyUI or Automatic1111 images were available when task 1.1 ran. Tests use built fixtures for those, and the readers fail safe. If real samples turn up, add them as extra fixtures.
 - ExtendedXMP and WebP support, deferred until someone needs them.
