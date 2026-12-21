@@ -1,5 +1,5 @@
 /** Task 2.1: PNG and container fixtures. Each is built from code, so it is the same every time. */
-import { ihdr, png, simplePng, textChunk } from '../builders/png';
+import { DAMAGED_DEFLATE, idat, ihdr, png, simplePng, textChunk, ztxtRaw } from '../builders/png';
 import { concat, latin1, u32 } from '../builders/bytes';
 import { comfyPrompt } from '../builders/generators';
 import type { Fixture } from './types';
@@ -33,6 +33,27 @@ export function pngFixtures(): Fixture[] {
       fileName: 'photo.png',
       bytes: simplePng({ afterImage: [aiChunk] }),
       expected: { outcome: 'ai_claim_in_metadata', claims: [{ type: 'png-text', strength: 'unsigned', kind: 'generator_chunk' }] },
+    },
+    {
+      // Cleanly ends between chunks, with a claim and no IEND.
+      name: 'png-no-iend-claim',
+      fileName: 'photo.png',
+      bytes: png([ihdr(), aiChunk, idat()]),
+      expected: { outcome: 'ai_claim_in_metadata', warnings: ['scan_incomplete'], claims: [{ type: 'png-text', strength: 'unsigned', kind: 'generator_chunk' }] },
+    },
+    {
+      // The prompt chunk is intact, then the file is cut inside the image data chunk header.
+      name: 'png-truncated-after-claim',
+      fileName: 'photo.png',
+      bytes: concat(png([ihdr(), aiChunk]), idat().subarray(0, 6)),
+      expected: { outcome: 'ai_claim_in_metadata', warnings: ['scan_incomplete'], claims: [{ type: 'png-text', strength: 'unsigned', kind: 'generator_chunk' }] },
+    },
+    {
+      // Only a damaged text chunk comes before the cut, so no signal was read.
+      name: 'png-truncated-after-unreadable',
+      fileName: 'photo.png',
+      bytes: concat(png([ihdr(), ztxtRaw('prompt', DAMAGED_DEFLATE)]), idat().subarray(0, 6)),
+      expected: { outcome: 'invalid', reason: 'malformed container' },
     },
     {
       name: 'pixels-a',

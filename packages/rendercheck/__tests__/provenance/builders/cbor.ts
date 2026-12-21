@@ -52,6 +52,13 @@ export function nestedArrays(depth: number): Uint8Array {
   return concat(new Uint8Array(depth).fill(0x81), Uint8Array.of(0xf6));
 }
 
+/** The same nesting as `nestedArrays`, as a value to put inside other data before it is encoded. */
+export function nestedArrayValue(depth: number): CborValue {
+  let v: CborValue = null;
+  for (let i = 0; i < depth; i++) v = [v];
+  return v;
+}
+
 export function cborDecode(bytes: Uint8Array): CborValue {
   let at = 0;
   const arg = (info: number): number => {

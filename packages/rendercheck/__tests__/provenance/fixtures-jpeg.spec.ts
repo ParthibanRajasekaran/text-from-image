@@ -68,7 +68,7 @@ describe('jpeg fixtures: hostile XMP', () => {
     expect(packets).toHaveLength(2);
     expect(packets[0]).toContain(iptc('digitalCapture'));
     expect(packets[1]).toContain(iptc('trainedAlgorithmicMedia'));
-    expect(byName('xmp-two-packets').expected).toMatchObject({ outcome: 'ai_claim_in_metadata' });
+    expect(byName('xmp-two-packets').expected).toMatchObject({ outcome: 'ai_claim_in_metadata', signalCount: 2 });
   });
 });
 

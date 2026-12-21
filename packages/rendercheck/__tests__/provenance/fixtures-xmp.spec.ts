@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import * as jpegjs from 'jpeg-js';
 import { listSegments, xmpPacketsOf } from './builders/jpeg';
+import { readChunks, readTextChunk } from './builders/png';
 import { IPTC_NS, iptc } from './builders/xmp';
 import { xmpFixtures } from './fixtures/xmp';
 
@@ -16,7 +17,13 @@ const byName = (name: string) => {
   return f;
 };
 const packet = (name: string) => {
-  const p = xmpPacketsOf(byName(name).bytes);
+  const f = byName(name);
+  if (f.fileName.endsWith('.png')) {
+    const texts = readChunks(f.bytes).chunks.filter((c) => c.type === 'iTXt').map(readTextChunk);
+    expect(texts.map((t) => t.key), name).toEqual(['XML:com.adobe.xmp']);
+    return texts[0].value;
+  }
+  const p = xmpPacketsOf(f.bytes);
   expect(p, name).toHaveLength(1);
   return p[0];
 };
@@ -33,6 +40,16 @@ describe('xmp fixtures: the set', () => {
   it('has every fixture task 2.4 asks for', () => {
     expect(all.map((f) => f.name).sort()).toEqual(
       [
+        'png-xmp-trained',
+        'xmp-algorithmic-element',
+        'xmp-algorithmic-resource',
+        'xmp-c2pa-trained-data',
+        'xmp-capture-element',
+        'xmp-capture-resource',
+        'xmp-composite-synthetic-element',
+        'xmp-composite-synthetic-resource',
+        'xmp-composite-trained-element',
+        'xmp-composite-trained-resource',
         'xmp-capture',
         'xmp-algorithmic',
         'xmp-bare-name',
@@ -55,6 +72,7 @@ describe('xmp fixtures: the set', () => {
     const again = xmpFixtures();
     for (const f of all) {
       expect(Buffer.from(again.find((x) => x.name === f.name)!.bytes).equals(Buffer.from(f.bytes)), f.name).toBe(true);
+      if (f.fileName.endsWith('.png')) continue;
       const img = jpegjs.decode(f.bytes, { useTArray: true });
       expect([img.width, img.height], f.name).toEqual([8, 8]);
     }
@@ -81,6 +99,16 @@ describe('xmp fixtures: the set', () => {
 describe('xmp fixtures: the value inside each', () => {
   const table: Record<string, string | null> = {
     'xmp-trained-attribute': iptc('trainedAlgorithmicMedia'),
+    'xmp-composite-trained-element': iptc('compositeWithTrainedAlgorithmicMedia'),
+    'xmp-composite-trained-resource': iptc('compositeWithTrainedAlgorithmicMedia'),
+    'xmp-composite-synthetic-element': iptc('compositeSynthetic'),
+    'xmp-composite-synthetic-resource': iptc('compositeSynthetic'),
+    'xmp-algorithmic-element': iptc('algorithmicMedia'),
+    'xmp-algorithmic-resource': iptc('algorithmicMedia'),
+    'xmp-capture-element': iptc('digitalCapture'),
+    'xmp-capture-resource': iptc('digitalCapture'),
+    'xmp-c2pa-trained-data': 'http://c2pa.org/digitalsourcetype/trainedAlgorithmicData',
+    'png-xmp-trained': iptc('trainedAlgorithmicMedia'),
     'xmp-trained-element': iptc('trainedAlgorithmicMedia'),
     'xmp-trained-resource': iptc('trainedAlgorithmicMedia'),
     'xmp-composite-trained': iptc('compositeWithTrainedAlgorithmicMedia'),
@@ -122,6 +150,36 @@ describe('xmp fixtures: the value inside each', () => {
   });
 });
 
+describe('xmp fixtures: every term in every form', () => {
+  it.each([
+    ['xmp-composite-trained', 'attribute'],
+    ['xmp-composite-trained-element', 'element'],
+    ['xmp-composite-trained-resource', 'resource'],
+    ['xmp-composite-synthetic', 'attribute'],
+    ['xmp-composite-synthetic-element', 'element'],
+    ['xmp-composite-synthetic-resource', 'resource'],
+    ['xmp-algorithmic', 'attribute'],
+    ['xmp-algorithmic-element', 'element'],
+    ['xmp-algorithmic-resource', 'resource'],
+    ['xmp-capture', 'attribute'],
+    ['xmp-capture-element', 'element'],
+    ['xmp-capture-resource', 'resource'],
+  ])('%s is written in %s form', (name, form) => {
+    const p = packet(name);
+    const attribute = /Iptc4xmpExt:DigitalSourceType="/.test(p);
+    const element = /<Iptc4xmpExt:DigitalSourceType>[^<]+<\/Iptc4xmpExt:DigitalSourceType>/.test(p);
+    const resource = /<Iptc4xmpExt:DigitalSourceType rdf:resource="[^"]+"\/>/.test(p);
+    expect({ attribute, element, resource }).toEqual({ attribute: form === 'attribute', element: form === 'element', resource: form === 'resource' });
+  });
+
+  it('png-xmp-trained is a PNG whose only text chunk is the XMP iTXt, written uncompressed', () => {
+    const chunks = readChunks(byName('png-xmp-trained').bytes);
+    expect(chunks.error).toBeUndefined();
+    expect(chunks.chunks.map((c) => c.type)).toEqual(['IHDR', 'iTXt', 'IDAT', 'IEND']);
+    expect(readTextChunk(chunks.chunks[1]).compressed).toBe(false);
+  });
+});
+
 describe('xmp fixtures: what each must report', () => {
   const claim = (kind: 'generated' | 'composited_or_edited') => ({ type: 'xmp', strength: 'unsigned', kind });
   it.each([
@@ -131,12 +189,18 @@ describe('xmp fixtures: what each must report', () => {
     ['xmp-other-prefix', 'ai_claim_in_metadata', claim('generated')],
     ['xmp-composite-trained', 'ai_claim_in_metadata', claim('composited_or_edited')],
     ['xmp-composite-synthetic', 'ai_claim_in_metadata', claim('composited_or_edited')],
+    ['xmp-composite-trained-element', 'ai_claim_in_metadata', claim('composited_or_edited')],
+    ['xmp-composite-trained-resource', 'ai_claim_in_metadata', claim('composited_or_edited')],
+    ['xmp-composite-synthetic-element', 'ai_claim_in_metadata', claim('composited_or_edited')],
+    ['xmp-composite-synthetic-resource', 'ai_claim_in_metadata', claim('composited_or_edited')],
+    ['xmp-c2pa-trained-data', 'ai_claim_in_metadata', claim('generated')],
+    ['png-xmp-trained', 'ai_claim_in_metadata', claim('generated')],
   ])('%s is an AI claim', (name, outcome, expectedClaim) => {
     expect(byName(name).expected.outcome).toBe(outcome);
     expect(byName(name).expected.claims).toEqual([expectedClaim]);
   });
 
-  it.each(['xmp-algorithmic', 'xmp-capture', 'xmp-https', 'xmp-lowercase', 'xmp-bare-name', 'xmp-unknown-uri'])('%s is metadata without an AI claim', (name) => {
+  it.each(['xmp-algorithmic', 'xmp-algorithmic-element', 'xmp-algorithmic-resource', 'xmp-capture', 'xmp-capture-element', 'xmp-capture-resource', 'xmp-https', 'xmp-lowercase', 'xmp-bare-name', 'xmp-unknown-uri'])('%s is metadata without an AI claim', (name) => {
     expect(byName(name).expected.outcome).toBe('metadata_without_ai_claim');
     expect(byName(name).expected.claims).toBeUndefined();
   });

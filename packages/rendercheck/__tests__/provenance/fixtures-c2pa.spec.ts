@@ -8,13 +8,16 @@ import { describe, expect, it } from 'vitest';
 import * as jpegjs from 'jpeg-js';
 import { PNG } from 'pngjs';
 import { CborTag, cborDecode, cborEncode, nestedArrays } from './builders/cbor';
+import { box, jpegWithManifest, manifest, manifestStore, superbox } from './builders/jumbf';
 import { boxTree, maxBoxDepth, reassembleApp11, sourceTypesOfStore } from './builders/jumbf';
+import { listSegments } from './builders/jpeg';
 import { readChunks } from './builders/png';
 import { iptc } from './builders/xmp';
 import { MAX_BOX_DEPTH, MAX_DATA_DEPTH } from '../../src/provenance/limits';
 import { c2paFixtures } from './fixtures/c2pa';
 
 const hex = (b: Uint8Array) => Buffer.from(b).toString('hex');
+const cborBigBox = (n: number) => box('cbor', cborEncode(new Uint8Array(n)));
 
 describe('cbor builder: RFC 8949 appendix A examples', () => {
   it.each([
@@ -77,8 +80,12 @@ describe('c2pa fixtures: the set', () => {
   it('has every fixture task 2.6 asks for', () => {
     expect(all.map((f) => f.name).sort()).toEqual(
       [
+        'c2pa-boxes-nested-16',
         'c2pa-boxes-nested-17',
+        'c2pa-data-nested-32',
         'c2pa-data-nested-33',
+        'c2pa-jpeg-ingredient-assertion',
+        'c2pa-png-camera-with-workflow',
         'c2pa-forged-camera',
         'c2pa-jpeg-camera',
         'c2pa-jpeg-fragmented',
@@ -205,17 +212,41 @@ describe('c2pa fixtures: broken and hostile manifests', () => {
     expect(byName('c2pa-png-overrun-with-prompt').expected).toMatchObject({ outcome: 'ai_claim_in_metadata', unreadableSignals: ['c2pa'] });
   });
 
-  it('data-nested-33 has CBOR nested one level past the data limit', () => {
-    const depth = (v: unknown): number => (Array.isArray(v) ? 1 + Math.max(0, ...v.map(depth)) : 0);
-    const nested = sourceTypesOfStore(boxTree(storeOf('c2pa-data-nested-33'))).deepestData;
-    expect(depth(nested)).toBe(MAX_DATA_DEPTH + 1);
+  /** Depth of decoded data, counting the top-level item as level 1, as the design counts it. */
+  const dataDepth = (v: unknown): number =>
+    v instanceof Uint8Array ? 0 : Array.isArray(v) ? 1 + Math.max(0, ...v.map(dataDepth)) : v && typeof v === 'object' ? 1 + Math.max(0, ...Object.values(v).map(dataDepth)) : 0;
+  const activeManifest = (name: string) => {
+    const info = sourceTypesOfStore(boxTree(storeOf(name)));
+    return info.manifests[info.manifests.length - 1];
+  };
+
+  it('data-nested-33 puts 33 nested arrays inside an action, so any reader that decodes actions meets them', () => {
+    const m = activeManifest('c2pa-data-nested-33');
+    const action = (m.actionsData as { actions: Array<{ parameters?: unknown }> }).actions[0];
+    expect(dataDepth(action.parameters)).toBe(MAX_DATA_DEPTH + 1);
+    expect(dataDepth(m.actionsData)).toBeGreaterThan(MAX_DATA_DEPTH);
     expect(byName('c2pa-data-nested-33').expected).toMatchObject({ outcome: 'no_provenance_found', unreadableSignals: ['c2pa'] });
   });
 
-  it('boxes-nested-17 has JUMBF boxes nested one level past the box limit', () => {
-    expect(maxBoxDepth(boxTree(storeOf('c2pa-boxes-nested-17')))).toBe(MAX_BOX_DEPTH + 1);
+  it('data-nested-32 is exactly at the data limit, counting the assertion data from its top-level item', () => {
+    const m = activeManifest('c2pa-data-nested-32');
+    expect(dataDepth(m.actionsData)).toBe(MAX_DATA_DEPTH);
+    expect(byName('c2pa-data-nested-32').expected.outcome).toBe('ai_claim_in_metadata');
+  });
+
+  it('boxes-nested-17 nests boxes inside the assertion store, 17 levels deep counting the store as 1', () => {
+    const roots = boxTree(storeOf('c2pa-boxes-nested-17'));
+    expect(maxBoxDepth(roots)).toBe(MAX_BOX_DEPTH + 1);
+    const manifestNode = roots[0].children.find((c) => c.fourcc === 'c2ma')!;
+    const assertions = manifestNode.children.find((c) => c.fourcc === 'c2as')!;
+    expect(3 + maxBoxDepth(assertions.children)).toBe(MAX_BOX_DEPTH + 1);
     expect(maxBoxDepth(boxTree(storeOf('c2pa-jpeg-trained')))).toBeLessThanOrEqual(MAX_BOX_DEPTH);
     expect(byName('c2pa-boxes-nested-17').expected).toMatchObject({ outcome: 'no_provenance_found', unreadableSignals: ['c2pa'] });
+  });
+
+  it('boxes-nested-16 is exactly at the box limit and is read normally', () => {
+    expect(maxBoxDepth(boxTree(storeOf('c2pa-boxes-nested-16')))).toBe(MAX_BOX_DEPTH);
+    expect(byName('c2pa-boxes-nested-16').expected.outcome).toBe('ai_claim_in_metadata');
   });
 
   it('signature-a and signature-b differ only in the signature bytes', () => {
@@ -242,9 +273,44 @@ describe('c2pa fixtures: broken and hostile manifests', () => {
   });
 });
 
+describe('c2pa fixtures: ingredients and conflicts', () => {
+  it('ingredient-assertion has a real c2pa.ingredient assertion in the active manifest pointing at the first manifest', () => {
+    const roots = boxTree(storeOf('c2pa-jpeg-ingredient-assertion'));
+    const manifests = roots[0].children.filter((c) => c.fourcc === 'c2ma');
+    expect(manifests).toHaveLength(2);
+    const active = manifests[1];
+    const labels = active.children.find((c) => c.fourcc === 'c2as')!.children.filter((c) => c.type === 'jumb').map((c) => c.label);
+    expect(labels).toContain('c2pa.ingredient.v3');
+    expect(byName('c2pa-jpeg-ingredient-assertion').expected).toMatchObject({ outcome: 'metadata_without_ai_claim', warnings: ['ingredients_not_scanned'] });
+  });
+
+  it('camera-with-workflow has a camera manifest and a ComfyUI workflow chunk in one PNG', () => {
+    const types = readChunks(byName('c2pa-png-camera-with-workflow').bytes).chunks.map((c) => c.type);
+    expect(types).toContain('caBX');
+    expect(types).toContain('tEXt');
+    const info = sourceTypesOfStore(boxTree(storeOf('c2pa-png-camera-with-workflow')));
+    expect(info.manifests[0].sourceTypes).toEqual([iptc('digitalCapture')]);
+    expect(byName('c2pa-png-camera-with-workflow').expected).toMatchObject({ outcome: 'ai_claim_in_metadata', signalCount: 2 });
+  });
+});
+
+describe('c2pa builders: a store larger than one segment', () => {
+  it('splits a store over 65 KB with the default fragment size, within the segment size limit, and reassembles it', () => {
+    const big = manifestStore(manifest({ actions: [{ digitalSourceType: iptc('trainedAlgorithmicMedia') }], extraAssertions: [superbox('cbor', 'org.example.big', new Uint8Array(0))] }));
+    const padded = manifestStore(manifest({ actions: [{ digitalSourceType: iptc('trainedAlgorithmicMedia') }], extraAssertions: [superbox('cbor', 'org.example.big', cborBigBox(200_000))] }));
+    expect(padded.length).toBeGreaterThan(65_533 * 2);
+    const jpeg = jpegWithManifest(padded);
+    const app11 = listSegments(jpeg).segments.filter((s) => s.marker === 0xeb);
+    expect(app11.length).toBeGreaterThan(2);
+    for (const s of app11) expect(s.data.length).toBeLessThanOrEqual(65_533);
+    expect(hex(reassembleApp11(jpeg))).toBe(hex(padded));
+    expect(big.length).toBeLessThan(padded.length);
+  });
+});
+
 describe('c2pa fixtures: what each must report', () => {
   const claim = { type: 'c2pa', strength: 'c2pa_not_validated', kind: 'generated' };
-  it.each(['c2pa-jpeg-trained', 'c2pa-jpeg-second-action-ai', 'c2pa-jpeg-trained-data', 'c2pa-jpeg-v2', 'c2pa-jpeg-fragmented', 'c2pa-png-trained', 'c2pa-signature-a', 'c2pa-signature-b'])('%s is an AI claim in a manifest', (name) => {
+  it.each(['c2pa-jpeg-trained', 'c2pa-jpeg-second-action-ai', 'c2pa-jpeg-trained-data', 'c2pa-jpeg-v2', 'c2pa-jpeg-fragmented', 'c2pa-png-trained', 'c2pa-signature-a', 'c2pa-signature-b', 'c2pa-boxes-nested-16', 'c2pa-data-nested-32'])('%s is an AI claim in a manifest', (name) => {
     expect(byName(name).expected).toMatchObject({ outcome: 'ai_claim_in_metadata', claims: [claim] });
   });
 

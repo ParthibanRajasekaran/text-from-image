@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { PNG } from 'pngjs';
-import { readChunks } from './builders/png';
+import { readChunks, readTextChunk } from './builders/png';
 import { pngFixtures } from './fixtures/png';
 
 const all = pngFixtures();
@@ -19,7 +19,7 @@ const types = (name: string) => readChunks(byName(name).bytes).chunks.map((c) =>
 describe('png fixtures: the set', () => {
   it('has every fixture task 2.1 asks for', () => {
     expect(all.map((f) => f.name).sort()).toEqual(
-      ['after-iend', 'bad-chunk-length', 'empty', 'gif', 'late-text-chunk', 'pixels-a', 'pixels-b', 'png-named-txt', 'stripped', 'text-named-png'].sort(),
+      ['after-iend', 'bad-chunk-length', 'empty', 'gif', 'late-text-chunk', 'pixels-a', 'pixels-b', 'png-named-txt', 'png-no-iend-claim', 'png-truncated-after-claim', 'png-truncated-after-unreadable', 'stripped', 'text-named-png'].sort(),
     );
   });
 
@@ -88,6 +88,30 @@ describe('png fixtures: decoded back', () => {
     const pa = PNG.sync.read(Buffer.from(byName('pixels-a').bytes)).data;
     const pb = PNG.sync.read(Buffer.from(byName('pixels-b').bytes)).data;
     expect(Buffer.from(pa).equals(Buffer.from(pb))).toBe(false);
+  });
+});
+
+describe('png fixtures: scans that stop early', () => {
+  it('png-no-iend-claim ends cleanly between chunks, with a prompt chunk and no IEND', () => {
+    const r = readChunks(byName('png-no-iend-claim').bytes);
+    expect(r.chunks.map((c) => c.type)).toEqual(['IHDR', 'tEXt', 'IDAT']);
+    expect(r.error).toBe('no IEND chunk');
+    expect(byName('png-no-iend-claim').expected).toMatchObject({ outcome: 'ai_claim_in_metadata', warnings: ['scan_incomplete'] });
+  });
+
+  it('png-truncated-after-claim keeps its prompt chunk and is cut inside the image data', () => {
+    const r = readChunks(byName('png-truncated-after-claim').bytes);
+    expect(r.chunks.map((c) => c.type)).toEqual(['IHDR', 'tEXt']);
+    expect(r.error).toBe('length past end of file');
+    expect(byName('png-truncated-after-claim').expected).toMatchObject({ outcome: 'ai_claim_in_metadata', warnings: ['scan_incomplete'] });
+  });
+
+  it('png-truncated-after-unreadable has only a damaged text chunk before the cut', () => {
+    const r = readChunks(byName('png-truncated-after-unreadable').bytes);
+    expect(r.chunks.map((c) => c.type)).toEqual(['IHDR', 'zTXt']);
+    expect(() => readTextChunk(r.chunks[1])).toThrow();
+    expect(r.error).toBe('length past end of file');
+    expect(byName('png-truncated-after-unreadable').expected).toMatchObject({ outcome: 'invalid', reason: 'malformed container' });
   });
 });
 

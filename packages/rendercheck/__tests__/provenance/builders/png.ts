@@ -2,6 +2,9 @@
  * Writes PNG files from chunks, and reads them back chunk by chunk. The reader is deliberately
  * small and separate from the provenance reader that will be built later, so it can act as an
  * independent witness that a fixture holds what its builder meant it to hold.
+ *
+ * Deflated bytes can differ between Node and zlib builds, so tests compare two builds made on the
+ * same machine and never against stored hashes.
  */
 import zlib from 'node:zlib';
 import { concat, latin1, readU32, u32, utf8 } from './bytes';
@@ -40,6 +43,12 @@ export const iend = (): Uint8Array => chunk('IEND');
 
 /** A `tEXt` chunk: Latin-1 keyword, a zero byte, Latin-1 text. */
 export const textChunk = (key: string, value: string): Uint8Array => chunk('tEXt', concat(latin1(key), Uint8Array.of(0), latin1(value)));
+
+/** A valid zlib header followed by bytes that are not a valid deflate block. */
+export const DAMAGED_DEFLATE = Uint8Array.of(0x78, 0x9c, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+
+/** A `zTXt` chunk with a keyword and compressed bytes given as they are, even if they are damaged. */
+export const ztxtRaw = (key: string, compressed: Uint8Array): Uint8Array => chunk('zTXt', concat(latin1(key), Uint8Array.of(0, 0), compressed));
 
 /** A `zTXt` chunk: keyword, zero, compression method 0, deflated Latin-1 text. */
 export const ztxtChunk = (key: string, value: string): Uint8Array =>

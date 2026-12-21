@@ -4,7 +4,7 @@
  * reader never validates, so a signature is just bytes. A separate box walker reads them back.
  */
 import { ascii, concat, equal, readU16, readU32, u16, u32 } from './bytes';
-import { CborTag, cborDecode, cborEncode, nestedArrays, type CborValue } from './cbor';
+import { CborTag, cborDecode, cborEncode, type CborValue } from './cbor';
 import { baseJpeg, insertAfterApp0, listSegments, segment } from './jpeg';
 import { chunk, simplePng } from './png';
 
@@ -21,6 +21,8 @@ const cborBox = (value: CborValue): Uint8Array => box('cbor', cborEncode(value))
 export interface ActionSpec {
   action?: string;
   digitalSourceType?: string;
+  /** Extra data on the action, such as deeply nested arrays for the data limit. */
+  parameters?: CborValue;
 }
 
 export interface ManifestOptions {
@@ -36,7 +38,11 @@ export interface ManifestOptions {
   extraChildren?: Uint8Array[];
 }
 
-const action = (a: ActionSpec): CborValue => ({ action: a.action ?? 'c2pa.created', ...(a.digitalSourceType ? { digitalSourceType: a.digitalSourceType } : {}) });
+const action = (a: ActionSpec): CborValue => ({
+  action: a.action ?? 'c2pa.created',
+  ...(a.digitalSourceType ? { digitalSourceType: a.digitalSourceType } : {}),
+  ...(a.parameters !== undefined ? { parameters: a.parameters } : {}),
+});
 
 export function manifest(o: ManifestOptions = {}): Uint8Array {
   const label = o.actionsLabel ?? 'c2pa.actions';
@@ -58,12 +64,17 @@ export function nestedSuperboxes(count: number): Uint8Array {
   return inner;
 }
 
-export const nestedDataAssertion = (depth: number): Uint8Array => superbox('cbor', 'org.example.nested', box('cbor', nestedArrays(depth)));
+/** An ingredient assertion that points at an earlier manifest in the same store. */
+export const ingredientAssertion = (urn: string): Uint8Array =>
+  superbox('cbor', 'c2pa.ingredient.v3', cborBox({ relationship: 'parentOf', activeManifest: { url: `self#jumbf=/c2pa/${urn}` } }));
 
 const BOX_INSTANCE = 0x0211;
+/** A continuation fragment is 8 bytes of JP, instance and sequence, 8 bytes of repeated box header, then data, inside a 65,533 byte payload. */
+const MAX_FRAGMENT = 65_533 - 8 - 8;
 
 /** A JPEG with the store spread over APP11 segments: JP, instance number, sequence number, box bytes. */
-export function jpegWithManifest(store: Uint8Array, fragmentSize = 65525): Uint8Array {
+export function jpegWithManifest(store: Uint8Array, fragmentSize = MAX_FRAGMENT): Uint8Array {
+  if (fragmentSize > MAX_FRAGMENT) throw new Error('fragment too large for one segment');
   const header = store.subarray(0, 8); // LBox and TBox, repeated at the start of every continuation fragment
   const payloads: Uint8Array[] = [];
   for (let at = 0, n = 1; at < store.length; at += fragmentSize, n++) {
@@ -141,6 +152,8 @@ export function maxBoxDepth(nodes: BoxNode[]): number {
 export interface ManifestInfo {
   label?: string;
   actionsLabel?: string;
+  /** The decoded data of the actions assertion. */
+  actionsData?: CborValue;
   /** The source type of each action, or null where an action has none. */
   sourceTypes: Array<string | null>;
   templateSourceTypes: string[];
@@ -161,10 +174,12 @@ export function sourceTypesOfStore(roots: BoxNode[]): { manifests: ManifestInfo[
     for (const a of assertionStore?.children.filter((c) => c.type === 'jumb') ?? []) {
       if (a.label?.startsWith('c2pa.actions')) {
         info.actionsLabel = a.label;
-        const data = cborOf(a) as { actions?: Array<{ digitalSourceType?: string }>; templates?: Array<{ digitalSourceType?: string }> };
+        const data = cborOf(a) as { actions?: Array<{ digitalSourceType?: string; parameters?: CborValue }>; templates?: Array<{ digitalSourceType?: string }> };
+        info.actionsData = data;
+        deepestData = data.actions?.find((x) => x.parameters !== undefined)?.parameters;
         info.sourceTypes = (data.actions ?? []).map((x) => x.digitalSourceType ?? null);
         info.templateSourceTypes = (data.templates ?? []).map((x) => x.digitalSourceType).filter((x): x is string => typeof x === 'string');
-      } else if (a.label === 'org.example.nested') deepestData = cborOf(a);
+      }
     }
     const sig = m.children.find((c) => c.fourcc === 'c2cs');
     if (sig) info.signatureBytes = ((cborOf(sig) as CborTag).value as CborValue[])[3] as Uint8Array;

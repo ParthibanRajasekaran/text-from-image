@@ -15,14 +15,10 @@ const byName = (name: string) => {
   return f;
 };
 const chunksOf = (name: string) => readChunks(byName(name).bytes);
-const promptNodes = (name: string) => {
-  const c = chunksOf(name).chunks.find((x) => x.type === 'tEXt' && readTextChunk(x).key === 'prompt')!;
-  return JSON.parse(readTextChunk(c).value) as Record<string, { class_type: string; inputs: { text?: string } }>;
-};
 
 describe('limit fixtures: the set', () => {
   it('has every fixture task 2.3 asks for', () => {
-    expect(all.map((f) => f.name).sort()).toEqual(['text-bomb', 'value-100000', 'value-512', 'values-20x512', 'many-chunks', 'ztxt-damaged'].sort());
+    expect(all.map((f) => f.name).sort()).toEqual(['text-bomb', 'value-100000', 'value-512', 'values-20x512', 'many-chunks', 'many-chunks-10000', 'ztxt-damaged'].sort());
   });
 
   it('is the same every time', () => {
@@ -63,31 +59,50 @@ describe('limit fixtures: the chunk count', () => {
   });
 });
 
+describe('limit fixtures: exactly at the chunk limit', () => {
+  it('many-chunks-10000 has exactly 10,000 chunks in total, counting header, image data and end', () => {
+    const c = chunksOf('many-chunks-10000');
+    expect(c.error).toBeUndefined();
+    expect(c.chunks).toHaveLength(MAX_CHUNKS);
+    expect(c.chunks.filter((x) => x.type === 'tEXt')).toHaveLength(MAX_CHUNKS - 3);
+    const e = byName('many-chunks-10000').expected;
+    expect(e.outcome).toBe('no_provenance_found');
+    expect(e.warnings).toBeUndefined();
+  });
+});
+
 describe('limit fixtures: value lengths, counted in characters', () => {
   const lengthOf = (s: string) => [...s].length;
+  /** The text chunks that are signals, with their whole values: one untrusted entry each. */
+  const signalTexts = (name: string) =>
+    chunksOf(name).chunks.filter((x) => x.type === 'tEXt').map((x) => readTextChunk(x)).filter((t) => t.key === 'parameters').map((t) => t.value);
 
-  it('value-512 has a prompt text of exactly the per-value cap', () => {
-    const nodes = promptNodes('value-512');
-    expect(lengthOf(nodes['6'].inputs.text!)).toBe(MAX_UNTRUSTED_VALUE_CHARS);
+  it('value-512 is one parameters chunk whose whole value is exactly the per-value cap', () => {
+    const v = signalTexts('value-512');
+    expect(v).toHaveLength(1);
+    expect(lengthOf(v[0])).toBe(MAX_UNTRUSTED_VALUE_CHARS);
+    expect(byName('value-512').expected.untrusted).toEqual({ firstEntryChars: 512, firstEntryTruncated: false, totalTruncated: false });
   });
 
-  it('value-100000 has a prompt text of 100,000 characters, under the chunk size limit', () => {
-    const nodes = promptNodes('value-100000');
-    expect(lengthOf(nodes['6'].inputs.text!)).toBe(100_000);
+  it('value-100000 is one parameters chunk of 100,000 characters, under the chunk size limit', () => {
+    const v = signalTexts('value-100000');
+    expect(v).toHaveLength(1);
+    expect(lengthOf(v[0])).toBe(100_000);
     expect(byName('value-100000').bytes.length).toBeLessThan(MAX_TEXT_VALUE_BYTES);
+    expect(byName('value-100000').expected.untrusted).toEqual({ firstEntryChars: 512, firstEntryTruncated: true, totalTruncated: false });
   });
 
-  it('values-20x512 has twenty text values of 512 characters, more than the report cap in total', () => {
-    const nodes = promptNodes('values-20x512');
-    const texts = Object.values(nodes).map((n) => n.inputs.text).filter((t): t is string => typeof t === 'string');
-    expect(texts).toHaveLength(20);
-    expect(texts.every((t) => lengthOf(t) === MAX_UNTRUSTED_VALUE_CHARS)).toBe(true);
-    expect(texts.length * MAX_UNTRUSTED_VALUE_CHARS).toBeGreaterThan(MAX_UNTRUSTED_TOTAL_CHARS);
+  it('values-20x512 is twenty parameters chunks of 512 characters, more than the report cap in total', () => {
+    const v = signalTexts('values-20x512');
+    expect(v).toHaveLength(20);
+    expect(v.every((t) => lengthOf(t) === MAX_UNTRUSTED_VALUE_CHARS)).toBe(true);
+    expect(v.length * MAX_UNTRUSTED_VALUE_CHARS).toBeGreaterThan(MAX_UNTRUSTED_TOTAL_CHARS);
+    expect(byName('values-20x512').expected.untrusted).toEqual({ totalChars: MAX_UNTRUSTED_TOTAL_CHARS, totalTruncated: true });
   });
 
-  it('all three are valid ComfyUI prompts that make an AI claim', () => {
+  it('every value is a real Automatic1111 settings text, so each chunk is a signal', () => {
     for (const name of ['value-512', 'value-100000', 'values-20x512']) {
-      for (const node of Object.values(promptNodes(name))) expect(typeof node.class_type).toBe('string');
+      for (const t of signalTexts(name)) expect(t, name).toMatch(/Steps: \d+, Sampler: /);
       expect(byName(name).expected.outcome).toBe('ai_claim_in_metadata');
     }
   });

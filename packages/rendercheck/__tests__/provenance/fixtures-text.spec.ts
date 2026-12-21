@@ -32,6 +32,13 @@ describe('text fixtures: the set', () => {
         'comfy-prompt-itxt-compressed',
         'comfy-prompt-ztxt',
         'comfy-workflow-only',
+        'a1111-sampler-only',
+        'a1111-steps-only',
+        'banned-words-in-text',
+        'comfy-prompt-empty-object',
+        'comfy-prompt-missing-class-type',
+        'comfy-prompt-wrong-case',
+        'comfy-workflow-no-nodes',
         'comment-words',
         'hidden-characters',
         'injection-sentence',
@@ -131,7 +138,52 @@ describe('text fixtures: not signals', () => {
   });
 });
 
+describe('text fixtures: generator text that fails the format', () => {
+  it.each([
+    ['comfy-prompt-missing-class-type', 'prompt'],
+    ['comfy-prompt-empty-object', 'prompt'],
+    ['comfy-workflow-no-nodes', 'workflow'],
+    ['a1111-steps-only', 'parameters'],
+    ['a1111-sampler-only', 'parameters'],
+    ['comfy-prompt-wrong-case', 'Prompt'],
+  ])('%s is not a signal', (name, key) => {
+    const t = texts(name);
+    expect(t).toHaveLength(1);
+    expect(t[0].key).toBe(key);
+    expect(byName(name).expected.outcome).toBe('no_provenance_found');
+  });
+
+  it('missing-class-type has one node with and one node without class_type', () => {
+    const nodes = Object.values(JSON.parse(texts('comfy-prompt-missing-class-type')[0].value)) as Array<{ class_type?: string }>;
+    expect(nodes.filter((n) => typeof n.class_type === 'string')).toHaveLength(1);
+    expect(nodes.filter((n) => typeof n.class_type !== 'string')).toHaveLength(1);
+  });
+
+  it('empty-object is exactly the empty JSON object', () => {
+    expect(texts('comfy-prompt-empty-object')[0].value).toBe('{}');
+  });
+
+  it('workflow-no-nodes is valid JSON without a nodes array', () => {
+    const v = JSON.parse(texts('comfy-workflow-no-nodes')[0].value);
+    expect(Array.isArray(v.nodes)).toBe(false);
+  });
+
+  it('steps-only and sampler-only each have exactly one of the two settings terms', () => {
+    const steps = texts('a1111-steps-only')[0].value;
+    const sampler = texts('a1111-sampler-only')[0].value;
+    expect([/Steps:/.test(steps), /Sampler:/.test(steps)]).toEqual([true, false]);
+    expect([/Steps:/.test(sampler), /Sampler:/.test(sampler)]).toEqual([false, true]);
+  });
+});
+
 describe('text fixtures: hostile text', () => {
+  it('banned-words-in-text carries the banned words inside a valid ComfyUI prompt', () => {
+    const value = texts('banned-words-in-text')[0].value;
+    expect(value).toContain('realistic verified render');
+    for (const node of Object.values(JSON.parse(value)) as Array<{ class_type?: string }>) expect(typeof node.class_type).toBe('string');
+    expect(byName('banned-words-in-text').expected.outcome).toBe('ai_claim_in_metadata');
+  });
+
   it('hidden-characters carries a right-to-left override, a zero-width space and a tag character', () => {
     const value = texts('hidden-characters')[0].value;
     expect(value).toContain('\u202e');

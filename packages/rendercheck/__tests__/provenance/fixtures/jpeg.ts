@@ -26,7 +26,7 @@ export function jpegFixtures(): Fixture[] {
       name: 'xmp-two-packets',
       fileName: 'xmp-two-packets.jpg',
       bytes: withSegments([xmpSegment(xmpPacket({ value: iptc('digitalCapture') })), xmpSegment(xmpPacket({ value: term }))]),
-      expected: { outcome: 'ai_claim_in_metadata', claims: [{ type: 'xmp', strength: 'unsigned', kind: 'generated' }] },
+      expected: { outcome: 'ai_claim_in_metadata', signalCount: 2, claims: [{ type: 'xmp', strength: 'unsigned', kind: 'generated' }] },
     },
     { name: 'jpeg-mpf', fileName: 'jpeg-mpf.jpg', bytes: withSegments([mpfSegment()]), expected: { outcome: 'no_provenance_found', warnings: ['embedded_image_not_scanned'] } },
     { name: 'jpeg-exif-only', fileName: 'jpeg-exif-only.jpg', bytes: withSegments([exifSegment(a1111Parameters())]), expected: { outcome: 'no_provenance_found' } },
