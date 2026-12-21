@@ -134,8 +134,8 @@ describe('text fixtures: not signals', () => {
 describe('text fixtures: hostile text', () => {
   it('hidden-characters carries a right-to-left override, a zero-width space and a tag character', () => {
     const value = texts('hidden-characters')[0].value;
-    expect(value).toContain('‮');
-    expect(value).toContain('​');
+    expect(value).toContain('\u202e');
+    expect(value).toContain('\u200b');
     expect(value).toContain(String.fromCodePoint(0xe0041));
     expect(byName('hidden-characters').expected.outcome).toBe('ai_claim_in_metadata');
   });

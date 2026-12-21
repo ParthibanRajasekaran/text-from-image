@@ -32,7 +32,7 @@ export function xmpPacket(o: XmpOptions = {}): string {
   if (o.provenanceRef !== undefined) attributes.push(`dcterms:provenance="${o.provenanceRef}"`);
   if (o.extraChildren) children.push(o.extraChildren);
   return (
-    `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>\n${o.prolog ?? ''}` +
+    `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>\n${o.prolog ?? ''}` +
     `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">` +
     `<rdf:Description rdf:about="" xmlns:${prefix}="${IPTC_NS}" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"` +
     `${attributes.length ? ' ' + attributes.join(' ') : ''}>${children.join('')}</rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end="w"?>`
