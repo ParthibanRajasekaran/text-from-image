@@ -1,0 +1,100 @@
+# Tasks
+
+All paths are under `packages/rendercheck/` unless stated. In every group, write the failing test for each named scenario before its implementation. Scenario names refer to the specs in this change: `ai-image-provenance` (core), `provenance-cli` and `provenance-mcp`. A scenario is named in the first task where the whole pipeline can satisfy it. A few scenarios appear a second time at the CLI or MCP surface, and those tasks say so.
+
+Fixtures are generated at test run time into a temporary directory by builder code in `__tests__/`, with the builders under `__tests__/provenance/`. Nothing generated is committed. Each builder has a decode-back test that reads its output and confirms it wrote what was intended.
+
+## 1. Confirm assumptions and set up
+
+- [ ] 1.1 Confirm the layout assumptions in `design.md` against real files, and record the answers there: the ComfyUI `prompt` and `workflow` shapes and the A1111 `parameters` text (from the generators' source or a real image), the JPEG APP11 fragment header and the active-manifest rule, and the `c2pa.actions` label forms. Use the public C2PA sample files for local checking only and do not commit them. Verify: each item in design decisions 5 and 6 is marked confirmed, or corrected with how the reader fails safe.
+- [ ] 1.2 Create `src/provenance/index.ts` and `limits.ts` holding every number from the Documented limits requirement, add the `provenance/index` entry to `tsup.config.ts`, and add a `./provenance` export with `types`, `import` and `require` to `package.json`. Verify: `npm run build` emits `dist/provenance/index.js`, `index.mjs` and `index.d.ts`, a test resolves the export through both `import` and `require`, a test fails if `src/core/index.ts` imports from `src/provenance/`, and a test fails if `dependencies` in `package.json` differs from the four packages it has today (`@tesseract.js-data/eng`, `jpeg-js`, `pngjs`, `tesseract.js`).
+- [ ] 1.3 Add the guard tests that run over the whole corpus as it grows. First, the import allow-list for `src/provenance/**` (static and dynamic, with and without `node:`; `fs` only in `load.ts`). Second, a `withNetworkBlocked` helper that makes `fetch`, `net` and `http` fail the test. Third, create `__tests__/provenance-offline.spec.ts` with a self-test of the network helper (task 10.2 fills it with the corpus run), and extend the `test:offline` script in `package.json` to also run it. Fourth, a traceability test that reads the scenario headings of the three specs, keyed by capability and name, and lists scenarios with no named test. Verify: adding a forbidden import to a scratch file fails the allow-list test, `npm run test:offline` runs both files and passes on Linux, and the traceability test prints the current uncovered list and has a strict mode that task 13.2 turns on.
+
+## 2. Fixture builders
+
+- [ ] 2.1 Write PNG and container builders and the basic fixtures: stripped, GIF, empty, text file named `.png`, valid PNG named `.txt`, bad chunk length, bytes after the first `IEND`, a text chunk after the image data, and two PNGs with the same text and different pixels. Verify: decode-back tests list each fixture's chunk sequence, and two builds produce byte-identical files.
+- [ ] 2.2 Write text-chunk fixtures: ComfyUI `prompt`-only, `workflow`-only and `prompt` with plain text, A1111 `parameters` and `hello`, a `Comment` with the words `prompt` and `workflow`, the same text in `tEXt`, `zTXt` and `iTXt`, hidden characters, an injection sentence, and a JSON key named `summary`. Verify: decode-back tests recover each text exactly.
+- [ ] 2.3 Write limit fixtures: a damaged `zTXt`, a compressed chunk that inflates past 1 MiB, 10,001 text chunks, and values of 512, 100,000 and twenty by 512 characters. Verify: decode-back tests recover the values, and the bomb fixture is under 2 KiB on disk.
+- [ ] 2.4 Write XMP term fixtures in JPEG `APP1`: each IPTC term in attribute, element and `rdf:resource` forms, a different namespace prefix, the `https` and lower-case variants, the bare term name, an unknown URI, a packet with no source type, and a `dcterms:provenance` remote reference. Verify: decode-back tests recover each XMP value, and each fixture's expected outcome is in the fixture map.
+- [ ] 2.5 Write JPEG structure and hostile XMP fixtures: a term inside a comment and inside CDATA, `DOCTYPE` and `ENTITY` packets, two packets, an `APP2` multi-picture segment, EXIF-only settings, one truncated mid-segment, and one with bytes after `EOI`. Verify: decode-back tests list each fixture's segment sequence.
+- [ ] 2.6 Write the JUMBF and CBOR builders, using the layout confirmed in task 1.1: well-formed manifests with chosen source types, a camera-only manifest, one with no source types, one with an ingredient manifest, a `caBX` chunk whose inner box overruns it (alone, and beside a ComfyUI chunk), data nested 33 levels, boxes nested 17 levels, a pair differing only in signature bytes, a forged camera manifest, and a manifest split across several JPEG `APP11` fragments. Verify: decode-back tests reassemble each fragmented manifest to the original bytes.
+
+## 3. Report, wording and sanitiser
+
+- [ ] 3.1 Write failing tests, then implement `report.ts`: the `ProvenanceReport` type, the four outcomes, `report_version` of 1, `conclusive` always false, the fixed notice, the `prohibited_uses` text and one `renderText` function. Scenarios: No boolean field, Version on every outcome, Statement in every report, Notice on each outcome. Verify: tests build reports from hand-made signal lists for all four outcomes and pass.
+- [ ] 3.2 Write failing tests, then implement the summary templates. Scenarios: Several unsigned claims, Unsigned claim summary, Unsigned and manifest claims together, Nothing found, Metadata without a claim, Invalid file. Verify: tests assert the exact summary sentences against hand-made signal lists.
+- [ ] 3.3 Write failing tests, then implement `sanitiseUntrusted` and the `{ text, truncated }` entries. Scenarios: Hidden characters, Value at the cap, Value over the cap, Total over the cap. Verify: tests cover exact-cap, over-cap and total-cap values, lone surrogates, and counting by code points.
+- [ ] 3.4 Add the banned-wording scan as a reusable test helper (whole words and phrases, case-insensitive, `untrusted_data` exempt). Verify: the helper has its own tests that fail on a deliberately bad string and pass on every template from 3.1 and 3.2. The scenarios that use it are named in task 9.5.
+
+## 4. Strict loaders
+
+- [ ] 4.1 Write failing tests, then implement the file loader in `load.ts` with the typed result (`bytes`, `too_large`, `tool_error`), opening with `O_NONBLOCK`, checking the descriptor and reading at most 64 MiB plus one byte. These are loader-level checks, asserted again at the command and tool in tasks 11.2 and 12.2. Scenarios: Directory, Named pipe, Symlink to a regular file, Oversized path. Verify: tests show a directory and a named pipe are rejected without reading, a sparse file of 64 MiB plus one byte yields `too_large` with no contents read, and a symlink to a regular file loads.
+- [ ] 4.2 Write failing tests, then implement the strict base64 loader. Loader-level, asserted again in task 12.2. Scenarios: Oversized base64, Invalid characters, Length not a multiple of four, Padding in the middle, Whitespace is rejected, Data URI prefix, Decoded size over the limit. Verify: tests confirm rejection happens before any decoding by checking the typed result, accept `data:image/svg+xml;base64,`, reject a length that is not a multiple of four, and return `too_large` for a valid string that decodes past 64 MiB.
+
+## 5. Minimal pipeline and container walkers
+
+- [ ] 5.1 Write failing tests, then implement a minimal `assess.ts` and `checkProvenance` that map a container result and a signal list to an outcome and reason, with no signal readers yet. Scenarios: Stripped file, Unsupported format, Empty file, Wrong extension, Text file named as an image, Oversized file. Verify: the listed fixtures give the expected outcome through `checkProvenance`, and the oversized fixture is never read.
+- [ ] 5.2 Write failing tests, then implement the PNG walker and its state machine from design decision 4. Scenarios: Corrupt container, Data after the end of the image, Too many chunks. Verify: tests cover a chunk length past the end of the file, the first `IEND` ending the image, the chunk limit giving `scan_incomplete`, and a PNG that ends between chunks without `IEND` giving `invalid` when no signal was read (the case with a signal read is in task 9.4).
+- [ ] 5.3 Write failing tests, then implement the JPEG walker: segment walking, entropy-coded data after `SOS`, `EOI`, trailing bytes and the multi-picture warning. Scenarios: Embedded image. Verify: tests cover stuffed bytes, restart markers, a second `EOI`-like marker pattern inside scan data, and the `trailing_data` warning.
+
+## 6. PNG text readers
+
+- [ ] 6.1 Write failing tests, then implement the `tEXt`, `zTXt` and `iTXt` readers with the capped inflate. Scenarios: Compressed and international text chunks. Verify: both fixtures decode to the original text, the bomb fixture is stopped at 1 MiB and the reader returns an unreadable result with a reason, and the damaged chunk does the same (the report-level scenarios for both are in task 9.3).
+- [ ] 6.2 Write failing tests, then implement generator recognition for `prompt`, `workflow` and `parameters`. Scenarios: Metadata claims AI involvement, ComfyUI prompt only, ComfyUI workflow only, Parameters chunk in Automatic1111 form, Prompt chunk that is not node JSON, Text chunk that fails the generator format, Unrelated text chunk, Name in unrelated text, Claim in a late chunk. Verify: each fixture matches its expected outcome in the fixture map.
+
+## 7. XMP reading
+
+- [ ] 7.1 Write failing tests, then implement the XMP packet finder for JPEG `APP1` and PNG `iTXt`, the `DOCTYPE` and `ENTITY` rejection, and the comment and CDATA stripping. Scenarios: XMP packet without a source type, JPEG output of a generator. Verify: the entity fixture is unreadable, and the commented-out claim produces no signal.
+- [ ] 7.2 Write failing tests, then implement the namespace-aware reader and the exact full-URI matching. Scenarios: Duplicate packets, Trained algorithmic media, Composite synthetic, Purely algorithmic media, Different scheme or case, Short term name only, Unknown source type, Metadata makes no AI claim. Verify: tests cover the attribute, element and `rdf:resource` forms and a different namespace prefix.
+- [ ] 7.3 Write failing tests, then implement the `dcterms:provenance` remote reference note. Scenarios: Remote manifest reference. Verify: the report contains "Remote manifest referenced, not fetched." and no network call is attempted under the helper from task 1.3.
+
+## 8. C2PA reading
+
+- [ ] 8.1 Write failing tests, then implement the iterative CBOR reader with its limits. Verify: the data-nesting fixture makes the reader return an unreadable result with a reason (the report-level scenario is in task 9.3), and a test confirms a `__proto__` key never reaches `Object.prototype`.
+- [ ] 8.2 Write failing tests, then implement the JUMBF reader for JPEG `APP11` fragments and the PNG `caBX` chunk, using the layout confirmed in task 1.1. Verify: the fragmented fixture reads the same as the unfragmented one, and the box-nesting and overrunning-box fixtures make the reader return an unreadable result with a reason (the report-level scenarios are in task 9.3).
+- [ ] 8.3 Write failing tests, then implement source type extraction across every action in the active manifest, and the ingredient warning. Scenarios: Second action claims AI, Manifest with a camera claim only, Manifest without source types, Trained algorithmic data in a manifest, Ingredient manifest. Verify: the active-manifest-only rule is shown by the ingredient fixture.
+- [ ] 8.4 Write failing tests, then implement the `Validator` seam with `validation` fixed at `not_performed` and the exact description sentence. Scenarios: Well-formed manifest, Altered signature bytes. Verify: the altered-signature report is byte-identical to the original.
+- [ ] 8.5 Document what v1 reads and never claims in a new section of the package `README.md`: the signals, the four outcomes, the limits, and what is out of scope (screenshots, EXIF, validation). Verify: every signal named in the section has a fixture in the fixture map, and `npm run check:copy` still passes.
+
+## 9. Assessment
+
+- [ ] 9.1 Write failing tests, then complete `assess.ts`: outcome selection and the conflict rule. Scenarios: Camera claim beside a generator chunk. Verify: it passes, and every outcome from tasks 5 to 8 still passes.
+- [ ] 9.2 Write failing tests, then implement `claim_strength`, `claim_kind` and the signal type. Scenarios: Unsigned chunk, Composited claim, Composite synthetic kind, Claim inside a manifest. Verify: tests cover every term in the kind mapping.
+- [ ] 9.3 Write failing tests, then implement the unreadable-signal list. Scenarios: Decompression bomb, Deeply nested data, Deeply nested boxes, Corrupt compressed text chunk, Manifest cut off inside its chunk, Cut-off manifest beside a claim. Verify: each unreadable result from tasks 6 to 8 appears in `unreadable_signals` with its kind and reason, and the outcome follows the remaining signals.
+- [ ] 9.4 Write failing tests, then implement the incomplete-scan rule. Scenarios: PNG without an end chunk, Truncated after a claim, Truncated after a non-claim, Truncated after an unreadable signal only. Verify: tests cover all four, including `scan_incomplete` and the `invalid` result when nothing was read.
+- [ ] 9.5 Write failing tests for the wording of the full pipeline using the helper from task 3.4. Scenarios: Forged camera manifest, Banned word inside metadata, Instruction text in a chunk, File-controlled key names. Verify: the helper finds no banned word in any text this feature writes, for every fixture.
+- [ ] 9.6 Add the pixel-independence tests. Scenarios: Same signals, different pixels, Image data replaced. Verify: reports are byte-identical for the paired fixtures.
+
+## 10. Invariants and the offline corpus run
+
+- [ ] 10.1 Add the seeded mutation test with these invariants: always one of four outcomes and never a thrown error; truncation or bit flips never create an AI claim absent an intact claim signal; adding a non-claim text chunk before the first `IEND` never removes a claim while the chunk limit is not reached; reordering the chunks that come before the first `IEND` keeps the outcome; the same bytes give an identical report; work counters never exceed the limits. Verify: a fixed seed runs on every test run, a failing seed is printed, and the test completes in under a few seconds.
+- [ ] 10.2 Add `__tests__/provenance-offline.spec.ts`, which runs the whole fixture corpus under `withNetworkBlocked`. Scenarios: Network calls made to fail. Verify: `npm run test:offline` passes on Linux, and the same spec passes under plain `npm test` on other systems.
+
+## 11. CLI command
+
+- [ ] 11.1 Write failing tests in `cli-mcp.spec.ts`, then add the `provenance` branch in `src/cli/index.ts` before the lenient loader, with argument checks and text output. Scenarios: Report for a file with a claim, Report for a stripped file, Default output layout, Metadata text is isolated, No file, Two files. Verify: the listed scenarios pass and `verify` and `read` behave as before.
+- [ ] 11.2 Write failing tests, then add `--json`, the `invalid` report path and the tool errors. Scenarios: Machine-readable report, Reason for an invalid file, Notice is kept in JSON, Reason is shown, Invalid file in JSON mode, Missing file, Directory, Named pipe, Symlink to a regular file. Verify: standard output parses as one object in JSON mode, and `invalid` prints the report then exits 2 without going through the throw path.
+- [ ] 11.3 Write failing tests, then implement the exit codes and `--fail-on ai-claim`. Scenarios: Exit code for every readable outcome, Exit code for an invalid file, Gate fires on a claim, Gate does not fire without a claim, Gate cannot clear an image, Unknown gate value. Verify: an unknown gate value exits 2 before any file is read.
+- [ ] 11.4 Write failing tests, then implement `--quiet` and the standard error reminder. Scenarios: Reminder in text mode, Quiet mode, Clean standard error in JSON mode, Notice under every option. Verify: the option matrix is generated from the exported `parseArgs` option table, so a new option without a matrix entry fails the test.
+- [ ] 11.5 Write failing tests, then update the help text. Scenarios: Help lists the command, Verify keeps its exit codes. Verify: the help test finds the command, its options and the exact prohibited-uses statement, and `verify` and `read` exit codes are unchanged.
+- [ ] 11.6 Write failing tests, then extend `UsageEvent` and `logUsage` with the optional `outcome`, and document the command in the package `README.md`. Scenarios: Record contents. Verify: the usage record test finds neither the file name nor the metadata text, `stats` still runs, and every command in the README runs as written against a fixture.
+
+## 12. MCP tool
+
+- [ ] 12.1 Write failing tests in `cli-mcp.spec.ts`, then register `check_provenance` with exactly-one-input validation. Scenarios: Tool is listed, Report for a claim, Both inputs, Neither input. Verify: the listed scenarios pass.
+- [ ] 12.2 Write failing tests, then wire the strict loaders to the tool. Same loader rules as tasks 4.1 and 4.2, asserted here at the tool. Scenarios: Directory path, Oversized path, Oversized base64, Invalid characters, Length not a multiple of four, Padding in the middle, Whitespace is rejected, Data URI prefix, Valid base64 of a file, Decoded size over the limit, Oversized base64 gives no report, Oversized file gives a report. Verify: each result matches the scenario, and no decoding happens for rejected base64.
+- [ ] 12.3 Write failing tests, then implement the result format. Scenarios: Readable outcome, Invalid file is a result, Unexpected read failure, Instruction text in metadata. Verify: `isError` is false for every report outcome and true only for call failures.
+- [ ] 12.4 Write failing tests, then write the tool description from the shared constants and add the compatibility test. Scenarios: Description warns agents, Description content, Description wording, Existing schemas. Verify: the description passes the banned-wording helper, and the schemas of `verify_text` and `read_text` match a stored snapshot.
+- [ ] 12.5 Write failing tests for the MCP usage record, then document the tool and the change in the package `README.md` and `CHANGELOG.md`. Scenarios: Record contents. Verify: the usage record has neither the path nor the metadata text, and `CHANGELOG.md` has an entry.
+
+## 13. Integration checks
+
+- [ ] 13.1 Run the full local checks. Verify: `npm run lint` and `npm test` pass at the repo root, `npm run check:copy` passes, `npm run typecheck`, `npm run build`, `npm test` and `npm run test:offline` pass in `packages/rendercheck` (the offline run on Linux), and `openspec validate add-ai-image-provenance --strict` passes.
+- [ ] 13.2 Turn on the strict mode of the traceability test from task 1.3. Verify: every scenario in the three specs has at least one named passing test.
+- [ ] 13.3 Check packaging. Verify: `npm pack --dry-run` in `packages/rendercheck` lists `dist/provenance/`, and the package has no new runtime dependency.
+- [ ] 13.4 Ask the user to commit and push the branch (the apply guidance does not allow the agent to), then check CI. Verify: the `build-and-test`, `e2e` and `rendercheck-sdk` jobs in `quality.yml` pass, including the no-network step.
+
+## Workflow follow-up
+
+- Review the completed work against the specs, then archive the change so its specs move into `openspec/specs/`.
+- Plan the separate follow-up changes: the honest-verdict specification with a public conformance corpus, and the idea of combining OCR text with metadata.
