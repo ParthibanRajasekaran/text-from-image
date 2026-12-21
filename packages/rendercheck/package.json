@@ -64,6 +64,11 @@
       "import": "./dist/cypress/plugin.mjs",
       "require": "./dist/cypress/plugin.js"
     },
+    "./provenance": {
+      "types": "./dist/provenance/index.d.ts",
+      "import": "./dist/provenance/index.mjs",
+      "require": "./dist/provenance/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
