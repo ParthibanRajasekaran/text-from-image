@@ -94,3 +94,35 @@ export function readChunks(bytes: Uint8Array): ReadResult {
   }
   return { chunks, trailing: empty, error: chunks.length ? 'no IEND chunk' : undefined };
 }
+
+export interface ReadText {
+  type: string;
+  key: string;
+  value: string;
+  /** Whether the stored text was deflated (always true for zTXt). */
+  compressed: boolean;
+}
+
+const indexOfZero = (b: Uint8Array, from: number): number => {
+  const i = b.indexOf(0, from);
+  if (i < 0) throw new Error('text chunk without its zero byte');
+  return i;
+};
+
+/** Decodes a tEXt, zTXt or iTXt chunk into its keyword and text. */
+export function readTextChunk(c: ReadChunk): ReadText {
+  const d = c.data;
+  const keyEnd = indexOfZero(d, 0);
+  const key = Buffer.from(d.subarray(0, keyEnd)).toString('latin1');
+  if (c.type === 'tEXt') return { type: c.type, key, value: Buffer.from(d.subarray(keyEnd + 1)).toString('latin1'), compressed: false };
+  if (c.type === 'zTXt') {
+    const inflated = zlib.inflateSync(Buffer.from(d.subarray(keyEnd + 2)));
+    return { type: c.type, key, value: inflated.toString('latin1'), compressed: true };
+  }
+  if (c.type !== 'iTXt') throw new Error(`not a text chunk: ${c.type}`);
+  const compressed = d[keyEnd + 1] === 1;
+  const langEnd = indexOfZero(d, keyEnd + 3);
+  const translatedEnd = indexOfZero(d, langEnd + 1);
+  const body = Buffer.from(d.subarray(translatedEnd + 1));
+  return { type: c.type, key, value: (compressed ? zlib.inflateSync(body) : body).toString('utf8'), compressed };
+}

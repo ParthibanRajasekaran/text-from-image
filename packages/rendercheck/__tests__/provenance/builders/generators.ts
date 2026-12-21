@@ -5,11 +5,12 @@
  * negative prompt line, then a settings line that starts `Steps:` and normally has `Sampler:`.
  */
 
-export function comfyPrompt(): string {
+/** A ComfyUI `prompt`. The prompt text, and any extra inputs on the text node, can be chosen. */
+export function comfyPrompt(text = 'a cat on a sofa', extraInputs: Record<string, unknown> = {}): string {
   return JSON.stringify({
     '3': { class_type: 'KSampler', inputs: { seed: 1, steps: 20, cfg: 8, sampler_name: 'euler', model: ['4', 0] } },
     '4': { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: 'model.safetensors' } },
-    '6': { class_type: 'CLIPTextEncode', inputs: { text: 'a cat on a sofa', clip: ['4', 1] } },
+    '6': { class_type: 'CLIPTextEncode', inputs: { text, clip: ['4', 1], ...extraInputs } },
   });
 }
 
