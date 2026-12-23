@@ -167,6 +167,6 @@ Additive only. A new command, a new MCP tool and a new export, with no change to
 ## Open Questions
 
 - Whether the help text should label the command experimental.
-- Whether a source type found only in a version 2 action template counts as an AI claim. The spec says every action; this design says actions and templates. Decide before task 8.3, and add a fixture for the answer.
+- Resolved before task 8.3: a source type found only in a version 2 action template counts as an AI claim. Reason: a template supplies the default source type of the actions that use it, so ignoring it could print "made no AI claim" for a file whose metadata does claim AI. The cost is a possible claim from a template that no action uses, which the summary wording ("claims", unsigned or not validated) already tolerates. The spec now says every action and every action template, and a scenario and fixture cover it.
 - No real PNG with a C2PA manifest and no real ComfyUI or Automatic1111 images were available when task 1.1 ran. Tests use built fixtures for those, and the readers fail safe. If real samples turn up, add them as extra fixtures.
 - ExtendedXMP and WebP support, deferred until someone needs them.
