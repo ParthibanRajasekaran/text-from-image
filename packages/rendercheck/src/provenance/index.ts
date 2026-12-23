@@ -3,3 +3,4 @@
  * and is deliberately not re-exported from `./core`, so Playwright and Cypress users never load it.
  */
 export * from './limits';
+export * from './report';
