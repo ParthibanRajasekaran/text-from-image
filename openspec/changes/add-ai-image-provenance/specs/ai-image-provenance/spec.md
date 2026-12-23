@@ -150,10 +150,14 @@ The system SHALL treat a PNG text chunk as an AI claim only when its key and val
 - **THEN** the outcome is `no_provenance_found`, because EXIF is not read
 
 ### Requirement: C2PA manifests are read for source types
-The system SHALL examine every action in the active C2PA manifest and SHALL treat the manifest as an AI claim if any action carries an AI source type. Ingredient manifests SHALL NOT be read, and their presence SHALL be listed as the warning `ingredients_not_scanned`.
+The system SHALL examine every action and every action template in the active C2PA manifest and SHALL treat the manifest as an AI claim if any of them carries an AI source type. Ingredient manifests SHALL NOT be read, and their presence SHALL be listed as the warning `ingredients_not_scanned`.
 
 #### Scenario: Second action claims AI
 - **WHEN** a manifest has a first action with source type `http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture` and a second action with source type `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`
+- **THEN** the manifest signal is an AI claim
+
+#### Scenario: Source type only in an action template
+- **WHEN** a version 2 manifest has an action with no source type of its own and an action template with source type `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`
 - **THEN** the manifest signal is an AI claim
 
 #### Scenario: Manifest with a camera claim only

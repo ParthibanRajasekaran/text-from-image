@@ -56,7 +56,8 @@ export interface ProvenanceReport {
 
 const SUMMARY_CLAIM = 'File metadata claims AI involvement.';
 const SUMMARY_UNSIGNED = 'This claim is unsigned and can be added to any image by anyone.';
-const SUMMARY_MANIFEST = 'Manifest present, signature not validated.';
+/** The one sentence that describes every C2PA signal, and also appears in the summary. */
+export const C2PA_NOT_VALIDATED = 'Manifest present, signature not validated.';
 const SUMMARY_NO_CLAIM = 'Metadata was present but made no AI claim.';
 const SUMMARY_NONE =
   'No provenance metadata was found. Many images lose their metadata, so this result is inconclusive.';
@@ -69,7 +70,7 @@ export function summarise(outcome: Outcome, signals: readonly Signal[]): string 
       const claims = signals.filter((s) => s.ai_claim);
       const parts = [SUMMARY_CLAIM];
       if (claims.some((s) => s.claim_strength === 'unsigned')) parts.push(SUMMARY_UNSIGNED);
-      if (claims.some((s) => s.claim_strength === 'c2pa_not_validated')) parts.push(SUMMARY_MANIFEST);
+      if (claims.some((s) => s.claim_strength === 'c2pa_not_validated')) parts.push(C2PA_NOT_VALIDATED);
       return parts.join(' ');
     }
     case 'metadata_without_ai_claim':
