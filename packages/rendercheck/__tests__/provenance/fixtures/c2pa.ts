@@ -32,6 +32,8 @@ export function c2paFixtures(): Fixture[] {
     jpeg('c2pa-jpeg-second-action-ai', jpegWithManifest(store({ actions: [{ digitalSourceType: CAMERA }, { action: 'c2pa.edited', digitalSourceType: TRAINED }] })), aiClaim),
     jpeg('c2pa-jpeg-trained-data', jpegWithManifest(store({ actions: [{ digitalSourceType: 'http://c2pa.org/digitalsourcetype/trainedAlgorithmicData' }] })), aiClaim),
     jpeg('c2pa-jpeg-v2', jpegWithManifest(store({ actionsLabel: 'c2pa.actions.v2', actions: [{ digitalSourceType: TRAINED }], templates: [{ digitalSourceType: TRAINED }] })), aiClaim),
+    // Version 2: the action has no source type of its own, only the action template does.
+    jpeg('c2pa-jpeg-template-only', jpegWithManifest(store({ actionsLabel: 'c2pa.actions.v2', actions: [{}], templates: [{ digitalSourceType: TRAINED }] })), aiClaim),
     jpeg('c2pa-jpeg-fragmented', jpegWithManifest(store({ actions: [{ digitalSourceType: TRAINED }] }), 150), aiClaim),
     jpeg(
       'c2pa-jpeg-ingredient',

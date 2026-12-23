@@ -92,6 +92,7 @@ describe('c2pa fixtures: the set', () => {
         'c2pa-jpeg-ingredient',
         'c2pa-jpeg-no-source-type',
         'c2pa-jpeg-second-action-ai',
+        'c2pa-jpeg-template-only',
         'c2pa-jpeg-trained',
         'c2pa-jpeg-trained-data',
         'c2pa-jpeg-v2',
