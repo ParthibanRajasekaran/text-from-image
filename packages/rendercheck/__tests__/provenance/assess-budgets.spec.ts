@@ -133,7 +133,7 @@ describe('assess: inflate budget for the file', () => {
     expect(over.warnings).toContain('scan_incomplete');
   });
 
-  it('finishes ten thousand compressed 1 MiB XMP chunks quickly, and cheap chunks around them still count', () => {
+  it('ai-image-provenance: Inflate budget used up', () => {
     const xmp = itxtChunk('XML:com.adobe.xmp', xmpPacket({ value: TRAINED, title: 'a'.repeat(900_000) }), true);
     const before = textChunk('prompt', comfyPrompt());
     const after = textChunk('parameters', 'a cat\nSteps: 20, Sampler: Euler');
@@ -168,7 +168,7 @@ describe('assess: inflate budget for the file', () => {
 });
 
 describe('assess: the unreadable list is capped', () => {
-  it('lists the first 100 and one aggregate entry for the rest, without changing the outcome', () => {
+  it('ai-image-provenance: Many unreadable signals', () => {
     const bad = ztxtRaw('x', DAMAGED_DEFLATE);
     const r = checkProvenance(simplePng({ before: Array.from({ length: 9_000 }, () => bad) }));
     expect(r.unreadable_signals).toHaveLength(MAX_UNREADABLE_LISTED + 1);

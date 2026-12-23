@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { findSpecDirs, scenarioKeys, uncovered } from './helpers/traceability';
 
-const STRICT_DEFAULT = false;
+const STRICT_DEFAULT = true;
 const strict = process.env.PROVENANCE_TRACE_STRICT ? process.env.PROVENANCE_TRACE_STRICT === '1' : STRICT_DEFAULT;
 const repoRoot = path.join(__dirname, '..', '..', '..', '..');
 const testsDir = path.join(__dirname, '..');
