@@ -366,6 +366,17 @@ The system SHALL stop work on any signal that exceeds a limit and list it in `un
 - **WHEN** a PNG contains 10,001 text chunks and none of the first 10,000 is a signal
 - **THEN** scanning stops at the limit, the warning `scan_incomplete` is present and the outcome is `no_provenance_found`
 
+### Requirement: Whole-file work is bounded
+The system SHALL inflate at most 32 MiB of compressed text in total per file, listing later compressed chunks as unreadable and adding the warning `scan_incomplete`, and SHALL list at most 100 unreadable signals individually, summarising any further ones in one final entry that states how many were not listed.
+
+#### Scenario: Inflate budget used up
+- **WHEN** a PNG carries compressed text chunks that would inflate to more than 32 MiB in total
+- **THEN** chunks after the budget is used up are listed in `unreadable_signals` with a budget reason, the warning `scan_incomplete` is present, and signals read before that still count
+
+#### Scenario: Many unreadable signals
+- **WHEN** a PNG carries 10,000 damaged compressed text chunks
+- **THEN** `unreadable_signals` holds 100 entries and one final entry that states how many more were not listed, and the outcome is unchanged
+
 ### Requirement: Format comes from content
 The system SHALL decide the format from the file's leading bytes and SHALL ignore the file name and extension.
 
