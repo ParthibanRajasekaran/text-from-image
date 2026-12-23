@@ -374,8 +374,8 @@ The system SHALL inflate at most 32 MiB of compressed text in total per file, li
 - **THEN** chunks after the budget is used up are listed in `unreadable_signals` with a budget reason, the warning `scan_incomplete` is present, and signals read before that still count
 
 #### Scenario: Many unreadable signals
-- **WHEN** a PNG carries 10,000 damaged compressed text chunks
-- **THEN** `unreadable_signals` holds 100 entries and one final entry that states how many more were not listed, and the outcome is unchanged
+- **WHEN** a PNG carries 9,000 damaged compressed text chunks
+- **THEN** `unreadable_signals` holds 100 entries and one final entry that states how many more were not listed (8,900), and the outcome is unchanged
 
 ### Requirement: Format comes from content
 The system SHALL decide the format from the file's leading bytes and SHALL ignore the file name and extension.
