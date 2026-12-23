@@ -1,13 +1,16 @@
 /**
  * Offline checks for the provenance reader. `npm run test:offline` runs this file, with the
- * existing offline.spec.ts, in a Linux network namespace with no network at all. Task 10.2 adds
- * the run over the whole fixture corpus. For now it proves the blocking helper itself works.
+ * existing offline.spec.ts, in a Linux network namespace with no network at all. It proves the
+ * blocking helper works and runs the whole fixture corpus with every network call made to fail.
+ * The same file also runs under plain `npm test`, where the stubs do the work on any system.
  */
 import { describe, expect, it } from 'vitest';
 import dns from 'node:dns';
 import http from 'node:http';
 import https from 'node:https';
 import net from 'node:net';
+import { checkProvenance, renderText } from '../src/provenance';
+import { allFixtures } from './provenance/fixtures';
 import { withNetworkBlocked } from './provenance/helpers/network';
 
 describe('provenance: network helper', () => {
@@ -48,5 +51,45 @@ describe('provenance: network helper', () => {
     const before = [globalThis.fetch, http.request, https.get, net.connect, dns.lookup];
     await expect(withNetworkBlocked(() => { throw new Error('boom'); })).rejects.toThrow('boom');
     expect([globalThis.fetch, http.request, https.get, net.connect, dns.lookup]).toEqual(before);
+  });
+});
+
+describe('provenance: offline operation', () => {
+  it('ai-image-provenance: Network calls made to fail', async () => {
+    const fixtures = allFixtures();
+    expect(fixtures.length).toBeGreaterThanOrEqual(95);
+    // The remote manifest fixture is in the corpus, so the one case that could tempt a fetch is covered.
+    const remote = fixtures.filter((f) => f.expected.notes?.includes('Remote manifest referenced, not fetched.'));
+    expect(remote.length).toBeGreaterThan(0);
+
+    const { calls, result } = await withNetworkBlocked(() =>
+      fixtures.map((f) => {
+        const report = checkProvenance(f.bytes);
+        return { name: f.name, report, text: renderText(report) };
+      }),
+    );
+    expect(calls).toEqual([]);
+    // Every report was produced, with the outcome the fixture map declares, even though every call would fail.
+    expect(result).toHaveLength(fixtures.length);
+    for (const [i, f] of fixtures.entries()) {
+      expect(result[i].report.outcome, f.name).toBe(f.expected.outcome);
+      expect(result[i].text, f.name).toContain(result[i].report.notice);
+    }
+    for (const r of result.filter((x) => remote.some((f) => f.name === x.name))) {
+      expect(r.report.warnings, r.name).toContain('Remote manifest referenced, not fetched.');
+      expect(r.report.outcome, r.name).toBe('metadata_without_ai_claim');
+    }
+  });
+
+  it('notices a network call when one is made, so an empty record means something', async () => {
+    const { calls } = await withNetworkBlocked(async () => {
+      try {
+        await fetch('https://example.invalid/manifest');
+      } catch {
+        /* made to fail */
+      }
+      return checkProvenance(allFixtures()[0].bytes);
+    });
+    expect(calls).toEqual(['fetch']);
   });
 });

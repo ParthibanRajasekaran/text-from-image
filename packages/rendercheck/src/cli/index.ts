@@ -6,6 +6,9 @@ import { loadImage, runRead, runVerify } from './run';
 import { logUsage, readUsage, summarize, usageFile } from './usage';
 import { shutdown } from '../core/ocr';
 import { ALL_AGENTS, runInit, type Agent } from './init';
+import { OPTIONS } from './args';
+import { runProvenance } from './provenance';
+import { PROHIBITED_USES } from '../provenance/report';
 import type { Region } from '../core/types';
 
 const HELP = `rendercheck: check what a user can actually see in a screenshot. Local OCR, offline.
@@ -13,6 +16,8 @@ const HELP = `rendercheck: check what a user can actually see in a screenshot. L
 Usage
   rendercheck verify <image> --expect "Total: $14.00" [options]
   rendercheck read <image> [options]
+  rendercheck provenance <file> [--json] [--quiet] [--fail-on ai-claim]
+                                      read AI-provenance metadata from a PNG or JPEG
   rendercheck mcp                     start the MCP server (stdio) for AI agents
   rendercheck init [--agents claude,agents,cursor,copilot] [--dry-run]
                                       teach this repo's AI agents to use RenderCheck
@@ -26,8 +31,15 @@ Options
   --min-contrast <ratio>   WCAG contrast required, e.g. 4.5
   --region <x,y,w,h>       only look at this part of the image
   --json                   machine-readable output
+  --fail-on ai-claim       provenance: exit 1 when the metadata claims AI involvement
+  --quiet                  provenance: hide the exit-code reminder on standard error
 
 Exit codes: 0 pass, 1 assertion failed, 2 error (bad input, unreadable image)
+
+provenance reads file metadata (C2PA, XMP, PNG text) and does not analyse pixels. Exit 0 means a
+report was produced, not that the image passed any check. Missing metadata proves nothing.
+provenance exits 2 for an unusable file or a tool error, and 1 only with --fail-on ai-claim.
+${PROHIBITED_USES}
 Docs: https://getrendercheck.com/rendercheck`;
 
 function version(): string {
@@ -49,19 +61,7 @@ async function main(argv: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
-    options: {
-      expect: { type: 'string' },
-      'ignore-case': { type: 'boolean' },
-      exact: { type: 'boolean' },
-      'min-confidence': { type: 'string' },
-      'min-contrast': { type: 'string' },
-      region: { type: 'string' },
-      json: { type: 'boolean' },
-      agents: { type: 'string' },
-      'dry-run': { type: 'boolean' },
-      help: { type: 'boolean', short: 'h' },
-      version: { type: 'boolean', short: 'v' },
-    },
+    options: OPTIONS,
   });
   const [cmd, file] = positionals;
   if (values.version) return console.log(version()), 0;
@@ -84,6 +84,10 @@ async function main(argv: string[]): Promise<number> {
       if (!values['dry-run']) console.log('\nDone. Restart your agent so it picks up the MCP server.');
     }
     return 0;
+  }
+
+  if (cmd === 'provenance') {
+    return runProvenance({ files: positionals.slice(1), json: values.json, quiet: values.quiet, failOn: values['fail-on'] });
   }
 
   if (cmd === 'stats') {

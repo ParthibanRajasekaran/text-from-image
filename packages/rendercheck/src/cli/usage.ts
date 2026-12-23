@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import type { Outcome } from '../provenance/report';
 
 export type Surface = 'cli' | 'mcp';
 export interface UsageEvent {
@@ -13,6 +14,8 @@ export interface UsageEvent {
   tool: string;
   pass?: boolean;
   failure?: string;
+  /** Only for the provenance tools: which of the four outcomes the report had. Never a file name or metadata text. */
+  outcome?: Outcome;
   ms: number;
 }
 
