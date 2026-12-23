@@ -90,13 +90,18 @@ const REPLACEMENT = '�';
 /**
  * Replaces hidden characters with U+FFFD, then cuts each value to the per-value cap and the whole
  * list to the report cap. Caps count code points after replacement. `truncated` is true when the
- * report-level cap cut or emptied any value.
+ * report-level cap cut a value or left one out; entries stop once the budget is spent.
  */
 export function sanitiseUntrusted(values: readonly string[]): { entries: UntrustedEntry[]; truncated: boolean } {
   const entries: UntrustedEntry[] = [];
   let used = 0;
   let reportCut = false;
   for (const value of values) {
+    // Once the report budget is spent, no further entries are written.
+    if (used >= MAX_UNTRUSTED_TOTAL_CHARS) {
+      reportCut = true;
+      break;
+    }
     const chars: string[] = [];
     let valueCut = false;
     for (const ch of value) {

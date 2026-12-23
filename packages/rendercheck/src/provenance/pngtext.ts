@@ -6,6 +6,13 @@
 import zlib from 'node:zlib';
 import { MAX_TEXT_VALUE_BYTES } from './limits';
 
+/** A per-file allowance of inflated bytes, shared by every compressed chunk of one file. */
+export interface InflateBudget {
+  remaining: number;
+}
+
+export const INFLATE_BUDGET_REASON = 'inflate budget for the file is used up';
+
 export type TextRead = { ok: true; key: string; value: string } | { ok: false; reason: string };
 
 export type GeneratorMatch = { claim: true; format: 'comfyui-prompt' | 'comfyui-workflow' | 'a1111-parameters' } | null;
@@ -16,19 +23,32 @@ const fail = (reason: string): TextRead => ({ ok: false, reason });
 const latin1 = (b: Uint8Array): string => Buffer.from(b.buffer, b.byteOffset, b.byteLength).toString('latin1');
 const utf8 = (b: Uint8Array): string => Buffer.from(b.buffer, b.byteOffset, b.byteLength).toString('utf8');
 
-/** Inflates zlib data, never producing more than MAX_TEXT_VALUE_BYTES. */
-function inflateCapped(compressed: Uint8Array): Uint8Array | string {
+/**
+ * Inflates zlib data, never producing more than MAX_TEXT_VALUE_BYTES or what is left of the budget.
+ * The bytes produced are charged to the budget; a chunk that hits the cap is charged the cap.
+ */
+function inflateCapped(compressed: Uint8Array, budget?: InflateBudget): Uint8Array | string {
+  const limited = budget !== undefined && budget.remaining < MAX_TEXT_VALUE_BYTES;
+  if (budget && budget.remaining <= 0) return INFLATE_BUDGET_REASON;
   try {
-    return zlib.inflateSync(compressed, { maxOutputLength: MAX_TEXT_VALUE_BYTES });
+    const out = zlib.inflateSync(compressed, { maxOutputLength: budget ? Math.min(MAX_TEXT_VALUE_BYTES, budget.remaining) : MAX_TEXT_VALUE_BYTES });
+    if (budget) budget.remaining -= out.length;
+    return out;
   } catch (e) {
     const code = (e as { code?: string } | null)?.code;
-    if (code === 'ERR_BUFFER_TOO_LARGE' || e instanceof RangeError) return 'text chunk inflates past 1 MiB';
+    if (code === 'ERR_BUFFER_TOO_LARGE' || e instanceof RangeError) {
+      if (budget) {
+        const charge = Math.min(MAX_TEXT_VALUE_BYTES, budget.remaining);
+        budget.remaining -= charge;
+      }
+      return limited ? INFLATE_BUDGET_REASON : 'text chunk inflates past 1 MiB';
+    }
     return 'damaged compressed text';
   }
 }
 
 /** chunkType is 'tEXt' | 'zTXt' | 'iTXt'; data is the chunk DATA only (no length, type or CRC). */
-export function readTextChunk(chunkType: 'tEXt' | 'zTXt' | 'iTXt', data: Uint8Array): TextRead {
+export function readTextChunk(chunkType: 'tEXt' | 'zTXt' | 'iTXt', data: Uint8Array, budget?: InflateBudget): TextRead {
   try {
     const keyEnd = data.indexOf(0);
     if (keyEnd < 0) return fail('text chunk has no key terminator');
@@ -45,7 +65,7 @@ export function readTextChunk(chunkType: 'tEXt' | 'zTXt' | 'iTXt', data: Uint8Ar
     if (chunkType === 'zTXt') {
       if (keyEnd + 1 >= data.length) return fail('zTXt chunk has no compression method');
       if (data[keyEnd + 1] !== 0) return fail('zTXt chunk has an unknown compression method');
-      const out = inflateCapped(data.subarray(keyEnd + 2));
+      const out = inflateCapped(data.subarray(keyEnd + 2), budget);
       return typeof out === 'string' ? fail(out) : { ok: true, key, value: latin1(out) };
     }
 
@@ -64,7 +84,7 @@ export function readTextChunk(chunkType: 'tEXt' | 'zTXt' | 'iTXt', data: Uint8Ar
       if (body.length > MAX_TEXT_VALUE_BYTES) return fail('text value is larger than 1 MiB');
       return { ok: true, key, value: utf8(body) };
     }
-    const out = inflateCapped(body);
+    const out = inflateCapped(body, budget);
     return typeof out === 'string' ? fail(out) : { ok: true, key, value: utf8(out) };
   } catch {
     return fail('damaged text chunk');

@@ -32,6 +32,8 @@ describe('provenance limits', () => {
     expect(limits.MAX_DATA_DEPTH).toBe(32);
     expect(limits.MAX_UNTRUSTED_VALUE_CHARS).toBe(512);
     expect(limits.MAX_UNTRUSTED_TOTAL_CHARS).toBe(4096);
+    expect(limits.MAX_INFLATED_TOTAL_BYTES).toBe(32 * MIB);
+    expect(limits.MAX_UNREADABLE_LISTED).toBe(100);
   });
 
   it('derives the base64 length limit from the file size limit', () => {

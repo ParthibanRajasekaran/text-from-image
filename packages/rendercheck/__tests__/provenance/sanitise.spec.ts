@@ -54,9 +54,9 @@ describe('sanitiseUntrusted', () => {
     const { entries, truncated } = sanitiseUntrusted(Array.from({ length: 20 }, () => 'a'.repeat(512)));
     expect(entries.reduce((n, e) => n + cps(e.text), 0)).toBe(4096);
     expect(truncated).toBe(true);
-    expect(entries).toHaveLength(20);
-    expect(entries.slice(0, 8).every((e) => !e.truncated)).toBe(true);
-    expect(entries.slice(8).every((e) => e.text === '' && e.truncated)).toBe(true);
+    // Once the budget is spent no further entries are written, so there is no empty noise.
+    expect(entries).toHaveLength(8);
+    expect(entries.every((e) => !e.truncated && e.text.length === 512)).toBe(true);
   });
 
   it('exactly at the total cap is not truncated', () => {
