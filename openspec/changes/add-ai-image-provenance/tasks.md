@@ -21,10 +21,10 @@ Fixtures are generated at test run time into a temporary directory by builder co
 
 ## 3. Report, wording and sanitiser
 
-- [ ] 3.1 Write failing tests, then implement `report.ts`: the `ProvenanceReport` type, the four outcomes, `report_version` of 1, `conclusive` always false, the fixed notice, the `prohibited_uses` text and one `renderText` function. Scenarios: No boolean field, Version on every outcome, Statement in every report, Notice on each outcome. Verify: tests build reports from hand-made signal lists for all four outcomes and pass.
-- [ ] 3.2 Write failing tests, then implement the summary templates. Scenarios: Several unsigned claims, Unsigned claim summary, Unsigned and manifest claims together, Nothing found, Metadata without a claim, Invalid file. Verify: tests assert the exact summary sentences against hand-made signal lists.
-- [ ] 3.3 Write failing tests, then implement `sanitiseUntrusted` and the `{ text, truncated }` entries. Scenarios: Hidden characters, Value at the cap, Value over the cap, Total over the cap. Verify: tests cover exact-cap, over-cap and total-cap values, lone surrogates, and counting by code points.
-- [ ] 3.4 Add the banned-wording scan as a reusable test helper (whole words and phrases, case-insensitive, `untrusted_data` exempt). Verify: the helper has its own tests that fail on a deliberately bad string and pass on every template from 3.1 and 3.2. The scenarios that use it are named in task 9.5.
+- [x] 3.1 Write failing tests, then implement `report.ts`: the `ProvenanceReport` type, the four outcomes, `report_version` of 1, `conclusive` always false, the fixed notice, the `prohibited_uses` text and one `renderText` function. Scenarios: No boolean field, Version on every outcome, Statement in every report, Notice on each outcome. Verify: tests build reports from hand-made signal lists for all four outcomes and pass.
+- [x] 3.2 Write failing tests, then implement the summary templates. Scenarios: Several unsigned claims, Unsigned claim summary, Unsigned and manifest claims together, Nothing found, Metadata without a claim, Invalid file. Verify: tests assert the exact summary sentences against hand-made signal lists.
+- [x] 3.3 Write failing tests, then implement `sanitiseUntrusted` and the `{ text, truncated }` entries. Scenarios: Hidden characters, Value at the cap, Value over the cap, Total over the cap. Verify: tests cover exact-cap, over-cap and total-cap values, lone surrogates, and counting by code points.
+- [x] 3.4 Add the banned-wording scan as a reusable test helper (whole words and phrases, case-insensitive, `untrusted_data` exempt). Verify: the helper has its own tests that fail on a deliberately bad string and pass on every template from 3.1 and 3.2. The scenarios that use it are named in task 9.5.
 
 ## 4. Strict loaders
 
