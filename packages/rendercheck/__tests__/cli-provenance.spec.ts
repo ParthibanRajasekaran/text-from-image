@@ -14,6 +14,11 @@ import { OPTIONS } from '../src/cli/args';
 const root = path.join(__dirname, '..');
 const entry = path.join(root, 'src', 'cli', 'index.ts');
 const tsx = path.join(root, '..', '..', 'node_modules', '.bin', 'tsx');
+const built = path.join(root, 'dist', 'cli', 'index.js');
+// In a checkout with the monorepo's dependencies the source is run through tsx, so it needs no build.
+// The SDK package alone has no tsx, and CI builds first, so there the built CLI is run instead.
+const command: [string, string] = fs.existsSync(tsx) ? [tsx, entry] : [process.execPath, built];
+if (!fs.existsSync(command[1])) throw new Error('cli-provenance.spec needs tsx (monorepo install) or a build (npm run build)');
 const REMINDER = 'Exit code 0 means a report was produced, not that the image passed any check.';
 
 let dir: string;
@@ -26,7 +31,7 @@ interface Run {
 function run(args: string[], env: Record<string, string | undefined> = {}, timeout = 60_000, cwd?: string): Run {
   const e: Record<string, string | undefined> = { ...process.env, RENDERCHECK_NO_USAGE_LOG: '1', ...env };
   for (const k of Object.keys(e)) if (e[k] === undefined) delete e[k];
-  const r = spawnSync(tsx, [entry, ...args], { encoding: 'utf8', env: e, timeout, cwd });
+  const r = spawnSync(command[0], [command[1], ...args], { encoding: 'utf8', env: e, timeout, cwd });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
