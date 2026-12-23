@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Image provenance reader.** `rendercheck provenance <image>` (with `--json`, `--quiet` and `--fail-on ai-claim`) and the
+  MCP tool `check_provenance` report what an image's own metadata claims: C2PA manifests (signatures are not validated),
+  XMP `DigitalSourceType`, and ComfyUI or Automatic1111 PNG text chunks. Four outcomes, `conclusive` is always false,
+  and a file with no metadata is never reported as anything but "no provenance found". Offline, bounded on hostile
+  files, and exported separately as `@rendercheck/sdk/provenance`.
 - **Benchmark suite** in `benchmarks/` (`npm run bench`, not published): a small self-made set of fixtures comparing a naive DOM assertion with `verifyText`, with committed results and stated limits.
 
 ## [0.6.0] - 2026-10-11

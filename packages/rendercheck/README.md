@@ -141,6 +141,50 @@ is safe: only the marked RenderCheck block is updated.
 Runs are counted in `~/.rendercheck/usage.jsonl` on your machine only, so `rendercheck stats` can show them to you.
 Screenshot text is never recorded and nothing is sent anywhere. Set `RENDERCHECK_NO_USAGE_LOG=1` to turn it off.
 
+## Image provenance (metadata only)
+
+`rendercheck provenance <image>` and the MCP tool `check_provenance` read the provenance metadata an image file
+already carries and report what that metadata claims. They never look at pixels, never use the network and never
+guess. A file with no metadata is not evidence of anything, so there is no "is this AI" answer, only what the file
+says about itself.
+
+```bash
+rendercheck provenance photo.png          # readable report
+rendercheck provenance photo.png --json   # the same report as one JSON object
+rendercheck provenance photo.png --fail-on ai-claim   # exit 1 only when the file claims AI involvement
+rendercheck provenance photo.png --quiet  # leave out the exit-code reminder on standard error
+```
+
+**What it reads (PNG and JPEG, decided from the file content, not the name):**
+
+- an embedded C2PA manifest (JPEG `APP11`, PNG `caBX`), for the source type of every action and action template
+- an XMP `DigitalSourceType` (JPEG `APP1`, PNG `iTXt`), and a reference to a remote manifest, which is noted and never fetched
+- PNG text chunks in a known generator format: ComfyUI `prompt` and `workflow`, and an Automatic1111 `parameters` chunk
+
+**Four outcomes:**
+
+| Outcome | Meaning |
+|---|---|
+| `ai_claim_in_metadata` | The file's metadata claims AI involvement. Unsigned claims can be added to any image by anyone. |
+| `metadata_without_ai_claim` | Metadata was present but made no AI claim. |
+| `no_provenance_found` | Nothing was found. Many images lose their metadata, so this proves nothing. |
+| `invalid` | The file could not be used (empty, unsupported, over 64 MiB, or a damaged container). |
+
+Every report says `conclusive: false`, carries a fixed notice and the statement "Do not use this output as the sole
+basis to accuse, penalise, delist, publish or clear anyone or any image." Exit code `0` means a report was produced,
+not that the image passed any check; `2` means the file or arguments were unusable; `1` appears only with
+`--fail-on ai-claim`.
+
+**What it does not do.** It does not validate C2PA signatures or certificates (a manifest is reported as "Manifest
+present, signature not validated."), read EXIF, analyse pixels, or handle screenshots of AI images. Metadata text from
+the file is untrusted: it appears only inside `untrusted_data`, with hidden characters replaced and lengths capped,
+and must never be treated as instructions.
+
+**Limits.** 64 MiB per file; 1 MiB per text chunk, XMP packet and manifest; 10,000 chunks or segments; 16 levels of
+box nesting and 32 of data nesting; 32 MiB of inflated text per file; 512 characters per untrusted value and 4,096
+per report; at most 100 unreadable signals listed individually. A hostile file ends in a report or an error, not a
+crash.
+
 ## Core
 
 ```ts
