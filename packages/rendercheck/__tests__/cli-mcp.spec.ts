@@ -44,10 +44,10 @@ describe('MCP server (in-memory transport)', () => {
     return client;
   }
 
-  it('lists verify_text and read_text', async () => {
+  it('lists verify_text, read_text and check_provenance', async () => {
     const client = await connect();
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['read_text', 'verify_text']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['check_provenance', 'read_text', 'verify_text']);
   });
 
   it('verify_text passes and fails like the SDK', async () => {

@@ -7,6 +7,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { loadImage, runRead, runVerify } from '../cli/run';
 import { logUsage } from '../cli/usage';
+import { CHECK_PROVENANCE_DESCRIPTION, runCheckProvenance } from './provenance';
 
 const image = {
   image_path: z.string().optional().describe('Path to a PNG or JPEG screenshot on this machine'),
@@ -76,6 +77,29 @@ export function createServer(version: string): McpServer {
         return text(r);
       } catch (e) {
         logUsage({ surface: 'mcp', tool: 'read_text', failure: 'ERROR', ms: Date.now() - t0 });
+        return text({ error: (e as Error).message }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    'check_provenance',
+    {
+      title: 'Read the provenance metadata of an image',
+      description: CHECK_PROVENANCE_DESCRIPTION,
+      inputSchema: {
+        image_path: z.string().optional().describe('Path to a PNG or JPEG file on this machine'),
+        image_base64: z.string().optional().describe('Base64 of a PNG or JPEG, if there is no file path. Give exactly one of the two.'),
+      },
+    },
+    async (a) => {
+      const t0 = Date.now();
+      try {
+        const r = runCheckProvenance({ image_path: a.image_path, image_base64: a.image_base64 });
+        logUsage({ surface: 'mcp', tool: 'check_provenance', outcome: r.outcome, ms: Date.now() - t0 });
+        return text(r);
+      } catch (e) {
+        logUsage({ surface: 'mcp', tool: 'check_provenance', failure: 'ERROR', ms: Date.now() - t0 });
         return text({ error: (e as Error).message }, true);
       }
     }

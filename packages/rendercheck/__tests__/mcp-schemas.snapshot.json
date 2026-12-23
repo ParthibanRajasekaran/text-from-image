@@ -1,0 +1,104 @@
+{
+  "verify_text": {
+    "type": "object",
+    "properties": {
+      "image_path": {
+        "description": "Path to a PNG or JPEG screenshot on this machine",
+        "type": "string"
+      },
+      "image_base64": {
+        "description": "Base64 PNG or JPEG, if there is no file path",
+        "type": "string"
+      },
+      "expected": {
+        "type": "string",
+        "description": "The text a user should be able to read"
+      },
+      "ignore_case": {
+        "type": "boolean"
+      },
+      "exact": {
+        "description": "Require the region text to equal the expected text",
+        "type": "boolean"
+      },
+      "min_confidence": {
+        "description": "OCR confidence, default 80",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      },
+      "min_contrast_ratio": {
+        "description": "WCAG contrast ratio, e.g. 4.5",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 21
+      },
+      "region": {
+        "description": "Only read this part of the screenshot (pixels from the top-left corner)",
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      }
+    },
+    "required": [
+      "expected"
+    ],
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "read_text": {
+    "type": "object",
+    "properties": {
+      "image_path": {
+        "description": "Path to a PNG or JPEG screenshot on this machine",
+        "type": "string"
+      },
+      "image_base64": {
+        "description": "Base64 PNG or JPEG, if there is no file path",
+        "type": "string"
+      },
+      "region": {
+        "description": "Only read this part of the screenshot (pixels from the top-left corner)",
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}
