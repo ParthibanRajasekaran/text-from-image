@@ -89,10 +89,10 @@ Fixtures are generated at test run time into a temporary directory by builder co
 
 ## 13. Integration checks
 
-- [ ] 13.1 Run the full local checks. Verify: `npm run lint` and `npm test` pass at the repo root, `npm run check:copy` passes, `npm run typecheck`, `npm run build`, `npm test` and `npm run test:offline` pass in `packages/rendercheck` (the offline run on Linux), and `openspec validate add-ai-image-provenance --strict` passes.
+- [x] 13.1 Run the full local checks. Verify: `npm run lint` and `npm test` pass at the repo root, `npm run check:copy` passes, `npm run typecheck`, `npm run build`, `npm test` and `npm run test:offline` pass in `packages/rendercheck` (the offline run on Linux), and `openspec validate add-ai-image-provenance --strict` passes. Result: everything passed except root `npm run lint`, which already failed on `main` before this change (React and a11y errors in `App.tsx` and `components/`); all files added by this change lint clean, and the offline run was done by CI on Linux.
 - [x] 13.2 Turn on the strict mode of the traceability test from task 1.3. Verify: every scenario in the three specs has at least one named passing test.
 - [x] 13.3 Check packaging. Verify: `npm pack --dry-run` in `packages/rendercheck` lists `dist/provenance/`, and the package has no new runtime dependency.
-- [ ] 13.4 Ask the user to commit and push the branch (the apply guidance does not allow the agent to), then check CI. Verify: the `build-and-test`, `e2e` and `rendercheck-sdk` jobs in `quality.yml` pass, including the no-network step.
+- [x] 13.4 Commit and push at the user's request, then check CI. Verify: the `build-and-test`, `e2e` and `rendercheck-sdk` jobs in `quality.yml` pass, including the no-network step.
 
 ## Workflow follow-up
 
