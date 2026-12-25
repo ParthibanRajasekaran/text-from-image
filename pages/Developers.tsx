@@ -15,12 +15,14 @@ const MCP_CONFIG = `{
 
 const AGENT_COMMANDS = `# check a screenshot (exit 0 pass, 1 fail, 2 error; add --json for machine output)
 npx @rendercheck/sdk verify shot.png --expect "Total: $14.00"
-# run the MCP server over stdio (tools: verify_text, read_text)
+# read what an image's own metadata claims about AI (never a verdict; exit 0 for any report)
+npx @rendercheck/sdk provenance photo.png
+# run the MCP server over stdio (tools: verify_text, read_text, check_provenance)
 npx @rendercheck/sdk mcp
 # write agent instructions and MCP config into this repo
 npx @rendercheck/sdk init`;
 
-/** Command line, MCP server and `init`: released in 0.6.0. */
+/** Command line, MCP server and `init`: released in 0.6.0. The provenance command and tool arrived in 0.7.0. */
 function AgentsSection() {
   return (
     <section id="agents" className="mb-12 scroll-mt-24 border-t pt-8">
@@ -33,6 +35,12 @@ function AgentsSection() {
         Available from 0.6.0 (released 11 October 2026). Run the commands below with npx, no install step needed. The
         server is also listed in the MCP Registry as io.github.ParthibanRajasekaran/rendercheck.
       </p>
+      <p className="text-sm text-muted-foreground mb-6 max-w-2xl">
+        Since 0.7.0, <code>provenance</code> and the MCP tool <code>check_provenance</code> read what an image's own
+        metadata claims (C2PA manifests, XMP and IPTC source types, and ComfyUI or Automatic1111 PNG text). Signatures
+        are not validated, and the report never says an image is not AI: metadata can be removed or added by anyone.
+        It runs offline on PNG and JPEG files.
+      </p>
 
       <CodeBlock code={AGENT_COMMANDS} language="bash" filename="Terminal" className="mb-6" />
 
@@ -44,6 +52,7 @@ function AgentsSection() {
           </div>
         </div>
         <pre
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll long code
           tabIndex={0}
           aria-label="MCP server configuration JSON"
           className="overflow-x-auto bg-muted/50 p-4 text-xs leading-relaxed text-foreground"
@@ -201,7 +210,7 @@ export default function Developers() {
           <div className="border border-border rounded-lg p-4">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold text-foreground">Hosted API</h3>
-              <StatusBadge variant="planned" />
+              <StatusBadge variant="planned" label="Retired" />
             </div>
             <p className="text-sm text-muted-foreground">
               The hosted API has been retired. There is nothing to sign up for and nothing is sent to our servers.

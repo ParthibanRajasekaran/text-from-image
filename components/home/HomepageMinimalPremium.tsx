@@ -156,6 +156,7 @@ export function HomepageMinimalPremium() {
                 <p className="font-mono text-xs text-muted-foreground">.github/workflows/e2e.yml</p>
                 <CopyButton text={CI_YAML} label="Copy workflow steps" />
               </div>
+              {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll long code */}
               <pre tabIndex={0} aria-label="GitHub Actions steps" className="overflow-x-auto p-4 font-mono text-xs leading-relaxed">{CI_YAML}</pre>
             </div>
           </div>
