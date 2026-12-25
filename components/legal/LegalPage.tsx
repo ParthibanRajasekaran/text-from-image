@@ -63,6 +63,7 @@ export function LegalPage({ title, description, path, docRef, version, effective
 /** A plain data table for legal pages. */
 export function LegalTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll wide tables
     <div role="region" aria-label="Table, scrollable" tabIndex={0} className="mb-4 overflow-x-auto rounded-lg border border-border">
       <table className="w-full text-left text-sm">
         <thead className="bg-muted text-foreground">
