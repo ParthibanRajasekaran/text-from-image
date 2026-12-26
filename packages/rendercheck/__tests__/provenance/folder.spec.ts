@@ -89,11 +89,15 @@ describe('folder walker: pairing', () => {
 
   it('pairs by exact relative path, so a case difference is unpaired', () => {
     const r = ok(pairFolders(tree(['A.png']), tree(['a.png'])));
-    // On a case-insensitive file system the two names may be the same; only check where they differ.
-    if (r.pairs.length === 0) {
-      expect(r.only_in_original).toEqual(['A.png']);
-      expect(r.only_in_processed).toEqual(['a.png']);
-    }
+    expect(r.pairs).toEqual([]);
+    expect(r.only_in_original).toEqual(['A.png']);
+    expect(r.only_in_processed).toEqual(['a.png']);
+  });
+
+  it('treats a file named only by its extension as having no extension', () => {
+    const r = ok(listImages(tree(['.png', '.jpg', 'x.png'])));
+    expect(r.files).toEqual(['x.png']);
+    expect(r.skipped).toBe(2);
   });
 
   it('does not count a directory with an image extension as an image or a skip', () => {

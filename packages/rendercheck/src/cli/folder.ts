@@ -26,7 +26,8 @@ export interface PairResult {
   skipped: number;
 }
 
-const IMAGE_EXT = /\.(?:png|jpe?g)$/i;
+/** A name needs at least one character before the dot: a file called `.png` has no extension. */
+const IMAGE_EXT = /[^/]\.(?:png|jpe?g)$/i;
 
 function codeUnitOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
