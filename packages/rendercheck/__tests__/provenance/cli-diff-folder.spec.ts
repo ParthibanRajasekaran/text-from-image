@@ -124,6 +124,40 @@ describe('folder mode', () => {
     expect(diff(s).stdout).toMatch(/"b\.png": unusable \(processed: /);
   });
 
+  it('provenance-cli: Folder report type', () => {
+    const o = json(mixed());
+    expect(o.report_type).toBe('provenance_folder_comparison');
+    expect(o.report_version).toBe(1);
+    for (const p of o.pairs) expect(Object.keys(p).sort()).toEqual(p.headline === 'unusable' ? ['headline', 'path', 'reason', 'side'] : ['headline', 'path']);
+  });
+
+  it('provenance-cli: Unusable entry shape', () => {
+    const s = dirs({ 'a.png': lost.original }, { 'a.png': new Uint8Array(0) });
+    const e = json(s).pairs[0];
+    expect(Object.keys(e).sort()).toEqual(['headline', 'path', 'reason', 'side']);
+    expect(e).toMatchObject({ path: 'a.png', headline: 'unusable', side: 'processed' });
+    expect(typeof e.reason).toBe('string');
+    expect(e.reason.length).toBeGreaterThan(0);
+  });
+
+  it('provenance-cli: File that cannot be read', () => {
+    const s = dirs({ 'a.png': lost.original, 'b.png': lost.original, 'c.png': lost.original }, { 'a.png': lost.processed, 'b.png': lost.processed, 'c.png': lost.processed });
+    const locked = path.join(s.b, 'b.png');
+    fs.chmodSync(locked, 0o000);
+    try {
+      if (process.getuid && process.getuid() === 0) return; // root reads anyway
+      const r = diff(s, '--json');
+      expect(r.status).toBe(0);
+      const o = JSON.parse(r.stdout);
+      expect(o.pairs.map((p: { headline: string }) => p.headline)).toEqual(['lost', 'unusable', 'lost']);
+      expect(o.pairs[1]).toMatchObject({ path: 'b.png', side: 'processed' });
+      expect(o.pairs[1].reason.length).toBeGreaterThan(0);
+      expect(o.summary_counts).toMatchObject({ lost: 2, unusable: 1 });
+    } finally {
+      fs.chmodSync(locked, 0o644);
+    }
+  });
+
   it('an unusable original is named as the original, also when the processed file is unusable too', () => {
     const s = dirs({ 'a.png': new Uint8Array(0) }, { 'a.png': new Uint8Array(0) });
     expect(json(s).pairs[0]).toMatchObject({ headline: 'unusable', side: 'original' });
@@ -262,14 +296,14 @@ describe('folder mode: file names are untrusted text', () => {
     expect(out.split('\n').filter((l) => l === 'b�c.png')).toEqual([]); // the newline did not start a new line
   });
 
-  it('entries are listed in raw path order, not sanitised order', () => {
+  it('provenance-cli: Order follows the original path', () => {
     // raw: "a\u0001.png" < "a!.png"; sanitised: "a�.png" > "a!.png"
     const names = ['a!.png', 'a\u0001.png'];
     const s = dirs(Object.fromEntries(names.map((f) => [f, lost.original])), Object.fromEntries(names.map((f) => [f, lost.processed])));
     expect(json(s).pairs.map((p: { path: string }) => p.path)).toEqual(['a�.png', 'a!.png']);
   });
 
-  it('distinct raw names that sanitise to the same string stay separate entries, in raw order', () => {
+  it('provenance-cli: Names alike after replacement', () => {
     const names = ['a\nb.png', 'a\rb.png', 'a‮b.png', 'a​b.png', 'a�b.png'];
     const s = dirs(Object.fromEntries(names.map((f) => [f, lost.original])), Object.fromEntries(names.map((f) => [f, lost.processed])));
     const o = json(s);
