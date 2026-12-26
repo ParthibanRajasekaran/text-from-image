@@ -1,18 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ParthibanRajasekaran/rendercheck",
-  "description": "Check from a screenshot that text is really visible to users, and read what an image's metadata claims about AI. Local, offline.",
+  "description": "Offline OCR text checks and AI-metadata provenance reads for images, with original-vs-copy diff.",
   "repository": {
     "url": "https://github.com/ParthibanRajasekaran/text-from-image",
     "source": "github",
     "subfolder": "packages/rendercheck"
   },
-  "version": "0.7.0",
+  "version": "0.8.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@rendercheck/sdk",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "runtimeHint": "npx",
       "packageArguments": [
         {
