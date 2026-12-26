@@ -208,8 +208,15 @@ function headlineOf(original: readonly Signal[], processed: readonly Signal[], s
 
 export function compareReports(originalReport: ProvenanceReport, processedReport: ProvenanceReport): ComparisonReport | CompareFailure {
   // A malformed report throws a TypeError before anything is copied from it.
-  const original = clean(originalReport);
-  const processed = clean(processedReport);
+  // Reading a hostile object can itself throw (for example from a getter), so any error becomes the fixed one.
+  let original: CleanReport;
+  let processed: CleanReport;
+  try {
+    original = clean(originalReport);
+    processed = clean(processedReport);
+  } catch {
+    throw new TypeError('compareReports needs two provenance reports');
+  }
   // An unusable side gives no comparison. The original is named first when both are unusable.
   if (original.outcome === 'invalid') return { ok: false, side: 'original', reason: original.reason };
   if (processed.outcome === 'invalid') return { ok: false, side: 'processed', reason: processed.reason };

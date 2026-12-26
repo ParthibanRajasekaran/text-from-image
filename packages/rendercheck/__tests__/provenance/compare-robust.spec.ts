@@ -65,6 +65,16 @@ describe('input is checked against closed sets', () => {
   });
 });
 
+describe('hostile objects', () => {
+  it('turns a throwing getter into the fixed error', () => {
+    const evil = { ...made() } as Record<string, unknown>;
+    Object.defineProperty(evil, 'signals', { get() { throw new Error('SECRET'); } });
+    let message = '';
+    try { compareReports(asReport(evil), made()); } catch (e) { message = (e as Error).message; }
+    expect(message).toBe('compareReports needs two provenance reports');
+  });
+});
+
 describe('package surface', () => {
   it('does not export the comparison version constant', () => {
     expect('COMPARISON_REPORT_VERSION' in provenance).toBe(false);
