@@ -17,7 +17,9 @@ const AGENT_COMMANDS = `# check a screenshot (exit 0 pass, 1 fail, 2 error; add 
 npx @rendercheck/sdk verify shot.png --expect "Total: $14.00"
 # read what an image's own metadata claims about AI (never a verdict; exit 0 for any report)
 npx @rendercheck/sdk provenance photo.png
-# run the MCP server over stdio (tools: verify_text, read_text, check_provenance)
+# did the original's AI claim survive processing? (metadata only; exit 0 for any report)
+npx @rendercheck/sdk provenance diff original.png processed.png
+# run the MCP server over stdio (tools: verify_text, read_text, check_provenance, compare_provenance)
 npx @rendercheck/sdk mcp
 # write agent instructions and MCP config into this repo
 npx @rendercheck/sdk init`;
@@ -40,6 +42,13 @@ function AgentsSection() {
         metadata claims (C2PA manifests, XMP and IPTC source types, and ComfyUI or Automatic1111 PNG text). Signatures
         are not validated, and the report never says an image is not AI: metadata can be removed or added by anyone.
         It runs offline on PNG and JPEG files.
+      </p>
+      <p className="text-sm text-muted-foreground mb-6 max-w-2xl">
+        Since 0.8.0, <code>provenance diff</code> and the MCP tool <code>compare_provenance</code> compare an original
+        with a processed copy and say whether the original's AI claim survived (<code>survived</code>,{' '}
+        <code>changed</code>, <code>lost</code> or <code>nothing_to_preserve</code>), listing each signal as kept,
+        changed, lost or added. Two folders are paired by relative path. The comparison is about metadata only and
+        says nothing about how either image was made.
       </p>
 
       <CodeBlock code={AGENT_COMMANDS} language="bash" filename="Terminal" className="mb-6" />
