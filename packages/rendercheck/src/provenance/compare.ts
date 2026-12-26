@@ -74,7 +74,7 @@ const sameSignal = (a: Signal, b: Signal): boolean => a.type === b.type && COMPA
  * lost (original) or added (processed). Entries follow the original's file order, then the added
  * signals in the processed file's order.
  */
-export function matchSignals(original: readonly Signal[], processed: readonly Signal[]): SignalChange[] {
+function matchSignals(original: readonly Signal[], processed: readonly Signal[]): SignalChange[] {
   const partner: Array<{ index: number; change: 'kept' | 'changed' } | undefined> = original.map(() => undefined);
   const taken = processed.map(() => false);
 
@@ -108,8 +108,21 @@ export function matchSignals(original: readonly Signal[], processed: readonly Si
   return entries;
 }
 
+/**
+ * The headline, by these rules in this order: no AI claim in the original gives
+ * `nothing_to_preserve`; no AI claim in the processed file gives `lost`; every AI claim of the
+ * original kept gives `survived`; anything else gives `changed`.
+ */
+function headlineOf(original: readonly Signal[], processed: readonly Signal[], signals: readonly SignalChange[]): Headline {
+  if (!original.some((s) => s.ai_claim)) return 'nothing_to_preserve';
+  if (!processed.some((s) => s.ai_claim)) return 'lost';
+  const claimKept = signals.every((c) => !c.original?.ai_claim || c.change === 'kept');
+  return claimKept ? 'survived' : 'changed';
+}
+
 export function compareReports(original: ProvenanceReport, processed: ProvenanceReport): ComparisonReport | CompareFailure {
-  const headline: Headline = 'nothing_to_preserve';
+  const signals = matchSignals(original.signals, processed.signals);
+  const headline = headlineOf(original.signals, processed.signals, signals);
   return {
     report_type: 'provenance_comparison',
     report_version: COMPARISON_REPORT_VERSION,
@@ -120,7 +133,7 @@ export function compareReports(original: ProvenanceReport, processed: Provenance
     prohibited_uses: PROHIBITED_USES,
     original: { outcome: original.outcome },
     processed: { outcome: processed.outcome },
-    signals: matchSignals(original.signals, processed.signals),
+    signals,
     warnings: [],
   };
 }
