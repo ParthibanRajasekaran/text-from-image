@@ -46,7 +46,7 @@ Fixtures are built at test run time from the existing builders under `__tests__/
 
 ## 6. Documentation
 
-- [ ] 6.1 Add a "Did the claim survive?" section to `README.md` with the command, the four headlines and what each does and does not mean, the exit codes, folder mode and its pairing limit, and the MCP tool. Verify: every command in the section is run on a fixture pair and its exit code and first lines match the text, and `npm run check:copy` at the repo root passes.
+- [x] 6.1 Add a "Did the claim survive?" section to `README.md` with the command, the four headlines and what each does and does not mean, the exit codes, folder mode and its pairing limit, and the MCP tool. Verify: every command in the section is run on a fixture pair and its exit code and first lines match the text, and `npm run check:copy` at the repo root passes.
 - [ ] 6.2 Add a CHANGELOG entry under Unreleased, and update the Developers page and `public/llms.txt` to name `provenance diff` and `compare_provenance` once a version containing them is published. Verify: the entry says what is read and what is never claimed, and the site copy check passes. The site and `llms.txt` edits wait for the release in task 7.3.
 
 ## 7. Final checks
