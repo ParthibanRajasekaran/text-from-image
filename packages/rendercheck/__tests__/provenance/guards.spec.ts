@@ -54,6 +54,15 @@ describe('import allow-list: what counts as a violation', () => {
     expect(importViolations('src/provenance/c2pa.ts', `import fsp from 'node:fs/promises';`)).toEqual(['fs']);
   });
 
+  it('allows fs only in load.ts and src/cli/folder.ts', () => {
+    expect(importViolations('src/cli/folder.ts', `import fs from 'node:fs';`)).toEqual([]);
+    expect(importViolations('src/cli/args.ts', `import fs from 'node:fs';`)).toEqual(['fs']);
+    expect(importViolations('src/provenance/compare.ts', `import fs from 'node:fs';`)).toEqual(['fs']);
+    expect(importViolations('src/provenance/folder.ts', `import fs from 'node:fs';`)).toEqual(['fs']);
+    expect(importViolations('src/cli/load.ts', `import fs from 'node:fs';`)).toEqual(['fs']);
+    expect(importViolations('src/cli/folder.ts', `import http from 'node:http';`)).toEqual(['http']);
+  });
+
   it('allows zlib and relative imports', () => {
     expect(importViolations('x.ts', `import z from 'node:zlib'; import l from './limits';`)).toEqual([]);
   });
@@ -61,6 +70,13 @@ describe('import allow-list: what counts as a violation', () => {
   it('flags a dynamic import or require whose module name is not a plain string', () => {
     expect(importViolations('x.ts', 'const m = await import(name);')).toEqual(['dynamic-import-with-computed-name']);
     expect(importViolations('x.ts', 'const m = require(`node:${name}`);')).toEqual(['dynamic-import-with-computed-name']);
+  });
+});
+
+describe('import allow-list: the folder walker', () => {
+  it('has no violation in src/cli/folder.ts', () => {
+    const file = path.join(__dirname, '..', '..', 'src', 'cli', 'folder.ts');
+    expect(importViolations('src/cli/folder.ts', fs.readFileSync(file, 'utf8'))).toEqual([]);
   });
 });
 

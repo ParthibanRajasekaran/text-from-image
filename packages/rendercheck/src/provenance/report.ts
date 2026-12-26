@@ -123,6 +123,23 @@ export function sanitiseUntrusted(values: readonly string[]): { entries: Untrust
   return { entries, truncated: reportCut };
 }
 
+/** The longest file name or relative path printed in a folder report, in code points. */
+export const MAX_NAME_CHARS = 512;
+
+/**
+ * Makes a file name or relative path safe to print: hidden characters become U+FFFD and the result
+ * is cut to 512 code points (counted after replacement). Stops reading the input once the cut is
+ * reached, so a huge name costs no more than a short one.
+ */
+export function sanitiseName(name: string): string {
+  const chars: string[] = [];
+  for (const ch of name) {
+    if (chars.length === MAX_NAME_CHARS) break;
+    chars.push(HIDDEN.test(ch) ? REPLACEMENT : ch);
+  }
+  return chars.join('');
+}
+
 export interface ReportInput {
   outcome: Outcome;
   signals?: readonly Signal[];
