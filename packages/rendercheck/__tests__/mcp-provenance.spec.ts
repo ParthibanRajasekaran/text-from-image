@@ -88,7 +88,7 @@ function decodeSpies() {
 describe('check_provenance: listing and inputs', () => {
   it('provenance-mcp: Tool is listed', async () => {
     const { tools } = await (await connect()).listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['check_provenance', 'read_text', 'verify_text']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['check_provenance', 'compare_provenance', 'read_text', 'verify_text']);
   });
 
   it('provenance-mcp: Report for a claim', async () => {
@@ -361,11 +361,11 @@ describe('check_provenance: description and compatibility', () => {
 
   it('provenance-mcp: Existing schemas', async () => {
     const { tools } = await (await connect()).listTools();
-    const now: Record<string, unknown> = {};
-    for (const n of ['verify_text', 'read_text']) now[n] = tools.find((t) => t.name === n)!.inputSchema;
-    const stored = fs.readFileSync(path.join(__dirname, 'mcp-schemas.snapshot.json'), 'utf8');
-    expect(Object.keys(JSON.parse(stored))).toEqual(['verify_text', 'read_text']);
-    expect(JSON.stringify(now, null, 2) + '\n').toBe(stored);
+    const stored = JSON.parse(fs.readFileSync(path.join(__dirname, 'mcp-schemas.snapshot.json'), 'utf8')) as Record<string, unknown>;
+    expect(Object.keys(stored)).toEqual(['verify_text', 'read_text', 'check_provenance', 'compare_provenance']);
+    for (const n of ['verify_text', 'read_text', 'check_provenance']) {
+      expect(JSON.stringify(tools.find((t) => t.name === n)!.inputSchema, null, 2), n).toBe(JSON.stringify(stored[n], null, 2));
+    }
   });
 });
 

@@ -100,5 +100,41 @@
       }
     },
     "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "check_provenance": {
+    "type": "object",
+    "properties": {
+      "image_path": {
+        "description": "Path to a PNG or JPEG file on this machine",
+        "type": "string"
+      },
+      "image_base64": {
+        "description": "Base64 of a PNG or JPEG, if there is no file path. Give exactly one of the two.",
+        "type": "string"
+      }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "compare_provenance": {
+    "type": "object",
+    "properties": {
+      "original_path": {
+        "description": "Path to the original PNG or JPEG file on this machine",
+        "type": "string"
+      },
+      "original_base64": {
+        "description": "Base64 of the original PNG or JPEG, if there is no file path. Give exactly one of the two.",
+        "type": "string"
+      },
+      "processed_path": {
+        "description": "Path to the processed PNG or JPEG file on this machine",
+        "type": "string"
+      },
+      "processed_base64": {
+        "description": "Base64 of the processed PNG or JPEG, if there is no file path. Give exactly one of the two.",
+        "type": "string"
+      }
+    },
+    "$schema": "http://json-schema.org/draft-07/schema#"
   }
 }
