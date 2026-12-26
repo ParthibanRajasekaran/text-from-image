@@ -47,6 +47,18 @@ export interface CompareFailure {
   reason: string;
 }
 
+/** One warning for each side and each kind of doubt, so that `lost` and `nothing_to_preserve` are not read as complete. */
+function warningsOf(original: ProvenanceReport, processed: ProvenanceReport): string[] {
+  const incomplete = (r: ProvenanceReport) => r.warnings.includes('scan_incomplete');
+  const unreadable = (r: ProvenanceReport) => r.unreadable_signals.length > 0;
+  const out: string[] = [];
+  if (incomplete(original)) out.push('original_scan_incomplete');
+  if (incomplete(processed)) out.push('processed_scan_incomplete');
+  if (unreadable(original)) out.push('original_unreadable_signals');
+  if (unreadable(processed)) out.push('processed_unreadable_signals');
+  return out;
+}
+
 /** The summary of each headline. Fixed text: nothing from a file is ever put into it. */
 const SUMMARIES: Record<Headline, string> = {
   survived: 'Every AI claim in the original metadata is still made by the processed file. This compares metadata only and says nothing about how either image was made.',
@@ -137,6 +149,6 @@ export function compareReports(original: ProvenanceReport, processed: Provenance
     original: { outcome: original.outcome },
     processed: { outcome: processed.outcome },
     signals,
-    warnings: [],
+    warnings: warningsOf(original, processed),
   };
 }
