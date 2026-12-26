@@ -5,7 +5,7 @@
 ### Requirement: Comparison tool
 The MCP server SHALL provide a tool named `compare_provenance` that returns the comparison report defined by the `provenance-comparison` capability for one original image and one processed image. It SHALL NOT accept directories.
 
-#### Scenario: Tool is listed
+#### Scenario: Comparison tool is listed
 - **WHEN** a client lists the tools of the server
 - **THEN** the list includes `compare_provenance`, `check_provenance`, `verify_text` and `read_text`
 
@@ -36,7 +36,7 @@ The tool SHALL take, for each side, exactly one of `original_path` or `original_
 - **WHEN** both `original_path` and `original_base64` are given
 - **THEN** the call fails with an error that names the original side
 
-#### Scenario: Oversized base64
+#### Scenario: Comparison oversized base64
 - **WHEN** `processed_base64` is longer than the base64 limit of `check_provenance`
 - **THEN** the call fails with an error and the string is not decoded
 
@@ -69,24 +69,24 @@ The tool SHALL return the comparison report as one JSON object, as structured co
 ### Requirement: Comparison description states limits
 The description of `compare_provenance` SHALL state that it compares metadata only and does not analyse pixels, that signatures are not validated, that each headline is about metadata and says nothing about how either image was made, that `nothing_to_preserve` is not a statement that an image is human-made, and SHALL include the fixed notice and the prohibited-uses statement.
 
-#### Scenario: Description content
+#### Scenario: Comparison description content
 - **WHEN** a client reads the tool description
 - **THEN** it states the metadata-only limit, the no-signature-validation limit, the meaning of `nothing_to_preserve`, the notice and the prohibited-uses statement
 
-#### Scenario: Description wording
+#### Scenario: Comparison description wording
 - **WHEN** the description is scanned
 - **THEN** it contains no banned word
 
 ### Requirement: Comparison usage record holds no image data
 If the tool writes a usage record, the record SHALL stay on the local machine and SHALL contain only the surface, the tool name `compare_provenance`, the headline and the duration, and SHALL NOT contain any path or metadata text.
 
-#### Scenario: Record contents
+#### Scenario: Comparison record contents
 - **WHEN** the tool is called with a path whose file name is `secret-name.png` and metadata containing "private note"
 - **THEN** the usage record contains neither `secret-name` nor `private note`
 
 ### Requirement: Schemas of the earlier tools unchanged
 Adding `compare_provenance` SHALL NOT change the names, input schemas or results of `verify_text`, `read_text` and `check_provenance`.
 
-#### Scenario: Existing schemas
+#### Scenario: Earlier tool schemas
 - **WHEN** the input schemas of the three earlier tools are compared before and after the change
 - **THEN** they are identical
