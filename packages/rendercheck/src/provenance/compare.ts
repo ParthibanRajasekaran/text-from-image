@@ -4,7 +4,7 @@
  */
 import { NOTICE, PROHIBITED_USES, type ClaimKind, type ClaimStrength, type Outcome, type ProvenanceReport, type Signal, type SignalType } from './report';
 
-export const COMPARISON_REPORT_VERSION = 1 as const;
+const COMPARISON_REPORT_VERSION = 1 as const;
 
 export type Headline = 'survived' | 'changed' | 'lost' | 'nothing_to_preserve';
 export type SignalChangeKind = 'kept' | 'changed' | 'lost' | 'added';
@@ -48,14 +48,12 @@ export interface CompareFailure {
 }
 
 /** One warning for each side and each kind of doubt, so that `lost` and `nothing_to_preserve` are not read as complete. */
-function warningsOf(original: ProvenanceReport, processed: ProvenanceReport): string[] {
-  const incomplete = (r: ProvenanceReport) => r.warnings.includes('scan_incomplete');
-  const unreadable = (r: ProvenanceReport) => r.unreadable_signals.length > 0;
+function warningsOf(original: CleanReport, processed: CleanReport): string[] {
   const out: string[] = [];
-  if (incomplete(original)) out.push('original_scan_incomplete');
-  if (incomplete(processed)) out.push('processed_scan_incomplete');
-  if (unreadable(original)) out.push('original_unreadable_signals');
-  if (unreadable(processed)) out.push('processed_unreadable_signals');
+  if (original.scanIncomplete) out.push('original_scan_incomplete');
+  if (processed.scanIncomplete) out.push('processed_scan_incomplete');
+  if (original.unreadable) out.push('original_unreadable_signals');
+  if (processed.unreadable) out.push('processed_unreadable_signals');
   return out;
 }
 
@@ -78,20 +76,96 @@ function sideOf(s: Signal): SignalSide {
   return side;
 }
 
-const sameSignal = (a: Signal, b: Signal): boolean => a.type === b.type && COMPARED_FIELDS.every((f) => a[f] === b[f]);
+const OUTCOMES: readonly string[] = ['ai_claim_in_metadata', 'metadata_without_ai_claim', 'no_provenance_found', 'invalid'];
+const SIGNAL_TYPES: readonly string[] = ['c2pa', 'xmp', 'png-text'];
+const CLAIM_KINDS: readonly string[] = ['generated', 'composited_or_edited', 'generator_chunk'];
+const CLAIM_STRENGTHS: readonly string[] = ['unsigned', 'c2pa_not_validated'];
+
+const malformed = (): never => {
+  throw new TypeError('compareReports needs two provenance reports');
+};
+
+/** A clean copy of one signal: only closed-set values and a boolean are kept, anything else throws. */
+function cleanSignal(raw: unknown): Signal {
+  if (typeof raw !== 'object' || raw === null) return malformed();
+  const r = raw as Record<string, unknown>;
+  if (typeof r.type !== 'string' || !SIGNAL_TYPES.includes(r.type) || typeof r.ai_claim !== 'boolean') return malformed();
+  const s: Signal = { type: r.type as SignalType, ai_claim: r.ai_claim };
+  if (r.claim_kind !== undefined) {
+    if (typeof r.claim_kind !== 'string' || !CLAIM_KINDS.includes(r.claim_kind)) return malformed();
+    s.claim_kind = r.claim_kind as ClaimKind;
+  }
+  if (r.claim_strength !== undefined) {
+    if (typeof r.claim_strength !== 'string' || !CLAIM_STRENGTHS.includes(r.claim_strength)) return malformed();
+    s.claim_strength = r.claim_strength as ClaimStrength;
+  }
+  return s;
+}
+
+interface CleanReport {
+  outcome: Outcome;
+  reason: string;
+  signals: Signal[];
+  scanIncomplete: boolean;
+  unreadable: boolean;
+}
+
+/** Checks a report against the closed sets and keeps only what the comparison uses. */
+function clean(raw: unknown): CleanReport {
+  if (typeof raw !== 'object' || raw === null) return malformed();
+  const r = raw as Record<string, unknown>;
+  if (typeof r.outcome !== 'string' || !OUTCOMES.includes(r.outcome)) return malformed();
+  if (!Array.isArray(r.signals) || !Array.isArray(r.warnings) || !Array.isArray(r.unreadable_signals)) return malformed();
+  if (r.reason !== undefined && typeof r.reason !== 'string') return malformed();
+  return {
+    outcome: r.outcome as Outcome,
+    reason: (r.reason as string | undefined) ?? '',
+    signals: r.signals.map(cleanSignal),
+    scanIncomplete: r.warnings.includes('scan_incomplete'),
+    unreadable: r.unreadable_signals.length > 0,
+  };
+}
+
+const fullKey = (s: Signal): string => JSON.stringify([s.type, s.ai_claim, s.claim_kind ?? null, s.claim_strength ?? null]);
+
+/** Lowest-first queues of indices, so the first unused partner is found without scanning. */
+class Queues {
+  private lists = new Map<string, number[]>();
+  private heads = new Map<string, number>();
+  add(key: string, index: number): void {
+    const l = this.lists.get(key);
+    if (l) l.push(index);
+    else this.lists.set(key, [index]);
+  }
+  /** The lowest index under `key` that is not taken, or -1. */
+  next(key: string, taken: readonly boolean[]): number {
+    const l = this.lists.get(key);
+    if (!l) return -1;
+    let h = this.heads.get(key) ?? 0;
+    while (h < l.length && taken[l[h]]) h++;
+    this.heads.set(key, h);
+    return h < l.length ? l[h] : -1;
+  }
+}
 
 /**
  * Three passes, each taking signals in file order. Pass 1 pairs signals that agree on every
  * compared field (kept). Pass 2 pairs what is left by type (changed). Pass 3 leaves the rest as
  * lost (original) or added (processed). Entries follow the original's file order, then the added
- * signals in the processed file's order.
+ * signals in the processed file's order. Work is linear in the number of signals.
  */
 function matchSignals(original: readonly Signal[], processed: readonly Signal[]): SignalChange[] {
   const partner: Array<{ index: number; change: 'kept' | 'changed' } | undefined> = original.map(() => undefined);
   const taken = processed.map(() => false);
+  const byFull = new Queues();
+  const byType = new Queues();
+  processed.forEach((p, j) => {
+    byFull.add(fullKey(p), j);
+    byType.add(p.type, j);
+  });
 
   original.forEach((o, i) => {
-    const j = processed.findIndex((p, k) => !taken[k] && sameSignal(o, p));
+    const j = byFull.next(fullKey(o), taken);
     if (j >= 0) {
       taken[j] = true;
       partner[i] = { index: j, change: 'kept' };
@@ -99,7 +173,7 @@ function matchSignals(original: readonly Signal[], processed: readonly Signal[])
   });
   original.forEach((o, i) => {
     if (partner[i]) return;
-    const j = processed.findIndex((p, k) => !taken[k] && p.type === o.type);
+    const j = byType.next(o.type, taken);
     if (j >= 0) {
       taken[j] = true;
       partner[i] = { index: j, change: 'changed' };
@@ -132,10 +206,13 @@ function headlineOf(original: readonly Signal[], processed: readonly Signal[], s
   return claimKept ? 'survived' : 'changed';
 }
 
-export function compareReports(original: ProvenanceReport, processed: ProvenanceReport): ComparisonReport | CompareFailure {
+export function compareReports(originalReport: ProvenanceReport, processedReport: ProvenanceReport): ComparisonReport | CompareFailure {
+  // A malformed report throws a TypeError before anything is copied from it.
+  const original = clean(originalReport);
+  const processed = clean(processedReport);
   // An unusable side gives no comparison. The original is named first when both are unusable.
-  if (original.outcome === 'invalid') return { ok: false, side: 'original', reason: original.reason ?? '' };
-  if (processed.outcome === 'invalid') return { ok: false, side: 'processed', reason: processed.reason ?? '' };
+  if (original.outcome === 'invalid') return { ok: false, side: 'original', reason: original.reason };
+  if (processed.outcome === 'invalid') return { ok: false, side: 'processed', reason: processed.reason };
   const signals = matchSignals(original.signals, processed.signals);
   const headline = headlineOf(original.signals, processed.signals, signals);
   return {

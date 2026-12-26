@@ -132,6 +132,6 @@ describe('traceability: the scenarios of add-provenance-diff', () => {
     console.info(`traceability (${CHANGE}): ${keys.length - missing.length} of ${keys.length} scenarios have a named test.`);
     if (missing.length) console.info(`not yet covered:\n  ${missing.join('\n  ')}`);
     if (strict) expect(missing).toEqual([]);
-    else expect(missing.length).toBeLessThanOrEqual(keys.length);
+    else expect(missing.filter((k) => k.startsWith('provenance-comparison: '))).toEqual([]);
   });
 });

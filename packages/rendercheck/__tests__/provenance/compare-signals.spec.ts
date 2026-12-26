@@ -83,6 +83,24 @@ describe('signal matching: scenarios', () => {
   });
 });
 
+describe('signal order', () => {
+  it('provenance-comparison: Added entries last', () => {
+    const A = xmpClaim('generated');
+    const B = c2paClaim();
+    const C = textClaim();
+    const D = plain('png-text');
+    const r = run([A, B], [C, B, D]);
+    expect(r.signals.map((s) => [s.change, s.type])).toEqual([
+      ['lost', 'xmp'],
+      ['kept', 'c2pa'],
+      ['added', 'png-text'],
+      ['added', 'png-text'],
+    ]);
+    expect(r.signals[2].processed?.ai_claim).toBe(true);
+    expect(r.signals[3].processed?.ai_claim).toBe(false);
+  });
+});
+
 describe('signal matching: passes', () => {
   it('pass 1 alone: equal signals are kept, one per original, in file order', () => {
     expect(shapeOf(run([xmpClaim(), c2paClaim()], [c2paClaim(), xmpClaim()]))).toEqual([
