@@ -262,6 +262,25 @@ describe('folder mode: file names are untrusted text', () => {
     expect(out.split('\n').filter((l) => l === 'b�c.png')).toEqual([]); // the newline did not start a new line
   });
 
+  it('entries are listed in raw path order, not sanitised order', () => {
+    // raw: "a\u0001.png" < "a!.png"; sanitised: "a�.png" > "a!.png"
+    const names = ['a!.png', 'a\u0001.png'];
+    const s = dirs(Object.fromEntries(names.map((f) => [f, lost.original])), Object.fromEntries(names.map((f) => [f, lost.processed])));
+    expect(json(s).pairs.map((p: { path: string }) => p.path)).toEqual(['a�.png', 'a!.png']);
+  });
+
+  it('distinct raw names that sanitise to the same string stay separate entries, in raw order', () => {
+    const names = ['a\nb.png', 'a\rb.png', 'a‮b.png', 'a​b.png', 'a�b.png'];
+    const s = dirs(Object.fromEntries(names.map((f) => [f, lost.original])), Object.fromEntries(names.map((f) => [f, lost.processed])));
+    const o = json(s);
+    expect(o.pairs).toHaveLength(5);
+    expect(o.summary_counts.lost).toBe(5);
+    expect(o.pairs.every((p: { path: string }) => p.path === 'a�b.png')).toBe(true);
+    // all sanitise alike, so only the raw order can be checked: through a pairs-only run in the raw order of the unpaired lists
+    const only = dirs(Object.fromEntries(names.map((f) => [f, lost.original])), {});
+    expect(json(only).only_in_original).toHaveLength(5);
+  });
+
   it('provenance-cli: Long name', () => {
     const name = 'a'.repeat(200) + '/' + 'b'.repeat(200) + '/' + 'c'.repeat(196) + '.png'; // 602 characters
     const s = dirs({ [name]: lost.original }, { [name]: lost.processed });

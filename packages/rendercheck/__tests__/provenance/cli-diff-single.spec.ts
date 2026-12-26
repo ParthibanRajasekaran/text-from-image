@@ -73,7 +73,7 @@ describe('argument handling', () => {
 });
 
 describe('one pair: output and exit codes', () => {
-  it('provenance-cli: Two files', () => {
+  it('provenance-cli: Diff of two files', () => {
     const r = inproc(['provenance', 'diff', paths['claim-removed'].a, paths['claim-removed'].b]);
     expect(r.stdout).toContain('headline: lost');
     expect(r.status).toBe(0);
@@ -123,7 +123,7 @@ describe('one pair: output and exit codes', () => {
     expect(both.stderr).not.toMatch(/processed/);
   });
 
-  it('provenance-cli: Missing file', () => {
+  it('provenance-cli: Diff with a missing file', () => {
     const missing = path.join(dir, 'nope.png');
     for (const args of [[missing, paths['same-claim'].b], [paths['same-claim'].a, missing]]) {
       const r = inproc(['provenance', 'diff', ...args]);

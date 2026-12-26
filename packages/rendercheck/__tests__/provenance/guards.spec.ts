@@ -80,6 +80,16 @@ describe('import allow-list: the folder walker', () => {
   });
 });
 
+describe('import allow-list: the diff command', () => {
+  it('has no violation in src/cli/diff.ts and flags fs, net and http there', () => {
+    const file = path.join(__dirname, '..', '..', 'src', 'cli', 'diff.ts');
+    expect(importViolations('src/cli/diff.ts', fs.readFileSync(file, 'utf8'))).toEqual([]);
+    expect(importViolations('src/cli/diff.ts', "import fs from 'node:fs';")).toEqual(['fs']);
+    expect(importViolations('src/cli/diff.ts', "import net from 'node:net';")).toEqual(['net']);
+    expect(importViolations('src/cli/diff.ts', "import http from 'node:http';")).toEqual(['http']);
+  });
+});
+
 describe('import allow-list: the real module', () => {
   it('has no violation in any file under src/provenance', () => {
     const found = files(srcDir).flatMap((f) => importViolations(path.relative(srcDir, f).replace(/\\/g, '/'), fs.readFileSync(f, 'utf8')).map((v) => `${path.relative(srcDir, f)}: ${v}`));

@@ -96,7 +96,7 @@ describe('spawned: argument rules', () => {
 });
 
 describe('spawned: output', () => {
-  it('provenance-cli: Two files', () => {
+  it('provenance-cli: Diff of two files', () => {
     const r = run(['provenance', 'diff', a(), b()]);
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/^headline: lost\n/);
@@ -126,7 +126,7 @@ describe('spawned: output', () => {
     expect(r.stdout).toBe('');
   });
 
-  it('provenance-cli: Missing file', () => {
+  it('provenance-cli: Diff with a missing file', () => {
     const r = run(['provenance', 'diff', a(), path.join(dir, 'nope.png')]);
     expect(r.status).toBe(2);
     expect(r.stderr).toMatch(/ENOENT|cannot read/);
@@ -137,7 +137,7 @@ describe('spawned: output', () => {
 describe('usage record', () => {
   const env = (name: string) => ({ RENDERCHECK_NO_USAGE_LOG: undefined, RENDERCHECK_USAGE_FILE: path.join(dir, name) });
 
-  it('provenance-cli: Record contents', () => {
+  it('provenance-cli: Diff record contents', () => {
     const usage = path.join(dir, 'u-diff.jsonl');
     const secret = path.join(dir, 'secret-name.png');
     expect(run(['provenance', 'diff', secret, b()], env('u-diff.jsonl')).status).toBe(0);
