@@ -2,7 +2,7 @@
  * The comparison of two provenance reports. It is a pure function of the two reports: it imports
  * only ./report, never touches a file and never makes a network call.
  */
-import { NOTICE, PROHIBITED_USES, type ClaimKind, type ClaimStrength, type Outcome, type ProvenanceReport, type SignalType } from './report';
+import { NOTICE, PROHIBITED_USES, type ClaimKind, type ClaimStrength, type Outcome, type ProvenanceReport, type Signal, type SignalType } from './report';
 
 export const COMPARISON_REPORT_VERSION = 1 as const;
 
@@ -56,6 +56,58 @@ const SUMMARIES: Record<Headline, string> = {
   nothing_to_preserve: 'The original made no AI claim in its metadata, so there was nothing to preserve. This says nothing about how either image was made.',
 };
 
+const COMPARED_FIELDS: readonly ComparedField[] = ['ai_claim', 'claim_kind', 'claim_strength'];
+
+/** The fields the comparison uses, copied one by one so that no other text of a signal can follow. */
+function sideOf(s: Signal): SignalSide {
+  const side: SignalSide = { ai_claim: s.ai_claim };
+  if (s.claim_kind !== undefined) side.claim_kind = s.claim_kind;
+  if (s.claim_strength !== undefined) side.claim_strength = s.claim_strength;
+  return side;
+}
+
+const sameSignal = (a: Signal, b: Signal): boolean => a.type === b.type && COMPARED_FIELDS.every((f) => a[f] === b[f]);
+
+/**
+ * Three passes, each taking signals in file order. Pass 1 pairs signals that agree on every
+ * compared field (kept). Pass 2 pairs what is left by type (changed). Pass 3 leaves the rest as
+ * lost (original) or added (processed). Entries follow the original's file order, then the added
+ * signals in the processed file's order.
+ */
+export function matchSignals(original: readonly Signal[], processed: readonly Signal[]): SignalChange[] {
+  const partner: Array<{ index: number; change: 'kept' | 'changed' } | undefined> = original.map(() => undefined);
+  const taken = processed.map(() => false);
+
+  original.forEach((o, i) => {
+    const j = processed.findIndex((p, k) => !taken[k] && sameSignal(o, p));
+    if (j >= 0) {
+      taken[j] = true;
+      partner[i] = { index: j, change: 'kept' };
+    }
+  });
+  original.forEach((o, i) => {
+    if (partner[i]) return;
+    const j = processed.findIndex((p, k) => !taken[k] && p.type === o.type);
+    if (j >= 0) {
+      taken[j] = true;
+      partner[i] = { index: j, change: 'changed' };
+    }
+  });
+
+  const entries: SignalChange[] = original.map((o, i) => {
+    const m = partner[i];
+    if (!m) return { change: 'lost', type: o.type, original: sideOf(o) };
+    const p = processed[m.index];
+    const entry: SignalChange = { change: m.change, type: o.type, original: sideOf(o), processed: sideOf(p) };
+    if (m.change === 'changed') entry.differs = COMPARED_FIELDS.filter((f) => o[f] !== p[f]);
+    return entry;
+  });
+  processed.forEach((p, j) => {
+    if (!taken[j]) entries.push({ change: 'added', type: p.type, processed: sideOf(p) });
+  });
+  return entries;
+}
+
 export function compareReports(original: ProvenanceReport, processed: ProvenanceReport): ComparisonReport | CompareFailure {
   const headline: Headline = 'nothing_to_preserve';
   return {
@@ -68,7 +120,7 @@ export function compareReports(original: ProvenanceReport, processed: Provenance
     prohibited_uses: PROHIBITED_USES,
     original: { outcome: original.outcome },
     processed: { outcome: processed.outcome },
-    signals: [],
+    signals: matchSignals(original.signals, processed.signals),
     warnings: [],
   };
 }
