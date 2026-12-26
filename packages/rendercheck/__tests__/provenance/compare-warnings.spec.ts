@@ -5,7 +5,8 @@ import { allFixtures } from './fixtures';
 import { pairFixtures } from './builders/pairs';
 import { c2paClaim, made, plain, reportOf, xmpClaim } from './helpers/compare';
 
-const fixture = (name: string): Uint8Array => allFixtures().find((f) => f.name === name)!.bytes;
+const corpus = allFixtures();
+const fixture = (name: string): Uint8Array => corpus.find((f) => f.name === name)!.bytes;
 const claim = pairFixtures()[0].original;
 const noMetadata = pairFixtures().find((p) => p.name === 'claim-removed')!.processed;
 const SIDE_WARNINGS = ['original_scan_incomplete', 'processed_scan_incomplete', 'original_unreadable_signals', 'processed_unreadable_signals'];

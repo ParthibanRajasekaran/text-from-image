@@ -13,7 +13,8 @@ import { bannedIn, bannedInReport, writtenText } from './helpers/wording';
 import { checkProvenance } from '../../src/provenance';
 import { compareBytes, reportOf } from './helpers/compare';
 
-const fixture = (name: string): Uint8Array => allFixtures().find((f) => f.name === name)!.bytes;
+const corpus = allFixtures();
+const fixture = (name: string): Uint8Array => corpus.find((f) => f.name === name)!.bytes;
 const pairBytes = (name: string) => pairFixtures().find((p) => p.name === name)!;
 
 const BY_HEADLINE = { survived: 'same-claim', changed: 'kind-changed', lost: 'claim-removed', nothing_to_preserve: 'original-without-claim' } as const;
