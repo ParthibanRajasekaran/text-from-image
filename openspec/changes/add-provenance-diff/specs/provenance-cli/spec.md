@@ -5,7 +5,7 @@
 ### Requirement: Diff command
 The system SHALL provide the command `rendercheck provenance diff <original> <processed>`. When both arguments are files it SHALL print the comparison report defined by the `provenance-comparison` capability. When both are directories it SHALL run folder mode. When one is a file and the other a directory it SHALL exit `2` and read nothing.
 
-#### Scenario: Two files
+#### Scenario: Diff of two files
 - **WHEN** the command is run on an original PNG with a ComfyUI `prompt` chunk and a stripped copy
 - **THEN** it prints a comparison report whose headline is `lost`
 
@@ -43,7 +43,7 @@ Unless the opt-in gate applies, the diff command SHALL exit `0` whenever it prod
 - **WHEN** the processed file is empty
 - **THEN** it exits with code 2 and standard error names the side `processed`
 
-#### Scenario: Missing file
+#### Scenario: Diff with a missing file
 - **WHEN** a named file does not exist
 - **THEN** it exits with code 2 and prints a message without the file's contents
 
@@ -168,7 +168,7 @@ The system SHALL treat relative paths printed in a folder report as untrusted te
 ### Requirement: Diff usage record holds no file data
 If the diff command writes a usage record, the record SHALL stay on the local machine and SHALL contain only the surface, the tool name `provenance_diff`, the headline or, in folder mode, the number of pairs, and the duration. It SHALL NOT contain any path, file name or metadata text.
 
-#### Scenario: Record contents
+#### Scenario: Diff record contents
 - **WHEN** the command is run on files named `secret-name.png` whose chunk contains the text "private note"
 - **THEN** the usage record contains neither `secret-name` nor `private note`
 
