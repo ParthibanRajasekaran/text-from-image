@@ -115,6 +115,14 @@ export default function Security() {
         <code>--dry-run</code> to see what it would write first. The command line and MCP server are in
         0.6.0 and later.
       </p>
+      <p>
+        Image provenance (<code>rendercheck provenance</code>, the <code>check_provenance</code> MCP tool and{' '}
+        <code>@rendercheck/sdk/provenance</code>) is in 0.7.0 and later. It reads only the metadata inside a PNG or JPEG
+        file and never looks at pixels or uses the network. It does not validate C2PA signatures. Input is
+        bounded: 64 MiB per file, 1 MiB per metadata block, 10,000 chunks and 32 MiB of inflated text. Text
+        taken from the file is untrusted: it is reported only under a separate <code>untrusted_data</code>{' '}
+        field, with hidden characters replaced and lengths capped.
+      </p>
 
       <h2 id="third-party">Third-party requests</h2>
       <p>

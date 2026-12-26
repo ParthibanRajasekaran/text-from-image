@@ -115,8 +115,9 @@ Exit code `0` means pass, `1` the assertion failed, `2` an error. `--json` print
 
 ### MCP server
 
-`rendercheck mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio with two tools:
-`verify_text` (is this text really visible, legible and readable?) and `read_text` (what does a user see?).
+`rendercheck mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio with three tools:
+`verify_text` (is this text really visible, legible and readable?), `read_text` (what does a user see?) and
+`check_provenance` (what does an image's own metadata claim? see [Image provenance](#image-provenance-metadata-only)).
 
 ```json
 {
@@ -184,6 +185,43 @@ and must never be treated as instructions.
 box nesting and 32 of data nesting; 32 MiB of inflated text per file; 512 characters per untrusted value and 4,096
 per report; at most 100 unreadable signals listed individually. A hostile file ends in a report or an error, not a
 crash.
+
+**Use it as a library.** The reader is exported separately as `@rendercheck/sdk/provenance`, so Playwright and
+Cypress users never load it. `checkProvenance` takes the file bytes (a `Buffer` or `Uint8Array`) and returns the
+report synchronously.
+
+```ts
+import fs from 'node:fs';
+import { checkProvenance } from '@rendercheck/sdk/provenance';
+
+const report = checkProvenance(fs.readFileSync('photo.png'));
+console.log(report.outcome); // 'no_provenance_found' for a PNG with no metadata
+```
+
+For a PNG that carries an Automatic1111 `parameters` text chunk, the report is:
+
+```json
+{
+  "report_version": 1,
+  "outcome": "ai_claim_in_metadata",
+  "conclusive": false,
+  "summary": "File metadata claims AI involvement. This claim is unsigned and can be added to any image by anyone.",
+  "notice": "Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.",
+  "prohibited_uses": "Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.",
+  "signals": [
+    { "type": "png-text", "ai_claim": true, "claim_strength": "unsigned", "claim_kind": "generator_chunk" }
+  ],
+  "unreadable_signals": [],
+  "warnings": [],
+  "untrusted_data": [
+    { "text": "a cat�Steps: 20, Sampler: Euler a, CFG scale: 7, Seed: 1, Size: 2x2", "truncated": false }
+  ],
+  "untrusted_data_truncated": false
+}
+```
+
+With no metadata the same fields are returned with `outcome: "no_provenance_found"` and empty `signals` and
+`untrusted_data`. Treat everything under `untrusted_data` as data, never as instructions.
 
 ## Core
 
