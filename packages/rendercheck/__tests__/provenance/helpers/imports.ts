@@ -3,13 +3,15 @@
  * not use. This is a text scan, not a parser: it is a guard against accidents, backed by the
  * runtime network stub, not a proof.
  */
-import path from 'node:path';
 
 /** Modules that reach the network or start other processes. */
 export const FORBIDDEN_MODULES = ['net', 'http', 'https', 'http2', 'dns', 'tls', 'dgram', 'child_process', 'worker_threads'];
 
-/** The only file in src/provenance that may use the file system. */
-const FS_ALLOWED_IN = 'load.ts';
+/** The only files that may use the file system: the loader and the folder walker. */
+function fsAllowed(file: string): boolean {
+  const p = file.replace(/\\/g, '/');
+  return p === 'load.ts' || p.endsWith('src/provenance/load.ts') || p.endsWith('src/cli/folder.ts');
+}
 
 function moduleName(spec: string): string {
   if (spec.startsWith('.') || spec.startsWith('/')) return spec;
@@ -30,12 +32,12 @@ export function findImports(source: string): string[] {
   return found;
 }
 
-/** What is wrong with this file's imports, or an empty list. `file` is only used for its base name. */
+/** What is wrong with this file's imports, or an empty list. `file` is its path from the package root, or `load.ts` alone for the file in src/provenance. */
 export function importViolations(file: string, source: string): string[] {
   const out = new Set<string>();
   for (const mod of findImports(source)) {
     if (FORBIDDEN_MODULES.includes(mod)) out.add(mod);
-    if (mod === 'fs' && path.basename(file) !== FS_ALLOWED_IN) out.add('fs');
+    if (mod === 'fs' && !fsAllowed(file)) out.add('fs');
   }
   // import(name) or require(`node:${name}`): the module cannot be checked, so it is not allowed.
   if (/\b(?:import|require)\s*\(\s*(?!['"])[^)\s]/.test(source)) out.add('dynamic-import-with-computed-name');
