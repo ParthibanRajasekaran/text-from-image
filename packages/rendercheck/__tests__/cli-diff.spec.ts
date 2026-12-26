@@ -161,7 +161,7 @@ describe('usage record', () => {
     expect(rows[1]).toMatchObject({ surface: 'cli', tool: 'provenance_diff', pairs: 1 });
   });
 
-  it('a failed diff writes no record, and stats can read the diff records', () => {
+  it('provenance-cli: No record on failure', () => {
     const usage = path.join(dir, 'u-fail.jsonl');
     expect(run(['provenance', 'diff', a(), path.join(dir, 'nope.png')], env('u-fail.jsonl')).status).toBe(2);
     expect(run(['provenance', 'diff', a()], env('u-fail.jsonl')).status).toBe(2);
