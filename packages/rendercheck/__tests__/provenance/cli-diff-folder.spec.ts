@@ -9,6 +9,7 @@ import { NOTICE, PROHIBITED_USES } from '../../src/provenance/report';
 import { MAX_FOLDER_FILES } from '../../src/cli/folder';
 import { bannedIn } from './helpers/wording';
 import { inproc, pair, tmpDir } from './helpers/cli';
+import { allFixtures } from './fixtures';
 
 let base: string;
 let n = 0;
@@ -193,6 +194,25 @@ describe('folder mode', () => {
     } finally {
       fs.chmodSync(path.join(s.a, 'locked'), 0o755);
     }
+  });
+});
+
+describe('folder mode: pair warnings', () => {
+  const stopped = allFixtures().find((f) => f.name === 'many-chunks')!.bytes; // more chunks than the reader looks at
+
+  it('provenance-cli: Scan warning in a folder pair', () => {
+    const s = dirs({ 'a.png': stopped }, { 'a.png': lost.processed });
+    const e = json(s).pairs[0];
+    expect(e.headline).toBe('nothing_to_preserve');
+    expect(e.warnings).toEqual(['original_scan_incomplete']);
+    expect(diff(s).stdout).toContain('original_scan_incomplete');
+  });
+
+  it('provenance-cli: No warnings on a clean pair', () => {
+    const s = dirs({ 'a.png': lost.original }, { 'a.png': lost.processed });
+    const e = json(s).pairs[0];
+    expect('warnings' in e).toBe(false);
+    expect(diff(s).stdout).not.toContain('warnings');
   });
 });
 

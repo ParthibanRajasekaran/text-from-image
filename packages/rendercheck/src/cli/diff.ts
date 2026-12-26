@@ -123,6 +123,8 @@ export interface FolderPairEntry {
   /** Only on an unusable pair: the side that could not be used, and the reader's reason. */
   side?: Side;
   reason?: string;
+  /** The comparison warnings of the pair, in the words of the single-pair report. Absent when there are none. */
+  warnings?: string[];
 }
 
 export interface SummaryCounts {
@@ -159,7 +161,7 @@ export function renderFolderText(r: FolderReport): string {
   const lines = ['folder comparison', `summary: ${r.summary}`, `counts: ${COUNT_ORDER.map((k) => `${k} ${r.summary_counts[k]}`).join(', ')}`, 'pairs:'];
   if (r.pairs.length === 0) lines.push('  none');
   for (const p of r.pairs) {
-    lines.push(p.headline === 'unusable' ? `  - ${JSON.stringify(p.path)}: unusable (${p.side}: ${p.reason})` : `  - ${JSON.stringify(p.path)}: ${p.headline}`);
+    lines.push(p.headline === 'unusable' ? `  - ${JSON.stringify(p.path)}: unusable (${p.side}: ${p.reason})` : `  - ${JSON.stringify(p.path)}: ${p.headline}${p.warnings ? ` (warnings: ${p.warnings.join(', ')})` : ''}`);
   }
   lines.push('only in original:');
   if (r.only_in_original.length === 0) lines.push('  none');
@@ -195,7 +197,9 @@ function runFolder(original: string, processed: string, args: DiffArgs): number 
     if (result.ok) {
       counts[result.report.headline]++;
       if (gateMet(args.failOn, result.report.headline)) gateFired = true;
-      pairs.push({ path: sanitiseName(rel), headline: result.report.headline });
+      const entry: FolderPairEntry = { path: sanitiseName(rel), headline: result.report.headline };
+      if (result.report.warnings.length > 0) entry.warnings = [...result.report.warnings];
+      pairs.push(entry);
     } else {
       // An unusable pair never meets a gate.
       counts.unusable++;

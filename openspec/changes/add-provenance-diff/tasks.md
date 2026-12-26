@@ -37,6 +37,8 @@ Fixtures are built at test run time from the existing builders under `__tests__/
 
 - [x] 4.6 Cover the folder-report details settled during review. Scenarios: Folder report type, Unusable entry shape, File that cannot be read, Names alike after replacement, Order follows the original path, No record on failure. Verify: tests assert the report type and version, the entry shapes, a pair with an unreadable file, five names that match after replacement and stay separate, raw-path order against sanitised-path order (mutation: sort by sanitised path), and that a failed run leaves the usage file untouched.
 
+- [x] 4.7 Carry the comparison warnings into folder pair entries. Scenarios: Scan warning in a folder pair, No warnings on a clean pair. Verify: a pair whose original stopped early shows `original_scan_incomplete` in JSON and text, a clean pair has no `warnings` key, and a mutation that drops the field fails the first test.
+
 ## 5. MCP tool
 
 - [x] 5.1 Write failing tests, then implement `compare_provenance` in `src/mcp/provenance.ts` and register it in `src/mcp/server.ts`, with the input schema of two optional strings per side and the shared loaders. Scenarios in `provenance-mcp`: Comparison tool is listed, Report for a lost claim, Directory refused, Both by path, Mixed forms, Side missing, Side given twice, Comparison oversized base64. Verify: tests call the tool through a real client and server pair, and the schema snapshot gains exactly one tool.
