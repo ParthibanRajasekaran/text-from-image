@@ -93,6 +93,13 @@ The system SHALL match signals in three passes, taking signals in file order wit
 - **WHEN** the same pair of files is compared twice
 - **THEN** the signal lists are identical
 
+### Requirement: Signal order
+The system SHALL list signal entries in the file order of the original, with a `lost`, `kept` or `changed` entry at the place of its original signal, followed by the `added` entries in the file order of the processed file.
+
+#### Scenario: Added entries last
+- **WHEN** the original has signals A and B, the copy keeps B, loses A and adds C and D
+- **THEN** the entries are A (`lost`), B (`kept`), C (`added`), D (`added`) in that order
+
 ### Requirement: Signal entries
 Each entry of `signals` SHALL carry `change` (one of `kept`, `changed`, `lost`, `added`) and `type`. It SHALL carry `original` and `processed` objects holding `ai_claim`, and `claim_kind` and `claim_strength` when set, on the sides where the signal exists. A `changed` entry SHALL carry `differs`, a list of the field names that are unequal.
 
