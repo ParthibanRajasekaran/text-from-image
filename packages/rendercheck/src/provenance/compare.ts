@@ -61,10 +61,10 @@ function warningsOf(original: ProvenanceReport, processed: ProvenanceReport): st
 
 /** The summary of each headline. Fixed text: nothing from a file is ever put into it. */
 const SUMMARIES: Record<Headline, string> = {
-  survived: 'Every AI claim in the original metadata is still made by the processed file. This compares metadata only and says nothing about how either image was made.',
+  survived: 'Every AI claim in the original metadata is still present in the processed file. This compares metadata only and says nothing about how either image was made.',
   changed:
-    'The processed file does not make every AI claim of the original in the same way. See signals. This compares metadata only and says nothing about how either image was made.',
-  lost: 'The original metadata made an AI claim and the processed file makes none. Metadata is often dropped when images are resized or re-encoded. This compares metadata only and says nothing about how either image was made.',
+    'The processed file does not carry every AI claim of the original in the same way. See signals. This compares metadata only and says nothing about how either image was made.',
+  lost: 'The original metadata made an AI claim and the processed file carries none. Metadata is often dropped when images are resized or re-encoded. This compares metadata only and says nothing about how either image was made.',
   nothing_to_preserve: 'The original made no AI claim in its metadata, so there was nothing to preserve. This says nothing about how either image was made.',
 };
 
