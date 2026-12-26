@@ -116,6 +116,42 @@ The folder report SHALL list every pair with its relative path and either its he
 - **WHEN** both directories hold no image files
 - **THEN** a folder report with all counts at 0 is printed and the exit code is 0
 
+### Requirement: Folder report fields
+The folder report SHALL carry `report_type` equal to `provenance_folder_comparison` and `report_version` equal to 1. Each pair entry SHALL be `{ path, headline }`, and an unusable pair SHALL be `{ path, headline: "unusable", side, reason }`.
+
+#### Scenario: Folder report type
+- **WHEN** a folder run produces a report
+- **THEN** its `report_type` is `provenance_folder_comparison` and its `report_version` is 1
+
+#### Scenario: Unusable entry shape
+- **WHEN** a pair has an empty processed file
+- **THEN** its entry has `headline` equal to `unusable`, `side` equal to `processed` and a `reason`
+
+### Requirement: Unreadable file in folder mode
+In folder mode a file that cannot be read, whatever the cause, SHALL make its pair `unusable` with the side and the reason, and SHALL NOT stop the run or change the exit code.
+
+#### Scenario: File that cannot be read
+- **WHEN** one processed file in a folder has no read permission
+- **THEN** that pair is `unusable` and the other pairs are still compared
+
+### Requirement: Names alike after replacement
+Paths that are equal after hidden characters are replaced SHALL still be listed as separate entries, ordered by their original relative path.
+
+#### Scenario: Names alike after replacement
+- **WHEN** five files differ only in a newline, a carriage return, a right-to-left override, a zero-width space and a replacement character
+- **THEN** five separate entries are listed
+
+#### Scenario: Order follows the original path
+- **WHEN** two names would sort the other way round after replacement
+- **THEN** the entries follow the order of the original paths
+
+### Requirement: No usage record without a report
+The diff command SHALL NOT write a usage record when it exits `2` before producing a report.
+
+#### Scenario: No record on failure
+- **WHEN** the command is run on a path that does not exist
+- **THEN** no usage record is written
+
 ### Requirement: Folder exit codes and gates
 In folder mode the command SHALL exit `0` when it produces a report, SHALL exit `2` for a tool error or an unreadable directory, and SHALL exit `1` only when a gate is given and at least one pair meets it, using the rules of the single-pair gates. Unusable pairs SHALL NOT meet any gate and SHALL be named in a line on standard error unless `--quiet` is given.
 
