@@ -25,6 +25,7 @@ test('checkout shows the right total', async ({ page }) => {
 
 - Site and docs: [getrendercheck.com](https://getrendercheck.com) ([Playwright](https://getrendercheck.com/playwright-ocr-testing), [Cypress](https://getrendercheck.com/cypress-ocr-testing), [developer reference](https://getrendercheck.com/developers))
 - SDK source and full options: [`packages/rendercheck`](./packages/rendercheck)
+- MCP server: [Serverdex listing](https://serverdex.io/server/io-github-parthibanrajasekaran-rendercheck)
 - Status: developer beta. Cypress support has been run in Cypress 13 (Electron, Linux) only.
 
 This repository also contains the free browser tool at getrendercheck.com, which extracts text from images
