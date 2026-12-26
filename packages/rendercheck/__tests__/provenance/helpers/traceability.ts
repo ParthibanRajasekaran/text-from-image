@@ -83,7 +83,11 @@ export function mergeScenarioKeys(capability: string, mainMarkdown: string | und
 
 /** Every scenario key of the capabilities a change touches: its delta specs merged with the main specs. */
 export function changeScenarioKeys(repoRoot: string, change: string): string[] {
-  const deltaRoot = path.join(repoRoot, 'openspec', 'changes', change, 'specs');
+  const changes = path.join(repoRoot, 'openspec', 'changes');
+  const archive = path.join(changes, 'archive');
+  const archived = fs.existsSync(archive) ? fs.readdirSync(archive).sort().filter((d) => d.endsWith(`-${change}`)) : [];
+  const home = fs.existsSync(path.join(changes, change)) || !archived.length ? path.join(changes, change) : path.join(archive, archived[archived.length - 1]);
+  const deltaRoot = path.join(home, 'specs');
   const capabilities = fs.existsSync(deltaRoot) ? fs.readdirSync(deltaRoot).sort() : [];
   const read = (file: string): string | undefined => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined);
   return capabilities.flatMap((capability) =>
