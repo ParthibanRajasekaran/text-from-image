@@ -19,7 +19,7 @@ Out of scope: social engineering, denial of service, findings that need a modifi
 
 ## What this project does not claim
 
-This is a single-maintainer project in developer beta. It has no security certification (for example SOC 2 or ISO 27001) and no third-party penetration test. `npm audit` reports advisories in build and development tooling (6 on 26 December 2026: 4 moderate, 2 high); `npm audit --omit=dev` reported none for production dependencies at the repository root or in `packages/rendercheck` on that date. What is in place, and how to check it, is listed at https://getrendercheck.com/security and in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+This is a single-maintainer project in developer beta. It has no security certification (for example SOC 2 or ISO 27001) and no third-party penetration test. `npm audit` reports advisories in build and development tooling (on 26 December 2026: 6 at the repository root, 4 moderate and 2 high, and 8 in `packages/rendercheck`, 5 moderate, 1 high and 2 critical); `npm audit --omit=dev` reported none for production dependencies at the repository root or in `packages/rendercheck` on that date. What is in place, and how to check it, is listed at https://getrendercheck.com/security and in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Data handling in the SDK
 
