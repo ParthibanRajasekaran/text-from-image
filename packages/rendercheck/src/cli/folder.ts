@@ -99,3 +99,12 @@ export function pairFolders(original: string, processed: string): PairResult | F
     skipped: a.skipped + b.skipped,
   };
 }
+
+/** True when `p` names a directory (following a symbolic link). Any error, such as a missing path, gives false. */
+export function isDirectory(p: string): boolean {
+  try {
+    return fs.statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+}
