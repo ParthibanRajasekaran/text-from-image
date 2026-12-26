@@ -368,7 +368,8 @@ conclusive: false
 ```
 
 With `--json` the report has `report_type: "provenance_folder_comparison"`, a `summary_counts` object with the same eight
-counts, a `pairs` array (`path`, `headline`, and for an unusable pair the `side` and `reason`), and the
+counts, a `pairs` array (`path`, `headline`, `warnings` when the pair has any, such as `original_scan_incomplete`, and for an
+unusable pair the `side` and `reason`), and the
 `only_in_original` and `only_in_processed` lists. In the run above, `--fail-on lost` and `--fail-on changed` both exit
 `1` because `a.png` is `lost`.
 

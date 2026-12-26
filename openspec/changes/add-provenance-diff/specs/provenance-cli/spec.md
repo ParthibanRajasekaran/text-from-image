@@ -127,6 +127,17 @@ The folder report SHALL carry `report_type` equal to `provenance_folder_comparis
 - **WHEN** a pair has an empty processed file
 - **THEN** its entry has `headline` equal to `unusable`, `side` equal to `processed` and a `reason`
 
+### Requirement: Folder pair warnings
+A folder pair entry SHALL carry the `warnings` of its comparison, in the same words as the single-pair report, and SHALL omit the field when there are none. The text output SHALL show them after the headline.
+
+#### Scenario: Scan warning in a folder pair
+- **WHEN** the original of a pair is a file whose scan stopped early and the copy has no metadata
+- **THEN** the entry's headline is `nothing_to_preserve` and its `warnings` contain `original_scan_incomplete`
+
+#### Scenario: No warnings on a clean pair
+- **WHEN** both files of a pair are read fully
+- **THEN** the entry has no `warnings` field
+
 ### Requirement: Unreadable file in folder mode
 In folder mode a file that cannot be read, whatever the cause, SHALL make its pair `unusable` with the side and the reason, and SHALL NOT stop the run or change the exit code.
 
