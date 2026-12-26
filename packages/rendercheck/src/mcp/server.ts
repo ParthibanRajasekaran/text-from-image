@@ -7,6 +7,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { loadImage, runRead, runVerify } from '../cli/run';
 import { logUsage } from '../cli/usage';
+import { COMPARE_PROVENANCE_DESCRIPTION, runCompareProvenance } from './compare';
 import { CHECK_PROVENANCE_DESCRIPTION, runCheckProvenance } from './provenance';
 
 const image = {
@@ -100,6 +101,36 @@ export function createServer(version: string): McpServer {
         return text(r);
       } catch (e) {
         logUsage({ surface: 'mcp', tool: 'check_provenance', failure: 'ERROR', ms: Date.now() - t0 });
+        return text({ error: (e as Error).message }, true);
+      }
+    }
+  );
+
+  server.registerTool(
+    'compare_provenance',
+    {
+      title: 'Compare the provenance metadata of an original and a processed image',
+      description: COMPARE_PROVENANCE_DESCRIPTION,
+      inputSchema: {
+        original_path: z.string().optional().describe('Path to the original PNG or JPEG file on this machine'),
+        original_base64: z.string().optional().describe('Base64 of the original PNG or JPEG, if there is no file path. Give exactly one of the two.'),
+        processed_path: z.string().optional().describe('Path to the processed PNG or JPEG file on this machine'),
+        processed_base64: z.string().optional().describe('Base64 of the processed PNG or JPEG, if there is no file path. Give exactly one of the two.'),
+      },
+    },
+    async (a) => {
+      const t0 = Date.now();
+      try {
+        const r = runCompareProvenance({
+          original_path: a.original_path,
+          original_base64: a.original_base64,
+          processed_path: a.processed_path,
+          processed_base64: a.processed_base64,
+        });
+        logUsage({ surface: 'mcp', tool: 'compare_provenance', headline: r.headline, ms: Date.now() - t0 });
+        return { ...text(r), structuredContent: JSON.parse(JSON.stringify(r)) as Record<string, unknown> };
+      } catch (e) {
+        logUsage({ surface: 'mcp', tool: 'compare_provenance', failure: 'ERROR', ms: Date.now() - t0 });
         return text({ error: (e as Error).message }, true);
       }
     }
