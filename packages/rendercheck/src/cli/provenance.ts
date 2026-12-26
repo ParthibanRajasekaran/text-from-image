@@ -6,6 +6,7 @@
 import { checkProvenance, loadFile, renderText, reportForTooLarge } from '../provenance';
 import type { ProvenanceReport } from '../provenance';
 import { logUsage } from './usage';
+import { runDiff } from './diff';
 
 export const EXIT_REMINDER = 'Exit code 0 means a report was produced, not that the image passed any check.';
 const USAGE = 'Usage: rendercheck provenance <file> [--json] [--quiet] [--fail-on ai-claim]';
@@ -19,6 +20,10 @@ export interface ProvenanceArgs {
 }
 
 export function runProvenance(args: ProvenanceArgs): number {
+  // `diff` followed by at least one more word selects the diff form. A lone `diff` is a file name.
+  if (args.files[0] === 'diff' && args.files.length > 1) {
+    return runDiff({ paths: args.files.slice(1), json: args.json, quiet: args.quiet, failOn: args.failOn });
+  }
   // Argument checks come first: nothing is read until they pass.
   if (args.failOn !== undefined && args.failOn !== 'ai-claim') {
     console.error(`rendercheck: unknown --fail-on value "${args.failOn}". The only accepted value is: ai-claim`);
