@@ -18,6 +18,9 @@ Usage
   rendercheck read <image> [options]
   rendercheck provenance <file> [--json] [--quiet] [--fail-on ai-claim]
                                       read AI-provenance metadata from a PNG or JPEG
+  rendercheck provenance diff <original> <processed> [--json] [--quiet] [--fail-on lost|changed]
+                                      did the AI claim in the original metadata survive?
+                                      two files, or two folders paired by relative path
   rendercheck mcp                     start the MCP server (stdio) for AI agents
   rendercheck init [--agents claude,agents,cursor,copilot] [--dry-run]
                                       teach this repo's AI agents to use RenderCheck
@@ -32,6 +35,8 @@ Options
   --region <x,y,w,h>       only look at this part of the image
   --json                   machine-readable output
   --fail-on ai-claim       provenance: exit 1 when the metadata claims AI involvement
+  --fail-on lost           provenance diff: exit 1 when the AI claim is lost
+  --fail-on changed        provenance diff: exit 1 when the AI claim is lost or changed
   --quiet                  provenance: hide the exit-code reminder on standard error
 
 Exit codes: 0 pass, 1 assertion failed, 2 error (bad input, unreadable image)
@@ -39,6 +44,9 @@ Exit codes: 0 pass, 1 assertion failed, 2 error (bad input, unreadable image)
 provenance reads file metadata (C2PA, XMP, PNG text) and does not analyse pixels. Exit 0 means a
 report was produced, not that the image passed any check. Missing metadata proves nothing.
 provenance exits 2 for an unusable file or a tool error, and 1 only with --fail-on ai-claim.
+provenance diff compares the metadata of an original and a processed copy. Given two folders it pairs
+files by relative path and reports every pair. Exit 0 means a report was produced, not that anything
+passed. It exits 2 for an unusable input or a tool error, and 1 only with --fail-on lost or changed.
 ${PROHIBITED_USES}
 Docs: https://getrendercheck.com/rendercheck`;
 
