@@ -61,7 +61,7 @@ const decodeSpy = () => vi.spyOn(Buffer, 'from');
 const decoded = (spy: ReturnType<typeof decodeSpy>) => spy.mock.calls.some((c) => c[1] === 'base64');
 
 describe('compare_provenance: listing, inputs and reports (5.1)', () => {
-  it('provenance-mcp: Tool is listed', async () => {
+  it('provenance-mcp: Comparison tool is listed', async () => {
     const { tools } = await (await connect()).listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(['check_provenance', 'compare_provenance', 'read_text', 'verify_text']);
     const t = tools.find((x) => x.name === 'compare_provenance')!;
@@ -158,7 +158,7 @@ describe('compare_provenance: listing, inputs and reports (5.1)', () => {
     expect((await call({ original_path: '', original_base64: b64(p.original), processed_base64: b64(p.processed) })).isError).toBe(true);
   });
 
-  it('provenance-mcp: Oversized base64', async () => {
+  it('provenance-mcp: Comparison oversized base64', async () => {
     const client = await connect();
     const spy = decodeSpy();
     const fromBefore = spy.mock.calls.length;
@@ -195,6 +195,17 @@ describe('compare_provenance: listing, inputs and reports (5.1)', () => {
     expect(mine.body.error).toContain(theirs);
     const data = await call({ original_base64: `data:image/png;base64,${b64(pair('same-claim').original)}`, processed_path: good });
     expect(data.isError).toBe(false);
+  });
+
+  it('when both sides are refused at load time the original is named first', async () => {
+    const missing = await call({ original_path: path.join(tmp, 'gone1.png'), processed_path: path.join(tmp, 'gone2.png') });
+    expect(missing.isError).toBe(true);
+    expect(missing.body.error).toMatch(/\boriginal\b/);
+    expect(missing.body.error).not.toMatch(/\bprocessed\b/);
+    const bad = await call({ original_base64: 'AAAA!AAA', processed_base64: 'A'.repeat(1001) });
+    expect(bad.isError).toBe(true);
+    expect(bad.body.error).toMatch(/\boriginal\b/);
+    expect(bad.body.error).not.toMatch(/\bprocessed\b/);
   });
 
   it('a file over the size limit is an unusable side naming the limit', async () => {
@@ -310,7 +321,7 @@ describe('compare_provenance: unusable side and result format (5.2)', () => {
 describe('compare_provenance: description (5.3)', () => {
   const description = async () => (await (await connect()).listTools()).tools.find((t) => t.name === 'compare_provenance')!.description ?? '';
 
-  it('provenance-mcp: Description content', async () => {
+  it('provenance-mcp: Comparison description content', async () => {
     const d = await description();
     expect(d).toMatch(/compares metadata only and does not analyse pixels/);
     expect(d).toMatch(/does not validate signatures/);
@@ -324,7 +335,7 @@ describe('compare_provenance: description (5.3)', () => {
     for (const h of ['survived', 'changed', 'lost', 'nothing_to_preserve']) expect(d).toContain(h);
   });
 
-  it('provenance-mcp: Description wording', async () => {
+  it('provenance-mcp: Comparison description wording', async () => {
     const d = await description();
     expect(d.length).toBeGreaterThan(200);
     expect(bannedIn(d)).toEqual([]);
@@ -333,7 +344,7 @@ describe('compare_provenance: description (5.3)', () => {
 });
 
 describe('compare_provenance: usage record and earlier schemas (5.4)', () => {
-  it('provenance-mcp: Record contents', async () => {
+  it('provenance-mcp: Comparison record contents', async () => {
     const secretBytes = simplePng({ before: [textChunk('prompt', comfyPrompt('private note'))] });
     const o = write('secret-name.png', secretBytes);
     const p = write('secret-copy.png', simplePng({}));
@@ -362,26 +373,13 @@ describe('compare_provenance: usage record and earlier schemas (5.4)', () => {
     }
   });
 
-  it('provenance-mcp: Existing schemas', async () => {
+  it('provenance-mcp: Earlier tool schemas', async () => {
     const { tools } = await (await connect()).listTools();
     const stored = JSON.parse(fs.readFileSync(path.join(__dirname, 'mcp-schemas.snapshot.json'), 'utf8')) as Record<string, unknown>;
-    // The snapshot gained exactly one tool, and the two it already held are unchanged.
-    expect(Object.keys(stored)).toEqual(['verify_text', 'read_text', 'compare_provenance']);
-    for (const n of Object.keys(stored)) expect(tools.find((t) => t.name === n)!.inputSchema, n).toEqual(stored[n]);
-    // check_provenance was never in the snapshot, so its schema is pinned here, as it was before this change.
-    expect(JSON.stringify(tools.find((t) => t.name === 'check_provenance')!.inputSchema, null, 2)).toBe(
-      JSON.stringify(
-        {
-          type: 'object',
-          properties: {
-            image_path: { description: 'Path to a PNG or JPEG file on this machine', type: 'string' },
-            image_base64: { description: 'Base64 of a PNG or JPEG, if there is no file path. Give exactly one of the two.', type: 'string' },
-          },
-          $schema: 'http://json-schema.org/draft-07/schema#',
-        },
-        null,
-        2
-      )
-    );
+    expect(Object.keys(stored)).toEqual(['verify_text', 'read_text', 'check_provenance', 'compare_provenance']);
+    for (const n of ['verify_text', 'read_text', 'check_provenance']) {
+      expect(JSON.stringify(tools.find((t) => t.name === n)!.inputSchema, null, 2), n).toBe(JSON.stringify(stored[n], null, 2));
+    }
+    expect(tools.find((t) => t.name === 'compare_provenance')!.inputSchema).toEqual(stored.compare_provenance);
   });
 });

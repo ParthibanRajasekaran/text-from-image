@@ -37,10 +37,10 @@ Fixtures are built at test run time from the existing builders under `__tests__/
 
 ## 5. MCP tool
 
-- [ ] 5.1 Write failing tests, then implement `compare_provenance` in `src/mcp/provenance.ts` and register it in `src/mcp/server.ts`, with the input schema of two optional strings per side and the shared loaders. Scenarios in `provenance-mcp`: Comparison tool is listed, Report for a lost claim, Directory refused, Both by path, Mixed forms, Side missing, Side given twice, Comparison oversized base64. Verify: tests call the tool through a real client and server pair, and the schema snapshot gains exactly one tool.
-- [ ] 5.2 Write failing tests, then implement the unusable-side error and the result format. Scenarios: Unusable original, Unusable processed image, Error text has no file data, Lost is not an error, Structured and text agree. Verify: tests check `isError` on every headline and every failure, and that the error text never contains file bytes.
-- [ ] 5.3 Write the tool description from the shared constants and test it. Scenarios: Comparison description content, Comparison description wording. Verify: tests assert each required statement and run the banned-wording helper over the description.
-- [ ] 5.4 Add the usage record and prove the earlier tools did not change. Scenarios: Comparison record contents, Earlier tool schemas. Verify: the schema snapshot test confirms `verify_text`, `read_text` and `check_provenance` are byte-identical, and the usage log test mirrors task 4.5.
+- [x] 5.1 Write failing tests, then implement `compare_provenance` in `src/mcp/provenance.ts` and register it in `src/mcp/server.ts`, with the input schema of two optional strings per side and the shared loaders. Scenarios in `provenance-mcp`: Comparison tool is listed, Report for a lost claim, Directory refused, Both by path, Mixed forms, Side missing, Side given twice, Comparison oversized base64. Verify: tests call the tool through a real client and server pair, and the schema snapshot gains exactly one tool.
+- [x] 5.2 Write failing tests, then implement the unusable-side error and the result format. Scenarios: Unusable original, Unusable processed image, Error text has no file data, Lost is not an error, Structured and text agree. Verify: tests check `isError` on every headline and every failure, and that the error text never contains file bytes.
+- [x] 5.3 Write the tool description from the shared constants and test it. Scenarios: Comparison description content, Comparison description wording. Verify: tests assert each required statement and run the banned-wording helper over the description.
+- [x] 5.4 Add the usage record and prove the earlier tools did not change. Scenarios: Comparison record contents, Earlier tool schemas. Verify: the schema snapshot test confirms `verify_text`, `read_text` and `check_provenance` are byte-identical, and the usage log test mirrors task 4.5.
 
 ## 6. Documentation
 

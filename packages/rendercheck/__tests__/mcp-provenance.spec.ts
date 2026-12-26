@@ -361,11 +361,11 @@ describe('check_provenance: description and compatibility', () => {
 
   it('provenance-mcp: Existing schemas', async () => {
     const { tools } = await (await connect()).listTools();
-    const now: Record<string, unknown> = {};
-    for (const n of ['verify_text', 'read_text']) now[n] = tools.find((t) => t.name === n)!.inputSchema;
     const stored = JSON.parse(fs.readFileSync(path.join(__dirname, 'mcp-schemas.snapshot.json'), 'utf8')) as Record<string, unknown>;
-    expect(Object.keys(stored).slice(0, 2)).toEqual(['verify_text', 'read_text']);
-    expect(JSON.stringify(now, null, 2)).toBe(JSON.stringify({ verify_text: stored.verify_text, read_text: stored.read_text }, null, 2));
+    expect(Object.keys(stored)).toEqual(['verify_text', 'read_text', 'check_provenance', 'compare_provenance']);
+    for (const n of ['verify_text', 'read_text', 'check_provenance']) {
+      expect(JSON.stringify(tools.find((t) => t.name === n)!.inputSchema, null, 2), n).toBe(JSON.stringify(stored[n], null, 2));
+    }
   });
 });
 
