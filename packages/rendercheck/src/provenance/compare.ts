@@ -121,6 +121,9 @@ function headlineOf(original: readonly Signal[], processed: readonly Signal[], s
 }
 
 export function compareReports(original: ProvenanceReport, processed: ProvenanceReport): ComparisonReport | CompareFailure {
+  // An unusable side gives no comparison. The original is named first when both are unusable.
+  if (original.outcome === 'invalid') return { ok: false, side: 'original', reason: original.reason ?? '' };
+  if (processed.outcome === 'invalid') return { ok: false, side: 'processed', reason: processed.reason ?? '' };
   const signals = matchSignals(original.signals, processed.signals);
   const headline = headlineOf(original.signals, processed.signals, signals);
   return {
