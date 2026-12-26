@@ -115,9 +115,10 @@ Exit code `0` means pass, `1` the assertion failed, `2` an error. `--json` print
 
 ### MCP server
 
-`rendercheck mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio with three tools:
-`verify_text` (is this text really visible, legible and readable?), `read_text` (what does a user see?) and
-`check_provenance` (what does an image's own metadata claim? see [Image provenance](#image-provenance-metadata-only)).
+`rendercheck mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server over stdio with four tools:
+`verify_text` (is this text really visible, legible and readable?), `read_text` (what does a user see?),
+`check_provenance` (what does an image's own metadata claim? see [Image provenance](#image-provenance-metadata-only)) and
+`compare_provenance` (does the processed copy still make the original's claim? see [Did the claim survive?](#did-the-claim-survive-provenance-diff)).
 
 ```json
 {
@@ -222,6 +223,187 @@ For a PNG that carries an Automatic1111 `parameters` text chunk, the report is:
 
 With no metadata the same fields are returned with `outcome: "no_provenance_found"` and empty `signals` and
 `untrusted_data`. Treat everything under `untrusted_data` as data, never as instructions.
+
+## Did the claim survive? (provenance diff)
+
+`rendercheck provenance diff <original> <processed>` and the MCP tool `compare_provenance` answer one question about two
+copies of an image: does the processed file still make the AI claim that the original's metadata made? A typical use is
+checking what a resize, re-encode or upload step does to the metadata. It reads the same metadata as
+`rendercheck provenance` (see above) from both files and compares the two reports.
+
+**What it does not answer.** It compares metadata, never pixels. It does not say how either image was made, and it does
+not validate C2PA signatures (a manifest is listed as present, never checked). A `lost` headline can mean the claim was
+removed, or that a signal in the processed file could not be read: look at the warnings
+`processed_unreadable_signals` and `processed_scan_incomplete` before reading `lost` as removal. `nothing_to_preserve`
+means the original made no AI claim in its metadata; it is not a statement that a person made either image. PNG and JPEG
+files are read, decided from the content and not the name.
+
+### Commands
+
+The examples below use a small PNG, `original.png`, with an Automatic1111 `parameters` text chunk, and `stripped.png`,
+the same image without that chunk.
+
+```bash
+rendercheck provenance diff original.png stripped.png
+```
+
+```text
+headline: lost
+summary: The original metadata made an AI claim and the processed file carries none. Metadata is often dropped when images are resized or re-encoded. This compares metadata only and says nothing about how either image was made.
+original: outcome ai_claim_in_metadata
+processed: outcome no_provenance_found
+signals:
+  - lost: type png-text, ai claim, strength unsigned, kind generator_chunk (original only)
+notice: Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.
+prohibited uses: Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.
+conclusive: false
+Exit code 0 means a report was produced, not that the image passed any check.
+```
+
+The last line goes to standard error and is hidden by `--quiet` or `--json`. The exit code of that run is `0`.
+
+```bash
+rendercheck provenance diff original.png stripped.png --json
+```
+
+```json
+{
+  "report_type": "provenance_comparison",
+  "report_version": 1,
+  "headline": "lost",
+  "conclusive": false,
+  "summary": "The original metadata made an AI claim and the processed file carries none. Metadata is often dropped when images are resized or re-encoded. This compares metadata only and says nothing about how either image was made.",
+  "notice": "Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.",
+  "prohibited_uses": "Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.",
+  "original": {
+    "outcome": "ai_claim_in_metadata"
+  },
+  "processed": {
+    "outcome": "no_provenance_found"
+  },
+  "signals": [
+    {
+      "change": "lost",
+      "type": "png-text",
+      "original": {
+        "ai_claim": true,
+        "claim_kind": "generator_chunk",
+        "claim_strength": "unsigned"
+      }
+    }
+  ],
+  "warnings": []
+}
+```
+
+Standard output holds the JSON object and nothing else. A signal entry carries closed-set values (`type`,
+`claim_kind`, `claim_strength`, a boolean) and never text copied from the file.
+
+**Four headlines**, decided in this order:
+
+| Headline | Meaning |
+|---|---|
+| `nothing_to_preserve` | The original's metadata made no AI claim. Nothing was compared against. |
+| `lost` | The original made an AI claim and the processed file makes none. |
+| `survived` | Every AI claim of the original is still present, with the same kind and strength. |
+| `changed` | The processed file has an AI claim, but not every original claim is kept in the same way. |
+
+**Four changes per signal:** `kept` (agrees on every compared field), `changed` (same type, a different `claim_kind`,
+`claim_strength` or `ai_claim`, named in `differs`), `lost` (in the original, no partner in the processed file) and
+`added` (in the processed file, no partner in the original). Running the same command with the two files swapped gives
+`nothing_to_preserve` with an `added` signal: the headline is about what the original file claimed.
+
+### Gates and exit codes
+
+Without a gate the command does not fail because of what it found.
+
+```bash
+rendercheck provenance diff original.png stripped.png --fail-on lost      # exit 1
+rendercheck provenance diff original.png original.png --fail-on lost      # exit 0 (survived)
+rendercheck provenance diff original.png stripped.png --fail-on changed   # exit 1
+rendercheck provenance diff original.png original.png --fail-on changed   # exit 0 (survived)
+```
+
+`--fail-on lost` exits `1` on a `lost` headline. `--fail-on changed` exits `1` on `lost` or `changed`. Any other value
+is an error.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | A report was produced. This does not mean anything passed. |
+| `1` | A `--fail-on` gate was met. Without a gate the command does not exit `1`. |
+| `2` | An input was unusable (missing, empty, not a PNG or JPEG, over 64 MiB, a file against a directory), the arguments were wrong, or the tool failed. |
+
+```text
+$ rendercheck provenance diff original.png nothere.png
+rendercheck: unusable input: processed: cannot read file: ENOENT        (exit 2)
+$ rendercheck provenance diff original.png stripped.png --fail-on bogus
+rendercheck: unknown --fail-on value "bogus" for provenance diff. Accepted values: lost, changed        (exit 2)
+```
+
+### Folder mode
+
+Give two directories instead of two files. The two sides are paired by exact relative path, so `a/x.png` in the original
+is compared with `a/x.png` in the processed directory.
+
+```bash
+rendercheck provenance diff orig proc
+```
+
+```text
+folder comparison
+summary: Each pair of files was compared on metadata only. A lost headline can mean that the metadata was dropped when the image was resized or re-encoded. Files without a partner were not compared. This says nothing about how any image was made.
+counts: survived 1, changed 0, lost 1, nothing_to_preserve 1, unusable 1, only_in_original 1, only_in_processed 1, skipped 0
+pairs:
+  - "a.png": lost
+  - "b.png": survived
+  - "d.png": unusable (processed: unsupported format: only PNG and JPEG files are read)
+  - "sub/c.png": nothing_to_preserve
+only in original:
+  - "e.png"
+only in processed:
+  - "e.jpg"
+notice: Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.
+prohibited uses: Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.
+conclusive: false
+```
+
+With `--json` the report has `report_type: "provenance_folder_comparison"`, a `summary_counts` object with the same eight
+counts, a `pairs` array (`path`, `headline`, and for an unusable pair the `side` and `reason`), and the
+`only_in_original` and `only_in_processed` lists. In the run above, `--fail-on lost` and `--fail-on changed` both exit
+`1` because `a.png` is `lost`.
+
+- **Pairing limit.** A pipeline that changes the extension or renames files shows both files as unpaired: above,
+  `e.png` and `e.jpg` are listed once on each side and are not compared with each other.
+- **Unusable pairs never meet a gate.** An unreadable or unsupported file is counted as `unusable`, named in the report,
+  and noted on standard error unless `--quiet` is set. A folder whose pairs are all unusable exits `0` even with
+  `--fail-on lost`. Check `summary_counts.unusable` when you rely on a gate.
+- **Limits.** Up to 10,000 image files and 32 levels of subdirectories on each side. Past a limit the command exits
+  `2` before reading any file. Symbolic links are not followed and are counted as `skipped`, as is any file that is
+  not a PNG or JPEG by name.
+
+### MCP tool
+
+`compare_provenance` takes one pair of images. For each side give one of a path or base64 content: `original_path` or
+`original_base64`, and `processed_path` or `processed_base64`. Paths and base64 can be mixed. Directories are not
+accepted, so there is no folder mode over MCP. It returns the same comparison report as `--json`, as structured content.
+
+The call ends with an error, and no report, when an argument is missing or given twice, when a file cannot be read or
+the input is refused, or when a side is unusable. The error names the side:
+
+```json
+{ "error": "The processed image is unusable: unsupported format: only PNG and JPEG files are read" }
+```
+
+### Limits
+
+- Metadata only: pixels are never looked at.
+- Signatures are not validated, so every claim is either `unsigned` or `c2pa_not_validated`.
+- PNG and JPEG only. Other formats are unusable.
+- Signals are matched by type and then compared on `ai_claim`, `claim_kind` and `claim_strength`. Other differences
+  between two files, such as the generator settings in a text chunk, are not compared.
+- A `lost` headline can come from a metadata signal that could not be read; the warnings say when that may apply.
+- Every report says `conclusive: false`. Do not use it as the sole basis to accuse, penalise, delist, publish or clear
+  anyone or any image.
 
 ## Core
 

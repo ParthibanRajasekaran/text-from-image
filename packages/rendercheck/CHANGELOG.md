@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Provenance diff.** `rendercheck provenance diff <original> <processed>` (with `--json`, `--quiet` and
+  `--fail-on lost|changed`) and the MCP tool `compare_provenance` report whether the AI claim in an original image's
+  metadata is still made by a processed copy. Four headlines (`survived`, `changed`, `lost`, `nothing_to_preserve`) and
+  four changes per signal (`kept`, `changed`, `lost`, `added`). It reads metadata only, never pixels, and does not
+  validate signatures; `conclusive` is always false, and a `lost` headline can also mean a signal could not be read
+  (see the warnings). Exit `0` for any report, `2` for an unusable input or a tool error, `1` when a gate is met. Given
+  two directories it pairs files by exact relative path (up to 10,000 image files and 32 levels per side, symbolic
+  links not followed, unusable pairs never meet a gate) and prints a folder report with `summary_counts`. The MCP tool
+  takes one pair, and an unusable side ends the call with an error.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
