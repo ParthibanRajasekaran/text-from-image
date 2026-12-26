@@ -5,4 +5,5 @@
 export * from './limits';
 export * from './report';
 export * from './load';
+export * from './compare';
 export { assess as checkProvenance, reportForTooLarge } from './assess';
