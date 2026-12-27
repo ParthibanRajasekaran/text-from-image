@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the `/provenance` page of getrendercheck.com: a page for developers who want to embed the provenance reader and the diff. It states what the tool answers, shows its real output, and says plainly what it never claims.
+Defines the `/provenance` page of getrendercheck.com: a page for developers who want to embed the provenance reader and the diff. It states what the tool answers, shows its sample output, and says plainly what it never claims.
 
 ## ADDED Requirements
 
@@ -22,7 +22,7 @@ The site SHALL serve a page at `/provenance` with exactly one level-one heading,
 - **THEN** each contains a link to `/provenance`
 
 ### Requirement: Sections in order
-The page SHALL contain these sections in this order, each with its own heading: what the tool answers, quickstart, real output, built to be embedded, why you can trust the verdict, limits.
+The page SHALL contain these sections in this order, each with its own heading: what the tool answers, quickstart, sample output, built to be embedded, why you can trust the verdict, limits.
 
 #### Scenario: Section order
 - **WHEN** the headings of the page are listed
@@ -39,7 +39,7 @@ The quickstart SHALL show the command line (`npx @rendercheck/sdk provenance <im
 - **WHEN** each command shown in the quickstart is parsed by the package's command line
 - **THEN** none is rejected as an unknown command or option
 
-### Requirement: Real output only
+### Requirement: Sample output only
 The sample output on the page SHALL come from a data file, and a package test SHALL run the real command on generated fixture images and fail when the output differs from the data file. The page SHALL NOT show output that no command produced.
 
 #### Scenario: Samples match the tool

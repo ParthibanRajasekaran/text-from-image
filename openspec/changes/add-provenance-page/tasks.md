@@ -9,7 +9,7 @@ Paths are under the repository root unless stated. In every group, write the fai
 ## 2. The page
 
 - [x] 2.1 Add `pages/Provenance.tsx` with the sections in order, metadata, JSON-LD and the lazy route in `router.tsx` (`ROUTES.PROVENANCE`). Scenarios: Page renders, Page metadata, Section order, Lazy route. Verify: render tests with the router, as in `integrationPages.spec.tsx`.
-- [x] 2.2 Write the quickstart and the real-output sections. Scenarios: Quickstart content, Commands exist, Page shows the samples. Verify: tests read the rendered text, and each command line shown is run through the package's argument handling.
+- [x] 2.2 Write the quickstart and the sample-output sections. Scenarios: Quickstart content, Commands exist, Page shows the samples. Verify: tests read the rendered text, and each command line shown is run through the package's argument handling.
 - [x] 2.3 Write the embedding, trust and limits sections. Scenarios: Exit codes stated, Fields and tools named, Limits stated, Never says not AI. Verify: tests check each statement and compare the numeric limits with the exported constants of `@rendercheck/sdk/provenance`.
 - [x] 2.4 Accessibility and copy rules. Scenarios: Landmarks and code blocks, Claim words absent, Site copy check passes. Verify: the page passes the same a11y test pattern as the Developers page, the claim scan test fails on a deliberately bad sentence, and `npm run check:copy` passes.
 
