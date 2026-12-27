@@ -2,7 +2,7 @@
 
 ## Context
 
-The site is a React app (`router.tsx`, `pages/`, `components/shell/Header.tsx` and `Footer.tsx`). `pages/Developers.tsx` already holds a long reference page with an "For AI agents" section that mentions provenance in two paragraphs. Pages are lazy routes wrapped in `EnterpriseLayout` and set metadata with `useSEO`. `npm run check:copy` bans em dashes and a list of unsupported claims. Earlier assessments found that provenance is invisible on the site, that nothing shows real output, and that the integrator contracts (exit codes, JSON fields, limits) are only in the README.
+The site is a React app (`router.tsx`, `pages/`, `components/shell/Header.tsx` and `Footer.tsx`). `pages/Developers.tsx` already holds a long reference page with an "For AI agents" section that mentions provenance in two paragraphs. Pages are lazy routes wrapped in `EnterpriseLayout` and set metadata with `useSEO`. `npm run check:copy` bans em dashes and a list of unsupported claims. Earlier assessments found that provenance is invisible on the site, that nothing shows sample output from the tool, and that the integrator contracts (exit codes, JSON fields, limits) are only in the README.
 
 ## Goals / Non-Goals
 

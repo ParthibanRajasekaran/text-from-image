@@ -221,6 +221,12 @@ export function HomepageMinimalPremium() {
                   Read the docs
                 </a>
                 <a
+                  href="/provenance"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-border px-8 text-[15px] font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
+                >
+                  Image provenance
+                </a>
+                <a
                   href="https://github.com/ParthibanRajasekaran/text-from-image"
                   className="inline-flex h-12 items-center justify-center rounded-full border border-border px-8 text-[15px] font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
                 >

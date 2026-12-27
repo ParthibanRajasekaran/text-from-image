@@ -81,6 +81,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://getrendercheck.com/provenance</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://getrendercheck.com/access</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

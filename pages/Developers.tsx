@@ -83,6 +83,12 @@ function AgentsSection() {
 
       <div className="flex flex-wrap gap-3">
         <a
+          href={ROUTES.PROVENANCE}
+          className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted"
+        >
+          Provenance: read and compare
+        </a>
+        <a
           href="https://github.com/ParthibanRajasekaran/text-from-image/tree/main/packages/rendercheck#command-line-and-ai-agents"
           target="_blank"
           rel="noopener noreferrer"

@@ -16,7 +16,7 @@ interface HeaderProps {
  * Header: Global sticky navigation with theme toggle
  * - Scroll-aware: transparent → blurred background when scrolling
  * - Logo with Developer Beta badge
- * - Main nav: Product | SDK | Labs | Developers | Security | Access
+ * - Main nav: SDK | Developers | Provenance | Labs | Access
  * - Mobile: hamburger menu with focus trap
  * - CTA: Get started button
  */
@@ -59,6 +59,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
   const showBeta = [
     ROUTES.RENDERCHECK,
     ROUTES.DEVELOPERS,
+    ROUTES.PROVENANCE,
     ROUTES.ACCESS,
     ROUTES.LABS,
     ROUTES.PLAYWRIGHT_OCR_TESTING,
@@ -69,6 +70,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
   const navItems = [
     { label: 'SDK', href: ROUTES.RENDERCHECK },
     { label: 'Developers', href: ROUTES.DEVELOPERS },
+    { label: 'Provenance', href: ROUTES.PROVENANCE },
     { label: 'Labs', href: ROUTES.LABS },
     { label: 'Access', href: ROUTES.ACCESS },
   ];

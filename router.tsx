@@ -30,6 +30,7 @@ const Security = lazy(() => import('./pages/Security'));
 const VerificationDebtScore = lazy(() => import('./pages/VerificationDebtScore'));
 const RenderCheck = lazy(() => import('./pages/RenderCheck'));
 const Developers = lazy(() => import('./pages/Developers'));
+const Provenance = lazy(() => import('./pages/Provenance'));
 const Access = lazy(() => import('./pages/Access'));
 const CaseStudies = lazy(() => import('./pages/CaseStudies'));
 
@@ -61,6 +62,7 @@ export const ROUTES = {
   VERIFY_DEBT_SCORE: '/verify-debt-score',
   RENDERCHECK: '/rendercheck',
   DEVELOPERS: '/developers',
+  PROVENANCE: '/provenance',
   ACCESS: '/access',
   CASE_STUDIES: '/case-studies',
   LABS: '/labs',
@@ -183,6 +185,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<div className="p-8">Loading...</div>}>
             <Developers />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'provenance',
+        element: (
+          <Suspense fallback={<div className="p-8">Loading...</div>}>
+            <Provenance />
           </Suspense>
         ),
       },
