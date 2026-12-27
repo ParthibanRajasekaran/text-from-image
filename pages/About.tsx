@@ -129,7 +129,7 @@ export default function About() {
       <Glass className="mb-8 space-y-4">
         <p className="text-foreground/90 leading-relaxed">
           RenderCheck reads text from pixels on your own machine: in your test process for the Playwright and
-          Cypress SDK, and in your browser for the free image-to-text tool. Nothing is uploaded. It exists
+          Cypress SDK, the command line and the MCP server. Nothing is uploaded. It exists
           to catch what DOM assertions cannot: text that the code says is on screen and the user cannot read.
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
@@ -237,7 +237,7 @@ export default function About() {
           <ol className="space-y-3">
             <li className="flex gap-3">
               <span className="font-bold text-accent flex-shrink-0">1.</span>
-              <span className="text-foreground/90">Your test takes a screenshot, or you drop an image into the browser tool.</span>
+              <span className="text-foreground/90">Your test takes a screenshot, or you point the command line at an image file.</span>
             </li>
             <li className="flex gap-3">
               <span className="font-bold text-accent flex-shrink-0">2.</span>
@@ -343,7 +343,7 @@ export default function About() {
             <div>
               <strong className="text-foreground">Stays free and open</strong>
               <p className="text-xs text-foreground/70">
-                The SDK, the GitHub Action and the browser tool remain MIT licensed and free to use.
+                The SDK, the GitHub Action and the command line remain MIT licensed and free to use.
               </p>
             </div>
             <div>

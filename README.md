@@ -61,16 +61,11 @@ produced by running the commands on a test image.
 | Path | What it is |
 | --- | --- |
 | [`packages/rendercheck`](./packages/rendercheck) | The SDK, CLI and MCP server published as `@rendercheck/sdk`. |
-| `components/`, `pages/`, `src/` | The website at [getrendercheck.com](https://getrendercheck.com) and the browser OCR tool. |
+| `components/`, `pages/`, `src/` | The website at [getrendercheck.com](https://getrendercheck.com). |
 | [`openspec/`](./openspec) | Specs and change proposals. Behaviour changes start here. |
 | [`specs/`](./specs) | Product contracts and schemas the site is checked against in CI. |
 | [`skills/`](./skills) | An agent skill that verifies screenshot text. |
 | [`docs/`](./docs/README.md) | Architecture, operations and release notes. |
-
-## Free browser tool
-
-The site also hosts a free image-to-text tool that runs in your browser with Tesseract.js (WebAssembly). Images stay
-on your device. [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) maps each privacy claim to the code and test that back it.
 
 ## Status
 

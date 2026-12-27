@@ -15,7 +15,7 @@ export function HomeStructuredData({ siteUrl }: { siteUrl: string }) {
       '@type': 'WebSite',
       'url': siteUrl,
       'name': 'RenderCheck',
-      'description': 'Local OCR assertions for Playwright and Cypress, and a free image-to-text tool that runs in your browser.'
+      'description': 'Local OCR assertions for Playwright and Cypress, plus an offline image provenance reader.'
     }} />
     <StructuredData data={{
       '@context': 'https://schema.org',

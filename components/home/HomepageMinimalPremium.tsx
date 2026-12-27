@@ -37,7 +37,7 @@ export function HomepageMinimalPremium() {
   useSEO({
     title: 'RenderCheck: verify what AI-generated UI shows',
     description:
-      'Local OCR checks what users see in Playwright and Cypress tests, with a free browser tool. It also reads AI claims in image metadata, offline. Nothing is uploaded.',
+      'Local OCR checks what users see in Playwright and Cypress tests. It also reads AI claims in image metadata, offline. Nothing is uploaded.',
     canonical: canonicalAbsolute,
   });
 
@@ -212,7 +212,7 @@ export function HomepageMinimalPremium() {
                 Developer beta
               </h2>
               <p className="mx-auto max-w-2xl text-muted-foreground">
-                The npm package is published and the browser tool is live. The next milestone is the first public
+                The npm package is published and the provenance reader ships in it. The next milestone is the first public
                 write-up from a team running it in CI. This site claims only what the repository can prove.
               </p>
               <p className="mx-auto max-w-2xl text-muted-foreground">
