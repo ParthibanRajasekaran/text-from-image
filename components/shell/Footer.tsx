@@ -28,6 +28,7 @@ const getColumns = (): { title: string; links: FooterLink[] }[] => [
     title: 'Developers',
     links: [
       { label: 'Documentation', to: ROUTES.DEVELOPERS },
+      { label: 'Provenance', to: ROUTES.PROVENANCE },
       { label: 'Playwright', to: ROUTES.PLAYWRIGHT_OCR_TESTING },
       { label: 'Cypress', to: ROUTES.CYPRESS_OCR_TESTING },
       { label: 'Verification debt', to: ROUTES.WHAT_IS_VERIFICATION_DEBT },

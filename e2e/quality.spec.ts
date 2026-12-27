@@ -13,6 +13,7 @@ const ROUTES = [
   '/',
   '/rendercheck',
   '/developers',
+  '/provenance',
   '/labs',
   '/access',
   '/verify-debt-score',
