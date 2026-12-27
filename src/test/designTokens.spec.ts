@@ -15,7 +15,7 @@ const css = stripComments(read('index.css'));
 const theme = (config as unknown as { theme: { extend: Record<string, any> } }).theme.extend;
 
 /** Components every page shares. New shared components join this list when they are added. */
-const SHARED_COMPONENTS = ['components/ui/PageHero.tsx', 'components/ui/Card.tsx', 'components/ui/RouteFallback.tsx'];
+const SHARED_COMPONENTS = ['components/ui/CodeBlock.tsx', 'components/ui/PageHero.tsx', 'components/ui/Card.tsx', 'components/ui/RouteFallback.tsx'];
 
 const px = (v: string) => (v.endsWith('rem') ? parseFloat(v) * 16 : parseFloat(v));
 
