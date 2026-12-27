@@ -43,7 +43,7 @@ jobs:
       - name: Tarball contains types and every entry point
         run: |
           npm pack --dry-run --json > pack.json
-          for f in dist/core/index.d.ts dist/playwright/index.d.ts dist/cypress/index.d.ts dist/cypress/plugin.d.ts dist/provenance/index.d.ts dist/provenance/index.js dist/provenance/index.mjs dist/core/index.js dist/playwright/index.js dist/cypress/index.js dist/cypress/plugin.js; do
+          for f in dist/core/index.d.ts dist/playwright/index.d.ts dist/cypress/index.d.ts dist/cypress/plugin.d.ts dist/provenance/index.d.ts dist/provenance/index.js dist/provenance/index.mjs dist/core/index.js dist/playwright/index.js dist/cypress/index.js dist/cypress/plugin.js STABILITY.md schemas/provenance-report.v1.schema.json schemas/provenance-comparison.v1.schema.json schemas/provenance-folder-comparison.v1.schema.json; do
             node -e "const f=require('./pack.json')[0].files.map(x=>x.path); process.exit(f.includes('$f')?0:1)" || { echo "missing $f"; exit 1; }
           done
 

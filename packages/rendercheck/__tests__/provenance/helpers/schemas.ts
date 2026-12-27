@@ -4,6 +4,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020';
 
 export const PACKAGE_ROOT = path.join(__dirname, '..', '..', '..');
@@ -156,6 +157,15 @@ export function unionMembers(sourceFile: string, typeName: string): string[] {
   const m = new RegExp(`export type ${typeName}\\s*=\\s*([^;]+);`).exec(text);
   if (!m) throw new Error(`type ${typeName} not found in ${sourceFile}`);
   return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+}
+
+let packed: string[] | undefined;
+/** The files `npm pack` would put in the tarball, from a dry run in the package folder. */
+export function tarballFiles(): string[] {
+  if (packed) return packed;
+  const r = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: PACKAGE_ROOT, encoding: 'utf8', timeout: 120_000 });
+  if (r.status !== 0) throw new Error(`npm pack --dry-run failed: ${r.stderr}`);
+  return (packed = (JSON.parse(r.stdout)[0].files as Array<{ path: string }>).map((f) => f.path));
 }
 
 /** A deep copy that a test may change freely. */
