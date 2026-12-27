@@ -36,7 +36,7 @@ function relativeLinks(markdown: string): string[] {
 
 function section(markdown: string, title: string): string {
   const lines = markdown.split('\n');
-  const start = lines.findIndex((l) => new RegExp(`^##+\\s+${title}\\b`, 'i').test(l));
+  const start = lines.findIndex((l) => new RegExp(`^##+\\s+${title}(?!\\w)`, 'i').test(l));
   if (start < 0) return '';
   const depth = lines[start].match(/^#+/)![0].length;
   const out: string[] = [];
@@ -208,7 +208,7 @@ describe(`${CAP}: change record`, () => {
 
   it('repo-contributor-experience: Settings checklist present', () => {
     const body = section(changeFile('design.md'), 'Repository settings checklist');
-    for (const word of ['Topics', 'Discussions', 'Private vulnerability reporting', 'Licence', 'labels'.replace('l', 'L')]) expect(body, word).toContain(word);
+    for (const word of ['Topics', 'Discussions', 'Private vulnerability reporting', 'Licence', 'Labels']) expect(body, word).toContain(word);
   });
 });
 
