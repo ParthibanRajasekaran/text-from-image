@@ -35,7 +35,7 @@ Read [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for how the pieces fit toget
 
 ### Prerequisites
 
-- **Node.js 20+** for the site and its tests (CI runs Node 20). The SDK itself supports Node 18 or later.
+- **Node.js 22+** for the site and its tests (CI runs Node 22). The SDK itself supports Node 18 or later.
 - **npm** (the repository uses npm lockfiles)
 - **Git**
 
