@@ -26,8 +26,8 @@ These surfaces are kept as documented. A change to one of them follows the rules
 - **CLI flags.** `--json`, `--quiet` and `--fail-on` on `provenance` (value `ai-claim`) and on `provenance diff` (values
   `lost` and `changed`).
 - **MCP tool names and input fields.** The tools `check_provenance` (`image_path`, `image_base64`) and `compare_provenance`
-  (`original_path`, `original_base64`, `processed_path`, `processed_base64`), and the JSON they return, which is the same
-  JSON as `--json`.
+  (`original_path`, `original_base64`, `processed_path`, `processed_base64`). On success they return the same JSON as
+  `--json`. A failed call returns an error object (`{ "error": "..." }`) that these schemas do not cover.
 - **Library exports.** From `@rendercheck/sdk/provenance`: `checkProvenance`, `compareReports`, `loadFile`, `loadBase64`,
   `REPORT_VERSION`, `NOTICE`, `PROHIBITED_USES` and the types of the reports (`ProvenanceReport`, `ComparisonReport`,
   `Outcome`, `Headline` and the types they use). The import path itself is stable. The subpath also exports helpers and
