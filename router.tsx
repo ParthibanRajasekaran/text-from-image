@@ -78,6 +78,13 @@ export const ROUTES = {
   WHAT_IS_VERIFICATION_DEBT: '/what-is-verification-debt',
 } as const;
 
+/**
+ * Routes that exist but are not listed in the sitemap: `/access` is a notice that points to the docs, and
+ * `/case-studies` is hidden (noindex). scripts/build-sitemap.mjs reads this list from the source, so keep
+ * it a plain array of string literals.
+ */
+export const NOT_IN_SITEMAP = ['/access', '/case-studies'] as const;
+
 /** The lazy page of each route that has one. The home page is not lazy. */
 const PAGE_BY_PATH: Record<string, { preload: () => Promise<void> }> = {
   [ROUTES.IMAGE_TO_TEXT]: ImageToText,

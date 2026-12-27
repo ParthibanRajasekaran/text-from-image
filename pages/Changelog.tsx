@@ -1,165 +1,100 @@
 import React from 'react';
 import { useSEO } from '../src/seo';
 import { EnterpriseLayout } from '../components/layouts/EnterpriseLayout';
-import { ScrollNav } from '../components/ui/ScrollNav';
-import { StatusBadge } from '../components/ui/StatusBadge';
+import { PageHero } from '../components/ui/PageHero';
+import { Card } from '../components/ui/Card';
 import { ROUTES } from '../router';
+import { parseChangelog } from '../utils/parseChangelog';
+import changelogSource from '../packages/rendercheck/CHANGELOG.md?raw';
 
-const sections = [
-  { id: 'changelog', label: 'Changelog' },
-];
+const CHANGELOG_URL = 'https://github.com/ParthibanRajasekaran/rendercheck/blob/main/packages/rendercheck/CHANGELOG.md';
 
-interface ChangelogEntry {
-  date: string;
-  title: string;
-  status: 'live' | 'developer-beta' | 'planned';
-  description: string;
-  category: string;
+/** How many of the newest releases the page lists. Older ones stay in the package changelog. */
+const SHOWN = 4;
+
+/** Renders `code` and **bold** spans of an item; everything else is plain text. */
+function Inline({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).filter(Boolean);
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.startsWith('`') ? (
+          <code key={i}>{p.slice(1, -1)}</code>
+        ) : p.startsWith('**') ? (
+          <strong key={i} className="text-foreground">
+            {p.slice(2, -2)}
+          </strong>
+        ) : (
+          <React.Fragment key={i}>{p}</React.Fragment>
+        ),
+      )}
+    </>
+  );
 }
 
-const ENTRIES: ChangelogEntry[] = [
-  {
-    date: '2026-06-15',
-    title: 'RenderCheck npm package published (v0.1.0)',
-    status: 'live',
-    category: 'Product',
-    description:
-      '@freetextfromimage/rendercheck published to npm with full TypeScript support, Playwright and Cypress examples, and MIT license. Available for immediate installation and use in E2E test suites.',
-  },
-  {
-    date: '2026-06-15',
-    title: 'Verification Debt Score tool launched',
-    status: 'live',
-    category: 'Labs',
-    description:
-      'Interactive 9-question self-assessment tool for teams to evaluate AI-generated UI verification maturity. Score bands (0-25 low, 26-50 moderate, 51-75 high, 76-100 critical) with personalized recommendations.',
-  },
-  {
-    date: '2026-06-15',
-    title: 'AI UI Bug Gallery published',
-    status: 'live',
-    category: 'Labs',
-    description:
-      'Educational gallery of synthetic examples of AI-generated UI bugs that pass code tests but fail visible verification. Categorized by type with Playwright test patterns for each.',
-  },
-  {
-    date: '2026-06-15',
-    title: 'OCR Challenge Lab with Challenge of the Week',
-    status: 'live',
-    category: 'Labs',
-    description:
-      'Weekly verification practice challenges with real-world locale, formatting, and rendering scenarios. Shareable result cards for team discussion.',
-  },
-  {
-    date: '2026-06-15',
-    title: 'Security headers and CSP deployed',
-    status: 'live',
-    category: 'Security',
-    description:
-      'Content Security Policy, X-Frame-Options, and other security headers now enforced across all pages. The site shows no ads and loads no third-party scripts.',
-  },
-  {
-    date: '2026-06-15',
-    title: 'Browser OCR launched (Beta)',
-    status: 'live',
-    category: 'Product',
-    description:
-      'Free browser-based OCR using Tesseract.js WASM. No signup, no API key, no image persistence. Works fully offline.',
-  },
-];
-
+/**
+ * Changelog: the releases of the package, read from packages/rendercheck/CHANGELOG.md when the site is
+ * built. The package changelog is the source of truth; this page never has entries of its own.
+ */
 export default function Changelog() {
   const SITE_URL = import.meta.env.VITE_SITE_URL ?? 'https://getrendercheck.com';
-  const canonicalAbsolute = new URL('/changelog', SITE_URL).toString();
+  const canonicalAbsolute = new URL(ROUTES.CHANGELOG, SITE_URL).toString();
 
   useSEO({
-    title: 'RenderCheck Changelog: Product Updates and Development',
-    description: 'Track RenderCheck development: new features, API changes, and product milestones. See what\'s live, in beta, and planned.',
+    title: 'RenderCheck changelog: releases of the SDK',
+    description: 'The release notes of @rendercheck/sdk, read from the package changelog.',
     canonical: canonicalAbsolute,
   });
 
-  const categories = Array.from(new Set(ENTRIES.map((e) => e.category)));
+  const entries = parseChangelog(changelogSource).slice(0, SHOWN);
 
   return (
-    <EnterpriseLayout
-      sidebar={<ScrollNav sections={sections} />}
-      breadcrumb={[
-        { label: 'Home', href: ROUTES.HOME },
-        { label: 'Changelog' },
-      ]}
-    >
-      {/* Hero */}
-      <section className="mb-12">
-        <h1 className="text-h1 md:text-display text-foreground mb-4">Changelog</h1>
-        <p className="text-lg text-muted-foreground max-w-2xl">
-          Product updates, feature releases, and development milestones for RenderCheck. Transparency about what's live, in beta, and planned.
-        </p>
-      </section>
+    <EnterpriseLayout breadcrumb={[{ label: 'Home', href: ROUTES.HOME }, { label: 'Changelog' }]}>
+      <PageHero
+        className="mb-12"
+        eyebrow="Changelog"
+        title="Changelog"
+        lead={
+          <>
+            The release notes of <code>@rendercheck/sdk</code>. The package changelog is the source of truth; this page
+            shows its newest releases.
+          </>
+        }
+        actions={[{ label: 'Package changelog on GitHub', href: CHANGELOG_URL, external: true, variant: 'outline' }]}
+      />
 
-      {/* Changelog */}
-      <section id="changelog" className="space-y-6">
-        {ENTRIES.map((entry, index) => (
-          <div key={index} className="border-l-4 border-primary/30 pl-6 pb-6">
-            <div className="space-y-2">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h3 className="text-h3 text-foreground">{entry.title}</h3>
-                  <p className="text-small text-muted-foreground mt-1">{entry.date}</p>
-                </div>
-                <StatusBadge variant={entry.status} size="sm" />
+      <section id="changelog" className="max-w-prose space-y-8">
+        {entries.map((entry) => (
+          <article key={entry.version} data-changelog-entry={entry.version} className="border-t border-border pt-8">
+            <h2 className="mb-1 mt-0 text-h2 text-foreground">{entry.version}</h2>
+            {entry.date && <p className="mb-4 mt-0 text-small text-muted-foreground">{entry.date}</p>}
+            {entry.sections.map((section) => (
+              <div key={section.title} className="mb-4">
+                <h3 className="mb-2 mt-0 text-h3 text-foreground">{section.title}</h3>
+                <ul className="m-0 list-disc space-y-2 pl-5 text-body text-foreground/90">
+                  {section.items.map((item, i) => (
+                    <li key={i}>
+                      <Inline text={item} />
+                    </li>
+                  ))}
+                </ul>
               </div>
-
-              <p className="text-foreground/80">{entry.description}</p>
-
-              <div className="flex items-center gap-2">
-                <span className="inline-block px-2 py-1 text-xs rounded bg-muted text-muted-foreground">
-                  {entry.category}
-                </span>
-              </div>
-            </div>
-          </div>
+            ))}
+          </article>
         ))}
       </section>
 
-      {/* Roadmap Teaser */}
-      <section className="border-t pt-8 mt-12 space-y-4">
-        <h2 className="text-h2 text-foreground">What's Next?</h2>
-        <div className="space-y-3 text-foreground/80">
-          <p>Coming in development:</p>
-          <ul className="space-y-2 text-small ml-4">
-            <li className="flex gap-2">
-              <span className="text-muted-foreground">•</span>
-              <span>Direct HTTP API access (graduating from beta)</span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-muted-foreground">•</span>
-              <span>GitHub Action for automated visual verification in CI/CD</span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-muted-foreground">•</span>
-              <span>CLI tool for standalone OCR verification</span>
-            </li>
-            <li className="flex gap-2">
-              <span className="text-muted-foreground">•</span>
-              <span>Team dashboard for tracking verification metrics</span>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* Get Involved */}
-      <section className="border-t pt-8 mt-8 space-y-4">
-        <h3 className="text-h3 text-foreground">Want to shape what's next?</h3>
-        <p className="text-foreground/80">
-          Early access users and beta testers directly influence the roadmap. Try the SDK and tell us what breaks. No account or API key needed.
-        </p>
-        <a
-          href={ROUTES.ACCESS}
-          className="inline-flex px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-[hsl(220_89%_35%)] transition-colors"
-        >
-          Get RenderCheck
-        </a>
-      </section>
+      <div className="mt-section max-w-prose">
+        <Card title="Older releases">
+          <p className="m-0">
+            Showing the newest {entries.length} releases. Every release, with its date, is in the{' '}
+            <a href={CHANGELOG_URL} target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-2">
+              package changelog
+            </a>
+            .
+          </p>
+        </Card>
+      </div>
     </EnterpriseLayout>
   );
 }

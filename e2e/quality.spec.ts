@@ -26,6 +26,12 @@ const ROUTES = [
   '/privacy-policy',
   '/terms',
   '/security',
+  '/case-studies', // hidden (noindex) but routable
+  '/about',
+  '/contact',
+  '/playwright-ocr-testing',
+  '/cypress-ocr-testing',
+  '/what-is-verification-debt',
 ];
 
 const require = createRequire(import.meta.url);
