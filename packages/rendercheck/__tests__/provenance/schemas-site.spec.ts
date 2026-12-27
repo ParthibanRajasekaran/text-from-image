@@ -35,11 +35,12 @@ describe('site copy', () => {
     expect(llms).toContain('STABILITY.md');
   });
 
-  it('the CHANGELOG lists the schemas and the policy under Unreleased', () => {
+  it('the CHANGELOG records the schemas and the policy in their v0.9.0 release', () => {
     const changelog = fs.readFileSync(path.join(PACKAGE_ROOT, 'CHANGELOG.md'), 'utf8');
-    const unreleased = changelog.split(/^## \[/m).find((s) => s.startsWith('Unreleased'))!;
-    expect(unreleased).toContain('JSON Schema');
-    expect(unreleased).toContain('STABILITY.md');
-    for (const file of Object.values(SCHEMA_FILES)) expect(unreleased, file).toContain(file);
+    const release = changelog.split(/^## \[/m).find((s) => s.startsWith('0.9.0]'));
+    expect(release, 'v0.9.0 release notes').toBeDefined();
+    expect(release).toContain('JSON Schema');
+    expect(release).toContain('STABILITY.md');
+    for (const file of Object.values(SCHEMA_FILES)) expect(release, file).toContain(file);
   });
 });
