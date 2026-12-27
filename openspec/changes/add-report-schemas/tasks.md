@@ -31,5 +31,5 @@ Paths are under `packages/rendercheck` unless stated. In every group, write the 
 ## 6. Final checks
 
 - [x] 6.1 Run the full check set. Verify: root tests, package tests, `npm run check:copy`, `npm run build`, `openspec validate add-report-schemas --strict`, and CI jobs `build-and-test`, `e2e` and `rendercheck-sdk` pass.
-- [ ] 6.2 Independent review by a read-only evaluator. Verify: it validates real output from the built CLI against the published files, tries to break each schema, reads the policy against the code, and lists anything the policy promises that the code does not keep.
+- [x] 6.2 Independent review by a read-only evaluator. Verify: it validates real output from the built CLI against the published files, tries to break each schema, reads the policy against the code, and lists anything the policy promises that the code does not keep.
 - [ ] 6.3 Merge, then archive with `openspec archive add-report-schemas`. Verify: the main spec exists and the traceability tests still pass.
