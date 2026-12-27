@@ -381,7 +381,7 @@ export default function About() {
             Or email:{' '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="text-accent hover:text-accent-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded px-1"
+              className="inline-flex min-h-11 items-center rounded-control px-1 text-signal underline underline-offset-2"
             >
               {CONTACT_EMAIL}
             </a>
