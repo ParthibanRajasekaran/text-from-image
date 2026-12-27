@@ -43,6 +43,6 @@ Paths are under the repository root. In every group, write the failing test for 
 
 ## 7. Final checks
 
-- [ ] 7.1 Run the full check set. Verify: root `npm test`, lint on touched files (no new problems against main), `npm run check:copy`, `npm run build`, package tests, `openspec validate redesign-site-enterprise --strict`, and CI jobs `build-and-test`, `e2e` and `rendercheck-sdk`.
-- [ ] 7.2 Independent review by a read-only evaluator, then a second one for visual quality. Verify: the first opens every route at both sizes, runs the measurement script, checks each scenario and each claim, and lists anything the site now says that the product does not do; the second scores before and after screenshots against the token spec. Findings are fixed or answered in writing.
-- [ ] 7.3 Merge after green CI, confirm the live site, then archive with `openspec archive redesign-site-enterprise`. Verify: the main specs exist and the traceability tests pass.
+- [x] 7.1 Run the full check set. Verify: root `npm test`, lint on touched files (no new problems against main), `npm run check:copy`, `npm run build`, package tests, `openspec validate redesign-site-enterprise --strict`, and CI jobs `build-and-test`, `e2e` and `rendercheck-sdk`.
+- [x] 7.2 Independent review by a read-only evaluator, then a second one for visual quality. Verify: the first opens every route at both sizes, runs the measurement script, checks each scenario and each claim, and lists anything the site now says that the product does not do; the second scores before and after screenshots against the token spec. Findings are fixed or answered in writing.
+- [x] 7.3 Merge after green CI, confirm the live site, then archive with `openspec archive redesign-site-enterprise`. Verify: the main specs exist and the traceability tests pass.
