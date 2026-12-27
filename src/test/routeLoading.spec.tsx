@@ -80,22 +80,23 @@ describe('route loading', () => {
       if (calls === 1) throw new Error('network');
       return { default: () => <p>second try</p> };
     });
-    class Boundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
-      state = { failed: false };
-      static getDerivedStateFromError() {
-        return { failed: true };
-      }
-      render() {
-        return this.state.failed ? <p>failed</p> : this.props.children;
-      }
-    }
-    const first = render(
-      <Boundary>
-        <Suspense fallback={<span>fallback</span>}>
-          <Page />
-        </Suspense>
-      </Boundary>,
-    );
+    const mount = () =>
+      render(
+        <RouterProvider
+          router={createMemoryRouter([
+            {
+              path: '/',
+              errorElement: <p>failed</p>,
+              element: (
+                <Suspense fallback={<span>fallback</span>}>
+                  <Page />
+                </Suspense>
+              ),
+            },
+          ])}
+        />,
+      );
+    const first = mount();
     await waitFor(() => expect(screen.getByText('failed')).toBeTruthy());
     expect(calls).toBe(1);
     await new Promise((r) => setTimeout(r, 50));
@@ -103,11 +104,7 @@ describe('route loading', () => {
     first.unmount();
     const now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 10_000);
-    render(
-      <Suspense fallback={<span>fallback</span>}>
-        <Page />
-      </Suspense>,
-    );
+    mount();
     await waitFor(() => expect(screen.getByText('second try')).toBeTruthy());
     expect(calls).toBe(2);
     clock.mockRestore();
