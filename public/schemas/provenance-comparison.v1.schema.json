@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getrendercheck.com/schemas/provenance-comparison.v1.schema.json",
+  "title": "RenderCheck provenance comparison, version 1",
+  "description": "The JSON printed by `rendercheck provenance diff <original> <processed> --json` for two files, returned by the MCP tool compare_provenance and by compareReports in @rendercheck/sdk/provenance. It compares the metadata of two files. It says nothing about pixels or about how either image was made.",
+  "type": "object",
+  "required": [
+    "report_type",
+    "report_version",
+    "headline",
+    "conclusive",
+    "summary",
+    "notice",
+    "prohibited_uses",
+    "original",
+    "processed",
+    "signals",
+    "warnings"
+  ],
+  "properties": {
+    "report_type": {
+      "description": "Names the report shape.",
+      "const": "provenance_comparison"
+    },
+    "report_version": {
+      "description": "The version of this report shape. It goes up when a field is removed or renamed, a type changes, or an enum value is removed.",
+      "const": 1
+    },
+    "headline": {
+      "description": "Decided in this order: nothing_to_preserve when the original makes no AI claim, lost when the processed file makes none, survived when every AI claim of the original is kept as it was, and changed otherwise.",
+      "enum": ["survived", "changed", "lost", "nothing_to_preserve"]
+    },
+    "conclusive": {
+      "description": "Always false. No comparison settles how either image was made.",
+      "const": false
+    },
+    "summary": {
+      "description": "A sentence from fixed text. Its wording can change between releases: branch on headline, not on this text.",
+      "type": "string"
+    },
+    "notice": {
+      "description": "A fixed statement that metadata can be removed or added by anyone. Its wording can change between releases.",
+      "type": "string"
+    },
+    "prohibited_uses": {
+      "description": "A fixed statement of uses the output must not be the sole basis for. Its wording can change between releases.",
+      "type": "string"
+    },
+    "original": { "$ref": "#/$defs/side_outcome" },
+    "processed": { "$ref": "#/$defs/side_outcome" },
+    "signals": {
+      "description": "One entry for each signal of the original, in file order, then one for each signal added in the processed file.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/signal_change" }
+    },
+    "warnings": {
+      "description": "Short codes for what could not be read: original_scan_incomplete, processed_scan_incomplete, original_unreadable_signals and processed_unreadable_signals. A lost headline together with one of these may be a claim that could not be read.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "side_outcome": {
+      "type": "object",
+      "required": ["outcome"],
+      "properties": {
+        "outcome": {
+          "description": "The outcome of the provenance report of this file. The list includes invalid for completeness, but no current surface produces it: when either side is invalid the library returns a failure object, the command line exits 2 and the MCP tool returns an error, and none of them returns a comparison.",
+          "enum": ["ai_claim_in_metadata", "metadata_without_ai_claim", "no_provenance_found", "invalid"]
+        }
+      }
+    },
+    "signal_side": {
+      "description": "The fields the comparison uses. Text from the file never appears here.",
+      "type": "object",
+      "required": ["ai_claim"],
+      "properties": {
+        "ai_claim": { "type": "boolean" },
+        "claim_kind": { "enum": ["generated", "composited_or_edited", "generator_chunk"] },
+        "claim_strength": { "enum": ["unsigned", "c2pa_not_validated"] }
+      }
+    },
+    "signal_change": {
+      "type": "object",
+      "required": ["change", "type"],
+      "properties": {
+        "change": {
+          "description": "kept: both files agree on every compared field. changed: same type, different values, named in differs. lost: in the original and missing from the processed file. added: in the processed file and missing from the original.",
+          "enum": ["kept", "changed", "lost", "added"]
+        },
+        "type": {
+          "description": "Where the signal was found.",
+          "enum": ["c2pa", "xmp", "png-text"]
+        },
+        "original": { "$ref": "#/$defs/signal_side" },
+        "processed": { "$ref": "#/$defs/signal_side" },
+        "differs": {
+          "description": "Present on changed entries: the names of the fields that are unequal.",
+          "type": "array",
+          "items": { "enum": ["ai_claim", "claim_kind", "claim_strength"] }
+        }
+      }
+    }
+  }
+}

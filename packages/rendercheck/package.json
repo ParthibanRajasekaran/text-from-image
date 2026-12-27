@@ -73,6 +73,9 @@
       "import": "./dist/provenance/index.mjs",
       "require": "./dist/provenance/index.js"
     },
+    "./schemas/provenance-report.v1.schema.json": "./schemas/provenance-report.v1.schema.json",
+    "./schemas/provenance-comparison.v1.schema.json": "./schemas/provenance-comparison.v1.schema.json",
+    "./schemas/provenance-folder-comparison.v1.schema.json": "./schemas/provenance-folder-comparison.v1.schema.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -82,7 +85,9 @@
     "!dist/cli/*.d.*",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "STABILITY.md",
+    "schemas"
   ],
   "scripts": {
     "build": "tsup",
@@ -120,6 +125,7 @@
     "@playwright/test": "1.64.1",
     "@types/node": "^26.6.4",
     "@types/pngjs": "^6.0.5",
+    "ajv": "^8.20.0",
     "tsup": "^9.0.0",
     "typescript": "~5.9.3",
     "vitest": "^4.0.18",

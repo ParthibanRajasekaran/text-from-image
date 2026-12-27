@@ -407,6 +407,18 @@ the input is refused, or when a side is unusable. The error names the side:
 - Every report says `conclusive: false`. Do not use it as the sole basis to accuse, penalise, delist, publish or clear
   anyone or any image.
 
+### JSON Schemas and stability
+
+The JSON of the provenance report, the comparison and the folder comparison is described by three JSON Schema files
+(draft 2020-12): `provenance-report.v1.schema.json`, `provenance-comparison.v1.schema.json` and
+`provenance-folder-comparison.v1.schema.json`. They ship in this package, import as
+`@rendercheck/sdk/schemas/<file name>`, and are served from `https://getrendercheck.com/schemas/`. The schemas allow
+fields they do not declare, so a later release can add an optional field without breaking a validator.
+
+[STABILITY.md](https://github.com/ParthibanRajasekaran/text-from-image/blob/main/packages/rendercheck/STABILITY.md) lists what is stable (JSON field names and enum values, exit codes, CLI flags, MCP tool
+names, library exports), what is not (text output and the wording of `summary`, `notice` and `prohibited_uses`), and how
+a removal is announced.
+
 ## Core
 
 ```ts
