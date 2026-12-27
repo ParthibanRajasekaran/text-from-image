@@ -60,6 +60,8 @@ export default function Provenance() {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     name: 'RenderCheck provenance reader and diff',
+    headline: 'Read what an image\'s metadata claims about AI, and whether it survived processing',
+    author: { '@type': 'Person', name: 'Parthiban Rajasekaran', url: new URL('/about', SITE_URL).toString() },
     url: canonicalAbsolute,
     description: 'Embed the RenderCheck provenance reader and diff in a command line job, an MCP agent or a Node program.',
   };

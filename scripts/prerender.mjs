@@ -45,6 +45,25 @@ export function cleanHtml(html) {
     .replace(/<html([^>]*?)\sdata-theme="[^"]*"/i, '<html$1');
 }
 
+/**
+ * Preload the code font on pages that have a code block. The font file name carries a content hash, so it
+ * is looked up in dist/assets. Only the upright Latin file is preloaded: it covers the code on the site.
+ * A page without a CodeBlock, or a build without that file, is returned unchanged.
+ */
+export function injectFontPreload(html, distDir = dist) {
+  if (!html.includes('data-code-block') || /rel="preload"[^>]*\.woff2/.test(html)) return html;
+  let files = [];
+  try {
+    files = fs.readdirSync(path.join(distDir, 'assets'));
+  } catch {
+    return html;
+  }
+  const font = files.find((f) => /^jetbrains-mono-latin-wght-normal-[\w-]+\.woff2$/.test(f));
+  if (!font) return html;
+  const link = `<link rel="preload" href="/assets/${font}" as="font" type="font/woff2" crossorigin>`;
+  return html.replace('</head>', `${link}</head>`);
+}
+
 export function outFile(route) {
   return route === '/' ? path.join(dist, 'index.html') : path.join(dist, route, 'index.html');
 }
@@ -96,7 +115,7 @@ async function main() {
         // (Some elements stay below full opacity by design, so wait for the values to stop changing.)
         await page.evaluate(async () => { const snap = () => [...document.querySelectorAll('[style*="opacity"]')].map((e) => getComputedStyle(e).opacity).join(','); let prev = snap(); for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 250)); const cur = snap(); if (cur === prev) return true; prev = cur; } return false; });
         await page.waitForTimeout(250); // let useEffect-based head tags settle
-        const html = cleanHtml(await page.content());
+        const html = injectFontPreload(cleanHtml(await page.content()));
         const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
         const hasH1 = /<h1[\s>]/.test(html);
         if (!hasH1 || !title) throw new Error('rendered page has no <h1> or <title>');

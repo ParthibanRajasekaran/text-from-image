@@ -116,6 +116,8 @@ export default function Developers() {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     name: 'RenderCheck Developer Documentation',
+    headline: 'RenderCheck developer documentation: install, quick start and reference',
+    author: { '@type': 'Person', name: 'Parthiban Rajasekaran', url: new URL('/about', SITE_URL).toString() },
     url: canonicalAbsolute,
     description: 'Developer docs and SDK reference for RenderCheck',
   };

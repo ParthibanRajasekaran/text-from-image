@@ -1,0 +1,80 @@
+/**
+ * Scenarios of site-quality that are checked outside a browser: structured data, the font preload in the
+ * prerender step, the copy check and the trust-badge scan.
+ */
+import React from 'react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { ROUTES, router } from '../../router';
+// @ts-expect-error plain ES module without types
+import { injectFontPreload } from '../../scripts/prerender.mjs';
+
+const root = path.join(__dirname, '..', '..');
+const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8');
+
+beforeAll(() => {
+  (globalThis as any).IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };
+});
+afterEach(() => cleanup());
+
+async function ldOf(route: string) {
+  const r = createMemoryRouter(router.routes, { initialEntries: [route] });
+  const { container } = render(<RouterProvider router={r} />);
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeTruthy());
+  const blocks = [...container.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent ?? '{}'));
+  cleanup();
+  return blocks;
+}
+
+describe('structured data', () => {
+  it('site-quality: JSON-LD fields', async () => {
+    for (const route of [ROUTES.PROVENANCE, ROUTES.DEVELOPERS]) {
+      const blocks = await ldOf(route);
+      expect(blocks.length, route).toBe(1);
+      const ld = blocks[0];
+      expect(ld['@type'], route).toBe('TechArticle');
+      expect(typeof ld.headline, route).toBe('string');
+      expect(ld.headline.length, route).toBeGreaterThan(10);
+      expect(ld.headline.length, 'schema.org advises at most 110 characters').toBeLessThanOrEqual(110);
+      expect(ld.author, route).toMatchObject({ '@type': 'Person', name: 'Parthiban Rajasekaran' });
+      expect(ld.author.url, route).toMatch(/^https:\/\/getrendercheck\.com\/about$/);
+      // the copy rules apply to the structured data too
+      expect(JSON.stringify(ld)).not.toMatch(/—|\b(authentic|verified|only|first|real)\b/i);
+    }
+  });
+});
+
+describe('code font preload', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-'));
+  fs.mkdirSync(path.join(dir, 'assets'));
+  fs.writeFileSync(path.join(dir, 'assets', 'jetbrains-mono-latin-wght-normal-ABC123.woff2'), '');
+  fs.writeFileSync(path.join(dir, 'assets', 'jetbrains-mono-latin-ext-wght-normal-XYZ.woff2'), '');
+  fs.writeFileSync(path.join(dir, 'assets', 'jetbrains-mono-latin-wght-italic-ITA.woff2'), '');
+  const page = (body: string) => `<!DOCTYPE html><html><head><title>t</title></head><body>${body}</body></html>`;
+
+  it('adds one preload of the upright latin code font to a page with a code block', () => {
+    const out = injectFontPreload(page('<div data-code-block></div>'), dir) as string;
+    const links = out.match(/<link rel="preload"[^>]*>/g) ?? [];
+    expect(links).toEqual(['<link rel="preload" href="/assets/jetbrains-mono-latin-wght-normal-ABC123.woff2" as="font" type="font/woff2" crossorigin>']);
+    expect(out.indexOf('<link rel="preload"')).toBeLessThan(out.indexOf('</head>'));
+    // running it twice does not add a second link
+    expect((injectFontPreload(out, dir).match(/rel="preload"/g) ?? []).length).toBe(1);
+  });
+
+  it('leaves a page without code blocks alone, and a build without the font', () => {
+    const plain = page('<p>text</p>');
+    expect(injectFontPreload(plain, dir)).toBe(plain);
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-empty-'));
+    const withCode = page('<div data-code-block></div>');
+    expect(injectFontPreload(withCode, empty)).toBe(withCode);
+  });
+
+  it('is applied by the prerender step before a page is written', () => {
+    expect(read('scripts/prerender.mjs')).toMatch(/injectFontPreload\(cleanHtml\(/);
+  });
+});
