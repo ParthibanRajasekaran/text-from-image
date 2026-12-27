@@ -3,7 +3,7 @@
  * the guards that keep a schema and the code from drifting apart. Titles follow
  * `provenance-report-schemas: <Scenario name>`. Each test runs over every published schema.
  */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import path from 'node:path';
 import { SCHEMA_NAMES, allPropertyNames, clone, declaredPaths, enumAt, explain, loadSchema, missingRequired, unionMembers, validate, walkKeys, type SchemaName } from './helpers/schemas';
 import { samplesFor } from './helpers/schema-fixtures';
@@ -49,6 +49,9 @@ function enumTable(name: SchemaName): Array<[string, string[]]> {
     ['pairs[].side', ['original', 'processed']],
   ];
 }
+
+// building every fixture file can take a while on a busy machine
+beforeAll(() => NAMES.forEach((n) => samplesFor(n)), 120_000);
 
 describe('conclusive and closed values', () => {
   it('provenance-report-schemas: Conclusive is false in the schema', () => {

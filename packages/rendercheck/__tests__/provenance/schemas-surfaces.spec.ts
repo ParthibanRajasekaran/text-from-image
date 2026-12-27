@@ -52,7 +52,7 @@ beforeAll(() => {
   fs.writeFileSync(path.join(dir, 'folder', 'processed', 'b.png'), new Uint8Array(0));
   fs.writeFileSync(path.join(dir, 'folder', 'original', 'c.png'), pair('same-claim').original);
   fs.writeFileSync(path.join(dir, 'folder', 'original', 'notes.txt'), 'text');
-});
+}, 120_000);
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
 type Raw = { content: { type: string; text: string }[]; structuredContent?: unknown; isError?: boolean };

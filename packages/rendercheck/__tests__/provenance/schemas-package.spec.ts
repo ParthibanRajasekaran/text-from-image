@@ -4,7 +4,7 @@
  * clean folder, carry the identifiers they must, and exist for every report version the code emits.
  * Titles follow `provenance-report-schemas: <Scenario name>`.
  */
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +25,8 @@ const emitted = (name: (typeof SCHEMA_NAMES)[number]): number => {
   expect(versions.size, `${name} emits one version`).toBe(1);
   return [...versions][0] as number;
 };
+
+beforeAll(() => void [reportSamples(), comparisonSamples(), folderSamples()], 120_000);
 
 const tmp: string[] = [];
 afterAll(() => tmp.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));

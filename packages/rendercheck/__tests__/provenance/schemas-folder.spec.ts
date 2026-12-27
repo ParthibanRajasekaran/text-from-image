@@ -2,9 +2,11 @@
  * Task 3.2 of the add-report-schemas change: the folder comparison schema accepts the report the
  * diff command prints for real directories. Titles follow `provenance-report-schemas: <Scenario name>`.
  */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { clone, explain, validate } from './helpers/schemas';
 import { folderSamples } from './helpers/schema-fixtures';
+
+beforeAll(() => void folderSamples(), 120_000);
 
 describe('folder comparison schema', () => {
   it('provenance-report-schemas: Folder report validates', () => {

@@ -3,9 +3,11 @@
  * every pair fixture and of hand-made reports that reach every kind of signal change.
  * Titles follow `provenance-report-schemas: <Scenario name>`.
  */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { clone, explain, validate } from './helpers/schemas';
 import { comparisonSamples } from './helpers/schema-fixtures';
+
+beforeAll(() => void comparisonSamples(), 120_000);
 
 describe('comparison schema', () => {
   it('provenance-report-schemas: Every headline validates', () => {

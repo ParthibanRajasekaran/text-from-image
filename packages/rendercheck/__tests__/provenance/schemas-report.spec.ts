@@ -3,11 +3,14 @@
  * of every fixture, covers all four outcomes, and refuses corrupted reports.
  * Titles follow `provenance-report-schemas: <Scenario name>`.
  */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { clone, explain, validate } from './helpers/schemas';
 import { reportSamples } from './helpers/schema-fixtures';
 
 const outcomes = ['ai_claim_in_metadata', 'invalid', 'metadata_without_ai_claim', 'no_provenance_found'];
+
+// building every fixture file can take a while on a busy machine
+beforeAll(() => void reportSamples(), 120_000);
 
 describe('provenance report schema', () => {
   it('provenance-report-schemas: Every outcome validates', () => {
