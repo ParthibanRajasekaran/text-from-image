@@ -40,7 +40,11 @@ export function SectionDivider() {
   );
 }
 
-/** Copy button: the copy icon turns into a check with a quick spring. Clipboard errors are swallowed on purpose. */
+/**
+ * Copy button: the copy icon turns into a check with a quick spring. The accessible name never changes;
+ * the result is announced by one polite live region that sits outside the button.
+ * Clipboard errors are swallowed on purpose.
+ */
 export function CopyButton({ text, label = 'Copy code', tone = 'theme' }: { text: string; label?: string; tone?: 'theme' | 'dark' }) {
   const [done, setDone] = useState(false);
   const copy = async () => {
@@ -53,13 +57,14 @@ export function CopyButton({ text, label = 'Copy code', tone = 'theme' }: { text
     }
   };
   return (
+    <>
     <motion.button
       type="button"
       onClick={copy}
       whileTap={{ scale: 0.88 }}
       animate={{ scale: done ? [1, 1.12, 1] : 1 }}
       transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-      aria-label={done ? 'Copied' : label}
+      aria-label={label}
       className={`inline-flex min-h-6 min-w-6 items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${
         done
           ? tone === 'dark'
@@ -81,7 +86,8 @@ export function CopyButton({ text, label = 'Copy code', tone = 'theme' }: { text
         )}
       </svg>
       {done ? 'Copied' : 'Copy'}
-      <span role="status" className="sr-only">{done ? 'Copied to clipboard' : ''}</span>
     </motion.button>
+    <span role="status" aria-live="polite" className="sr-only">{done ? 'Copied to clipboard' : ''}</span>
+    </>
   );
 }
