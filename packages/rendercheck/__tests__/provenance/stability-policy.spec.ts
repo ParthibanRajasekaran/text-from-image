@@ -4,6 +4,11 @@
  * no claim the project cannot back. Titles follow `provenance-report-schemas: <Scenario name>`.
  */
 import { describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createServer } from '../../src/mcp/server';
+import * as provenance from '../../src/provenance';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PACKAGE_ROOT, SCHEMA_NAMES, readSchemaText, tarballFiles } from './helpers/schemas';
@@ -74,5 +79,63 @@ describe('stability policy', () => {
     expect(copyProblems(`${policy}\nWe are ${EM_DASH} enterprise-grade.`)).toEqual(expect.arrayContaining(['em dash', 'unbacked word: enterprise-grade']));
     expect(copyProblems('This is verified.')).toEqual(expect.arrayContaining(['banned word: verified']));
     expect(copyProblems('Only the first release.')).toEqual(expect.arrayContaining(['unbacked word: Only']));
+  });
+});
+
+/** The backticked names in the first bullet of the stable list that starts with `label`. */
+function bullet(label: string): string {
+  const stable = section(policy, /^what is stable/i);
+  const start = stable.indexOf(`**${label}`);
+  if (start < 0) throw new Error(`no bullet ${label}`);
+  const rest = stable.slice(start + 2);
+  const end = rest.indexOf('\n- **');
+  return end < 0 ? rest : rest.slice(0, end);
+}
+
+describe('the policy is backed by the code', () => {
+  it('the usage text lists the flags and gate values the policy names', () => {
+    const entry = path.join(PACKAGE_ROOT, 'src', 'cli', 'index.ts');
+    const tsx = path.join(PACKAGE_ROOT, '..', '..', 'node_modules', '.bin', 'tsx');
+    const built = path.join(PACKAGE_ROOT, 'dist', 'cli', 'index.js');
+    const cmd: [string, string] = fs.existsSync(tsx) ? [tsx, entry] : [process.execPath, built];
+    const help = spawnSync(cmd[0], [cmd[1], '--help'], { encoding: 'utf8', env: { ...process.env, RENDERCHECK_NO_USAGE_LOG: '1' } }).stdout;
+    const lines = help.split('\n');
+    const single = lines.find((l) => l.includes('rendercheck provenance <file>'));
+    const diff = lines.find((l) => l.includes('rendercheck provenance diff'));
+    expect(single, 'usage line of provenance').toBeTruthy();
+    expect(diff, 'usage line of provenance diff').toBeTruthy();
+    for (const flag of ['--json', '--quiet', '--fail-on ai-claim']) expect(single, flag).toContain(flag);
+    for (const flag of ['--json', '--quiet', '--fail-on lost|changed']) expect(diff, flag).toContain(flag);
+    // and the policy names the same flags
+    const flags = bullet('CLI flags');
+    for (const f of ['--json', '--quiet', '--fail-on', 'ai-claim', 'lost', 'changed']) expect(flags, f).toContain(f);
+  });
+
+  it('the MCP tools list the input fields the policy names', async () => {
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await createServer('test').connect(a);
+    const client = new Client({ name: 'test', version: '1' });
+    await client.connect(b);
+    const tools = (await client.listTools()).tools;
+    const fieldsOf = (name: string) => Object.keys((tools.find((t) => t.name === name)?.inputSchema.properties ?? {}) as object).sort();
+    const named = bullet('MCP tool names');
+    const expected: Record<string, string[]> = {
+      check_provenance: ['image_base64', 'image_path'],
+      compare_provenance: ['original_base64', 'original_path', 'processed_base64', 'processed_path'],
+    };
+    for (const [tool, fields] of Object.entries(expected)) {
+      expect(named, tool).toContain(`\`${tool}\``);
+      expect(fieldsOf(tool), tool).toEqual(fields);
+      for (const f of fields) expect(named, f).toContain(`\`${f}\``);
+    }
+  });
+
+  it('the provenance import path exports the names the policy lists', () => {
+    const names = ['checkProvenance', 'compareReports', 'loadFile', 'loadBase64', 'REPORT_VERSION', 'NOTICE', 'PROHIBITED_USES'];
+    const listed = bullet('Library exports');
+    for (const n of names) {
+      expect(listed, `policy lists ${n}`).toContain(`\`${n}\``);
+      expect((provenance as Record<string, unknown>)[n], `export ${n}`).toBeDefined();
+    }
   });
 });
