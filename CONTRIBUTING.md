@@ -566,8 +566,7 @@ ctx.drawImage(img, 0, 0);
 
 - **Questions?** Open a [GitHub Discussion](https://github.com/ParthibanRajasekaran/rendercheck/discussions)
 - **Found a bug?** Open a [GitHub Issue](https://github.com/ParthibanRajasekaran/rendercheck/issues)
-- **Architecture questions?** See [docs/MIGRATION.md](./docs/MIGRATION.md) and [docs/IMPLEMENTATION_SUMMARY.md](./docs/IMPLEMENTATION_SUMMARY.md)
-- **Accessibility help?** Check [docs/a11y-audit-findings.md](./docs/a11y-audit-findings.md)
+- **Architecture questions?** See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/MIGRATION.md](./docs/MIGRATION.md)
 
 ---
 

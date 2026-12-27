@@ -338,7 +338,6 @@ npm run env:diff
 | File | Purpose |
 |------|---------|
 | `docs/DEPLOYMENT.md` | Complete deployment guide |
-| `docs/FEATURE_FLAGS_ANALYSIS.md` | Comprehensive flags analysis |
 | `docs/NO_DRIFT.md` | This file - drift prevention system |
 
 ---
@@ -395,7 +394,6 @@ git commit -m "docs: add VITE_NEW_FEATURE to env template"
 ### 4. **Document Flag Impact**
 When adding new feature flags:
 - ✅ Update `.env.example` with description
-- ✅ Add to `FEATURE_FLAGS_ANALYSIS.md`
 - ✅ Update `scripts/env-diff.mjs` if critical
 - ✅ Document in `NO_DRIFT.md` reference section
 
@@ -472,7 +470,6 @@ jobs:
 
 1. **Check Documentation**:
    - `docs/DEPLOYMENT.md` - Deployment guide
-   - `docs/FEATURE_FLAGS_ANALYSIS.md` - Complete flags analysis
    - This file - Drift prevention
 
 2. **Run Diagnostics**:
