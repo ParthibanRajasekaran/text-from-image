@@ -4,8 +4,8 @@ Paths are under the repository root. In every group, write the failing test for 
 
 ## 1. Baseline and measurement
 
-- [ ] 1.1 Add a repeatable script that measures layout shift, `main` landmark count, control sizes and horizontal overflow on a list of routes at 375 and 1440 px, and record the current numbers. Verify: the script reproduces the reported shift on the Provenance route or states that it cannot, in which case the shift tasks below are adjusted and the reviewer is told.
-- [ ] 1.2 Add the traceability test for this change (strict, three capabilities) using the existing helper. Verify: it lists every scenario as uncovered now and passes after group 8.
+- [x] 1.1 Add a repeatable script that measures layout shift, `main` landmark count, control sizes and horizontal overflow on a list of routes at 375 and 1440 px, and record the current numbers. Verify: the script reproduces the reported shift on the Provenance route or states that it cannot, in which case the shift tasks below are adjusted and the reviewer is told.
+- [x] 1.2 Add the traceability test for this change (strict, three capabilities) using the existing helper. Verify: it lists every scenario as uncovered now and passes after group 8.
 
 ## 2. Tokens and shared components
 
