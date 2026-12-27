@@ -3,7 +3,8 @@
 This page tells you what you can build on in `@rendercheck/sdk` and what can change without notice. It covers the
 provenance reader and the provenance comparison: the `provenance` and `provenance diff` commands, the MCP tools
 `check_provenance` and `compare_provenance`, and the `@rendercheck/sdk/provenance` import path. The Playwright and Cypress
-matchers and the `verify` and `read` commands are documented in the README and follow the version rules below.
+matchers and the `verify` and `read` commands are documented in the README. No schema or test backs a stability promise
+for them, and this page makes none.
 
 ## Version 0.x
 
