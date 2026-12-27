@@ -22,7 +22,7 @@
       "const": "provenance_folder_comparison"
     },
     "report_version": {
-      "description": "The version of this report shape. It changes only when a field is removed or renamed, a type changes, or an enum value is removed.",
+      "description": "The version of this report shape. It goes up when a field is removed or renamed, a type changes, or an enum value is removed.",
       "const": 1
     },
     "conclusive": {

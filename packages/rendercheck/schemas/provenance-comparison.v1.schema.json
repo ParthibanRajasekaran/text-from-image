@@ -23,7 +23,7 @@
       "const": "provenance_comparison"
     },
     "report_version": {
-      "description": "The version of this report shape. It changes only when a field is removed or renamed, a type changes, or an enum value is removed.",
+      "description": "The version of this report shape. It goes up when a field is removed or renamed, a type changes, or an enum value is removed.",
       "const": 1
     },
     "headline": {
@@ -85,7 +85,7 @@
       "required": ["change", "type"],
       "properties": {
         "change": {
-          "description": "kept: both files agree on every compared field. changed: same type, different values, named in differs. lost: only in the original. added: only in the processed file.",
+          "description": "kept: both files agree on every compared field. changed: same type, different values, named in differs. lost: in the original and missing from the processed file. added: in the processed file and missing from the original.",
           "enum": ["kept", "changed", "lost", "added"]
         },
         "type": {
