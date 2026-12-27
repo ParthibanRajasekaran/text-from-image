@@ -28,9 +28,9 @@ Paths are under the repository root. In every group, write the failing test for 
 
 ## 5. Starter issues and settings (needs approval)
 
-- [ ] 5.1 For each of the nine entries in `design.md`, reproduce the problem on current main and record the commit checked. Replace any that no longer reproduce. Scenarios: Starter issue count and fields. Verify: the list in `design.md` is updated with the commit hash.
-- [ ] 5.2 Present the list and the settings checklist to the maintainer. Do not file anything yet. Scenarios: Starter issues filed only after approval, Settings checklist present. Verify: the maintainer's approval is in the conversation.
-- [ ] 5.3 After approval only: file the approved issues with `gh issue create` using the labels in `design.md`, and link them from `ROADMAP.md` and `CONTRIBUTING.md`. Verify: `gh issue list --label "good first issue"` shows them.
+- [x] 5.1 For each of the nine entries in `design.md`, reproduce the problem on current main and record the commit checked. Replace any that no longer reproduce. Scenarios: Starter issue count and fields. Verify: the list in `design.md` is updated with the commit hash.
+- [x] 5.2 Present the list and the settings checklist to the maintainer. Do not file anything yet. Scenarios: Starter issues filed only after approval, Settings checklist present. Verify: the maintainer's approval is in the conversation.
+- [x] 5.3 After approval only: file the approved issues with `gh issue create` using the labels in `design.md`, and link them from `ROADMAP.md` and `CONTRIBUTING.md`. Verify: `gh issue list --label "good first issue"` shows them.
 
 ## 6. Review and close
 
