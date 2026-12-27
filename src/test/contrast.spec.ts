@@ -39,6 +39,10 @@ const PAIRS: Pair[] = [
   { name: 'code comment on code background', fg: '--code-comment', bg: '--code-bg', min: AA },
   { name: 'code prompt on code background', fg: '--code-prompt', bg: '--code-bg', min: AA },
   { name: 'code verdict on code background', fg: '--code-verdict', bg: '--code-bg', min: AA },
+  { name: 'code good tone on code background', fg: '--code-good', bg: '--code-bg', min: AA },
+  { name: 'code bad tone on code background', fg: '--code-bad', bg: '--code-bg', min: AA },
+  { name: 'code change tone on code background', fg: '--code-change', bg: '--code-bg', min: AA },
+  { name: 'code flag on code background', fg: '--code-flag', bg: '--code-bg', min: AA },
   // Large text (display and h1 are at least 24px) only needs 3:1; the ink on the background has far more.
   { name: 'text on background, large', fg: '--text', bg: '--bg', min: LARGE },
 ];

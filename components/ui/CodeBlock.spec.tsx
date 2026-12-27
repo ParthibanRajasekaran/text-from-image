@@ -127,4 +127,43 @@ describe('CodeBlock', () => {
     expect(container.querySelector('pre code')?.hasAttribute('data-command')).toBe(true);
     expect(screen.getByRole('button').getAttribute('aria-label')).toBe('Copy command line examples');
   });
+
+  it('marks each tone on the verdict words and keeps the words visible', () => {
+    const { container } = render(<CodeBlock variant="output" code={'headline: lost\noriginal: outcome ai_claim_in_metadata\nprocessed: outcome no_provenance_found\nconclusive: false\n'} filename="x" />);
+    const toned = [...container.querySelectorAll('[data-tone]')].map((e) => [e.textContent, e.getAttribute('data-tone')]);
+    expect(toned).toEqual([['lost', 'bad'], ['ai_claim_in_metadata', 'accent'], ['no_provenance_found', 'muted'], ['conclusive: false', 'muted']]);
+    expect(container.querySelector('pre')?.textContent).toContain('headline: lost');
+  });
+
+  it('has no uppercase transform on the header label, so a command keeps its case', () => {
+    const { container } = render(<CodeBlock code="x" filename="npx @rendercheck/sdk provenance photo.png" />);
+    const label = container.querySelector('[data-code-label]') as HTMLElement;
+    expect(label.textContent).toBe('npx @rendercheck/sdk provenance photo.png');
+    expect(label.className).not.toMatch(/\buppercase\b/);
+  });
+
+  it('shows a visible scroll hint and a wide fade while the code scrolls, and none when it fits', () => {
+    const restore = withWidths(900, 300);
+    try {
+      const { container } = render(<CodeBlock code={'x'.repeat(200)} language="bash" filename="Terminal" />);
+      const hint = container.querySelector('[data-scroll-hint]') as HTMLElement;
+      expect(hint).not.toBeNull();
+      expect(hint.textContent).toMatch(/scroll/i);
+      expect(hint.getAttribute('aria-hidden')).toBe('true');
+      expect(container.querySelector('[data-scroll-cue]')?.className).toMatch(/\bw-(12|14|16)\b/);
+      expect(container.querySelector('pre')?.className).toMatch(/scrollbar-thin/);
+    } finally {
+      restore();
+    }
+    const fits = render(<CodeBlock code="x" language="bash" />);
+    expect(fits.container.querySelector('[data-scroll-hint]')).toBeNull();
+  });
+
+  it('wraps long command lines on small screens when asked, and scrolls from sm up', () => {
+    const { container } = render(<CodeBlock code="npx @rendercheck/sdk provenance diff original.png processed.png --fail-on lost" language="bash" wrap="mobile" />);
+    const cls = container.querySelector('pre')!.className;
+    expect(cls).toMatch(/\bwhitespace-pre-wrap\b/);
+    expect(cls).toMatch(/\bsm:whitespace-pre\b/);
+    expect(cls).toMatch(/\bsm:overflow-x-auto\b/);
+  });
 });

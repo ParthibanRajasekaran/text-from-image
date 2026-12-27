@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { trackCodeBlockCopied } from '../../lib/analytics';
-import { tokenizeOutput, type OutputTokenKind } from '../../utils/outputTokenizer';
+import { tokenizeOutput, type OutputToken, type OutputTone } from '../../utils/outputTokenizer';
 
 interface CodeBlockProps {
   code: string;
@@ -11,8 +11,8 @@ interface CodeBlockProps {
   variant?: 'code' | 'output';
   /** Maximum height in px before the block scrolls vertically. */
   maxHeight?: number;
-  /** Wrap long lines instead of scrolling sideways. */
-  wrap?: boolean;
+  /** Wrap long lines instead of scrolling sideways. `mobile` wraps below the sm breakpoint and scrolls from sm up. */
+  wrap?: boolean | 'mobile';
   /** Accessible name of the copy control. It never changes. */
   copyLabel?: string;
   /** Accessible name of the scrollable code area. Defaults to a name made from the variant and file name. */
@@ -21,12 +21,32 @@ interface CodeBlockProps {
   dataAttr?: `data-${string}`;
 }
 
-const TOKEN_CLASS: Record<OutputTokenKind, string | undefined> = {
-  plain: undefined,
-  prompt: 'text-code-prompt select-none',
-  comment: 'text-code-comment',
-  verdict: 'text-code-verdict font-semibold',
+const TONE_CLASS: Record<OutputTone, string> = {
+  good: 'text-code-good',
+  bad: 'text-code-bad',
+  change: 'text-code-change',
+  accent: 'text-code-verdict',
+  muted: 'text-code-comment',
 };
+
+/** The class of a coloured token, or undefined for plain text. The word is always kept, so colour is never the only signal. */
+function tokenClass(t: OutputToken): string | undefined {
+  switch (t.kind) {
+    case 'prompt':
+      return 'text-code-prompt select-none';
+    case 'comment':
+      return 'text-code-comment';
+    case 'flag':
+      return 'text-code-flag';
+    case 'verdict':
+    case 'signal':
+      return `${t.tone ? TONE_CLASS[t.tone] : 'text-code-verdict'} font-semibold`;
+    case 'muted':
+      return TONE_CLASS.muted;
+    default:
+      return undefined;
+  }
+}
 
 const COPIED = 'Copied to clipboard';
 const FAILED = 'Copy failed. Select the text and copy it by hand.';
@@ -62,7 +82,7 @@ export function CodeBlock({
   const measure = useCallback(() => {
     const el = preRef.current;
     if (!el) return;
-    const wider = !wrap && el.scrollWidth - el.clientWidth > 1;
+    const wider = wrap !== true && el.scrollWidth - el.clientWidth > 1;
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
     setCue(wider && !atEnd);
   }, [wrap]);
@@ -107,7 +127,12 @@ export function CodeBlock({
   return (
     <div data-code-block className={`overflow-hidden rounded-control border border-code-border bg-code-bg ${className}`}>
       <div className="flex min-h-11 items-center justify-between gap-2 border-b border-code-border pl-4 pr-1">
-        <span className="truncate font-mono text-eyebrow uppercase text-code-comment">{label}</span>
+        <span data-code-label className="truncate font-mono text-code text-code-comment">{label}</span>
+        {cue && (
+          <span data-scroll-hint aria-hidden="true" className="ml-auto shrink-0 font-mono text-eyebrow text-code-flag">
+            scroll &rarr;
+          </span>
+        )}
         <button
           type="button"
           onClick={handleCopy}
@@ -132,7 +157,7 @@ export function CodeBlock({
         <pre
           ref={preRef}
           onScroll={measure}
-          className={`m-0 p-4 font-mono text-code text-code-text ${wrap ? 'whitespace-pre-wrap break-words overflow-x-hidden' : 'whitespace-pre overflow-x-auto'}${maxHeight ? ' overflow-y-auto' : ''}`}
+          className={`m-0 p-4 font-mono text-code text-code-text ${wrap === true ? 'whitespace-pre-wrap break-words overflow-x-hidden' : wrap === 'mobile' ? 'scrollbar-thin whitespace-pre-wrap break-words sm:whitespace-pre sm:overflow-x-auto' : 'scrollbar-thin whitespace-pre overflow-x-auto'}${maxHeight ? ' overflow-y-auto' : ''}`}
           style={maxHeight ? { maxHeight } : undefined}
           tabIndex={0}
           aria-label={preLabel}
@@ -140,8 +165,8 @@ export function CodeBlock({
           <code {...(dataAttr ? { [dataAttr]: '' } : {})}>
             {variant === 'output'
               ? tokenizeOutput(code).map((t, i) =>
-                  TOKEN_CLASS[t.kind] ? (
-                    <span key={i} data-token={t.kind} className={TOKEN_CLASS[t.kind]}>
+                  tokenClass(t) ? (
+                    <span key={i} data-token={t.kind} data-tone={t.tone} className={tokenClass(t)}>
                       {t.text}
                     </span>
                   ) : (
@@ -155,7 +180,7 @@ export function CodeBlock({
           <span
             data-scroll-cue
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-code-bg to-transparent"
+            className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-code-bg via-code-bg/80 to-transparent"
           />
         )}
       </div>

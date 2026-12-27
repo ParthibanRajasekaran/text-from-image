@@ -141,7 +141,7 @@ export default function Provenance() {
         <h2 className={H2}>Quickstart</h2>
         <p className={P}>Run it with npx. No install step, no key, no upload.</p>
         <div className="space-y-6">
-          <CodeBlock code={COMMANDS} language="bash" filename="Command line" ariaLabel="command line examples" copyLabel="Copy command line examples" dataAttr="data-command" />
+          <CodeBlock variant="output" wrap="mobile" code={COMMANDS} language="bash" filename="Command line" ariaLabel="command line examples" copyLabel="Copy command line examples" dataAttr="data-command" />
           <CodeBlock code={MCP_CONFIG} language="json" filename="MCP configuration (tools check_provenance and compare_provenance)" ariaLabel="MCP server configuration JSON" copyLabel="Copy MCP server configuration JSON" dataAttr="data-mcp-config" />
           <CodeBlock code={LIBRARY} language="typescript" filename="Library (Node)" ariaLabel="Node library example" copyLabel="Copy Node library example" />
         </div>

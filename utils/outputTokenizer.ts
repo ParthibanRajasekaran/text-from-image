@@ -7,7 +7,10 @@
  *  1. The tokens joined together are exactly the input. It never adds, removes or changes a character.
  *  2. It colours a fixed vocabulary only: the four outcomes and the four headlines when they stand as
  *     the value of an `outcome:` or `headline:` line (or of `original: outcome` and `processed:
- *     outcome` in a diff), comment lines that start with `#`, and the `$` of a command line.
+ *     outcome` in a diff), the change word of a diff signal line (kept, lost, changed, added), the
+ *     line `conclusive: false`, comment lines that start with `#`, the `$` of a command line and the
+ *     `--flags` of a command line that starts with `npx` or `npm`. Each coloured word also keeps its
+ *     text, so colour is never the only signal.
  *  3. It never colours text that came from an image file. The report prints that text as JSON-encoded
  *     list lines (`  - "..."`) after the line `untrusted metadata text`. Such a line is plain, and so
  *     is every line after that header, so a file cannot forge a coloured verdict by what it contains.
@@ -19,32 +22,68 @@
 export const OUTCOME_WORDS = ['ai_claim_in_metadata', 'metadata_without_ai_claim', 'no_provenance_found', 'invalid'] as const;
 export const HEADLINE_WORDS = ['survived', 'changed', 'lost', 'nothing_to_preserve'] as const;
 
-export type OutputTokenKind = 'plain' | 'prompt' | 'comment' | 'verdict';
+export type OutputTokenKind = 'plain' | 'prompt' | 'comment' | 'verdict' | 'signal' | 'flag' | 'muted';
+/** How a coloured word reads: good (survived, kept), bad (lost), change (changed, added), accent, or muted. */
+export type OutputTone = 'good' | 'bad' | 'change' | 'accent' | 'muted';
 
 export interface OutputToken {
   text: string;
   kind: OutputTokenKind;
+  tone?: OutputTone;
 }
+
+const WORD_TONE: Record<string, OutputTone> = {
+  survived: 'good',
+  lost: 'bad',
+  changed: 'change',
+  nothing_to_preserve: 'muted',
+  ai_claim_in_metadata: 'accent',
+  metadata_without_ai_claim: 'muted',
+  no_provenance_found: 'muted',
+  invalid: 'change',
+};
+const SIGNAL_TONE: Record<string, OutputTone> = { kept: 'good', lost: 'bad', changed: 'change', added: 'change' };
 
 const UNTRUSTED_HEADER = /^untrusted metadata text\b/;
 /** A JSON-encoded list entry: `  - "..."`. */
 const JSON_LINE = /^\s*-\s+"/;
 const KEYED = /^(outcome|headline): (\S+)$/;
+const SIGNAL_LINE = /^(\s*-\s+)(kept|lost|changed|added)(: .*)$/;
+const COMMAND = /^(?:\$ )?(?:npx|npm) /;
 const DIFF_SIDE = /^((?:original|processed): outcome )(\S+)$/;
 
 const isOutcome = (w: string) => (OUTCOME_WORDS as readonly string[]).includes(w);
 const isHeadline = (w: string) => (HEADLINE_WORDS as readonly string[]).includes(w);
 
+/** Splits a command line into plain text and `--flags`. */
+function commandTokens(content: string): OutputToken[] {
+  const out: OutputToken[] = [];
+  for (const part of content.split(/(\s--[a-z][a-z-]*)/)) {
+    if (!part) continue;
+    const m = /^(\s)(--[a-z][a-z-]*)$/.exec(part);
+    if (m) out.push({ text: m[1], kind: 'plain' }, { text: m[2], kind: 'flag' });
+    else out.push({ text: part, kind: 'plain' });
+  }
+  return out;
+}
+
 function tokenizeLine(content: string): OutputToken[] {
   if (/^\s*#/.test(content)) return [{ text: content, kind: 'comment' }];
-  if (/^\$(?: |$)/.test(content)) return [{ text: '$', kind: 'prompt' }, ...(content.length > 1 ? [{ text: content.slice(1), kind: 'plain' as const }] : [])];
+  if (/^\$(?: |$)/.test(content)) {
+    const rest = content.slice(1);
+    return [{ text: '$', kind: 'prompt' }, ...(rest ? (COMMAND.test(content) ? commandTokens(rest) : [{ text: rest, kind: 'plain' as const }]) : [])];
+  }
+  if (COMMAND.test(content)) return commandTokens(content);
+  if (content === 'conclusive: false') return [{ text: content, kind: 'muted', tone: 'muted' }];
+  const signal = SIGNAL_LINE.exec(content);
+  if (signal) return [{ text: signal[1], kind: 'plain' }, { text: signal[2], kind: 'signal', tone: SIGNAL_TONE[signal[2]] }, { text: signal[3], kind: 'plain' }];
   const keyed = KEYED.exec(content);
   if (keyed && (keyed[1] === 'outcome' ? isOutcome(keyed[2]) : isHeadline(keyed[2]))) {
     const prefix = content.slice(0, content.length - keyed[2].length);
-    return [{ text: prefix, kind: 'plain' }, { text: keyed[2], kind: 'verdict' }];
+    return [{ text: prefix, kind: 'plain' }, { text: keyed[2], kind: 'verdict', tone: WORD_TONE[keyed[2]] }];
   }
   const side = DIFF_SIDE.exec(content);
-  if (side && isOutcome(side[2])) return [{ text: side[1], kind: 'plain' }, { text: side[2], kind: 'verdict' }];
+  if (side && isOutcome(side[2])) return [{ text: side[1], kind: 'plain' }, { text: side[2], kind: 'verdict', tone: WORD_TONE[side[2]] }];
   return [{ text: content, kind: 'plain' }];
 }
 

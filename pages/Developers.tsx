@@ -53,7 +53,7 @@ function AgentsSection() {
         says nothing about how either image was made.
       </p>
 
-      <CodeBlock code={AGENT_COMMANDS} language="bash" filename="Terminal" className="mb-6" />
+      <CodeBlock variant="output" wrap="mobile" code={AGENT_COMMANDS} language="bash" filename="Terminal" className="mb-6" />
 
       <CodeBlock
         code={MCP_CONFIG}

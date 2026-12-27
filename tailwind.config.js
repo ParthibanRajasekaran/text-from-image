@@ -92,6 +92,10 @@ export default {
           comment: "hsl(var(--code-comment))",
           prompt: "hsl(var(--code-prompt))",
           verdict: "hsl(var(--code-verdict))",
+          good: "hsl(var(--code-good))",
+          bad: "hsl(var(--code-bad))",
+          change: "hsl(var(--code-change))",
+          flag: "hsl(var(--code-flag))",
         },
       },
       fontFamily: {

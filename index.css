@@ -83,6 +83,17 @@
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--border) / 0.8);
   }
+
+  /* A code block is always dark, so its scrollbar uses the code tones and stays visible in both themes. */
+  [data-code-block] .scrollbar-thin {
+    scrollbar-color: hsl(var(--code-comment)) hsl(var(--code-border));
+  }
+  [data-code-block] .scrollbar-thin::-webkit-scrollbar-track {
+    background: hsl(var(--code-border));
+  }
+  [data-code-block] .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--code-comment));
+  }
 }
 
 /* Define CSS variables for light and dark themes - OKLCH for consistent contrast */
@@ -138,6 +149,10 @@
   --code-comment: 215 14% 62%;
   --code-prompt: 215 10% 56%;
   --code-verdict: 221 91% 72%;
+  --code-good: 142 62% 62%;
+  --code-bad: 0 90% 72%;
+  --code-change: 38 92% 62%;
+  --code-flag: 190 45% 72%;
 
   /* Radius: three only. 8 for inputs, chips and code, 12 for cards, full for buttons and badges. */
   --radius-control: 8px;
@@ -211,6 +226,10 @@
   --code-comment: 215 14% 62%;
   --code-prompt: 215 10% 56%;
   --code-verdict: 221 91% 72%;
+  --code-good: 142 62% 62%;
+  --code-bad: 0 90% 72%;
+  --code-change: 38 92% 62%;
+  --code-flag: 190 45% 72%;
 
   /* Borders & UI */
   --border: 240 3% 19%;
