@@ -65,7 +65,7 @@
       "required": ["outcome"],
       "properties": {
         "outcome": {
-          "description": "The outcome of the provenance report of this file.",
+          "description": "The outcome of the provenance report of this file. The list includes invalid for completeness, but no current surface produces it: when either side is invalid the library returns a failure object, the command line exits 2 and the MCP tool returns an error, and none of them returns a comparison.",
           "enum": ["ai_claim_in_metadata", "metadata_without_ai_claim", "no_provenance_found", "invalid"]
         }
       }
