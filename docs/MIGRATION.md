@@ -386,6 +386,6 @@ Or read [docs/DEPRECATED.md](./docs/DEPRECATED.md)
 ## Support
 
 - **Questions?** Check [docs/DEPRECATED.md](./docs/DEPRECATED.md) and [CONTRIBUTING.md](./CONTRIBUTING.md)
-- **Found a bug?** Open an issue on [GitHub](https://github.com/ParthibanRajasekaran/text-from-image/issues)
+- **Found a bug?** Open an issue on [GitHub](https://github.com/ParthibanRajasekaran/rendercheck/issues)
 - **Contributing?** See [CONTRIBUTING.md](./CONTRIBUTING.md) for code standards
 

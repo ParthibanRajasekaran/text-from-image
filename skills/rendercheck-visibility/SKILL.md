@@ -29,4 +29,4 @@ On a synthetic fixture with black text on white, the CLI read "Total: $14.00" at
 
 ## Documentation
 
-https://github.com/ParthibanRajasekaran/text-from-image/tree/main/packages/rendercheck
+https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck

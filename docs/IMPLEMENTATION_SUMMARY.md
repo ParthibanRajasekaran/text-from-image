@@ -354,7 +354,7 @@ cat .vercel/.env.production.local
 ### File Locations
 
 ```
-text-from-image/
+rendercheck/
 ├── .env.example              # Template (committed)
 ├── .env.local                # Your values (gitignored)
 ├── .vercel/

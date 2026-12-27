@@ -89,7 +89,7 @@ function AgentsSection() {
           Provenance: read and compare
         </a>
         <a
-          href="https://github.com/ParthibanRajasekaran/text-from-image/tree/main/packages/rendercheck#command-line-and-ai-agents"
+          href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck#command-line-and-ai-agents"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted"
@@ -166,7 +166,7 @@ export default function Developers() {
               </p>
               <p>
                 <a
-                  href="https://github.com/ParthibanRajasekaran/text-from-image"
+                  href="https://github.com/ParthibanRajasekaran/rendercheck"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center min-h-11 text-primary hover:text-primary/80"
@@ -510,7 +510,7 @@ cy.get('#total').matchText('Total: $14.00');`}
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
             <a
-              href="https://github.com/ParthibanRajasekaran/text-from-image/tree/main/packages/rendercheck"
+              href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-[hsl(220_89%_35%)] transition-colors"

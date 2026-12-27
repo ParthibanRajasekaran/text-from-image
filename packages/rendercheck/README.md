@@ -449,7 +449,7 @@ env:
   RENDERCHECK_REPORT_DIR: rendercheck-report      # on GitHub Actions this is already the default
 steps:
   - run: npx playwright test                       # or cypress run
-  - uses: ParthibanRajasekaran/text-from-image/packages/rendercheck/action@<ref>
+  - uses: ParthibanRajasekaran/rendercheck/packages/rendercheck/action@<ref>
     if: always()
 ```
 
@@ -497,5 +497,5 @@ MIT
 
 - Documentation: https://getrendercheck.com/developers
 - How it stays local (architecture and threat model): https://getrendercheck.com/security
-- Issues and feature requests: https://github.com/ParthibanRajasekaran/text-from-image/issues
-- Security reports: see [SECURITY.md](https://github.com/ParthibanRajasekaran/text-from-image/blob/main/SECURITY.md)
+- Issues and feature requests: https://github.com/ParthibanRajasekaran/rendercheck/issues
+- Security reports: see [SECURITY.md](https://github.com/ParthibanRajasekaran/rendercheck/blob/main/SECURITY.md)

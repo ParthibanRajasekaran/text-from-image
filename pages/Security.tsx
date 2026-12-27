@@ -59,7 +59,7 @@ export default function Security() {
       <p>
         Two surfaces share one rule: an image is read on the machine that holds it. The full
         write-up, with a table linking each claim to its test, is in{' '}
-        <a href="https://github.com/ParthibanRajasekaran/text-from-image/blob/main/docs/ARCHITECTURE.md">
+        <a href="https://github.com/ParthibanRajasekaran/rendercheck/blob/main/docs/ARCHITECTURE.md">
           docs/ARCHITECTURE.md
         </a>.
       </p>

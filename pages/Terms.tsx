@@ -60,7 +60,7 @@ export default function Terms() {
       <h2 id="ip">Ownership and licence</h2>
       <p>
         The RenderCheck SDK and the source code of this site are published under the MIT licence in the{' '}
-        <a href="https://github.com/ParthibanRajasekaran/text-from-image">project repository</a>, and that
+        <a href="https://github.com/ParthibanRajasekaran/rendercheck">project repository</a>, and that
         licence governs your use of the code. You keep all rights to the images you process and the text you
         extract. We do not receive them.
       </p>

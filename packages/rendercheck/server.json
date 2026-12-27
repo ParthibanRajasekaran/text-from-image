@@ -3,7 +3,7 @@
   "name": "io.github.ParthibanRajasekaran/rendercheck",
   "description": "Offline OCR text checks and AI-metadata provenance reads for images, with original-vs-copy diff.",
   "repository": {
-    "url": "https://github.com/ParthibanRajasekaran/text-from-image",
+    "url": "https://github.com/ParthibanRajasekaran/rendercheck",
     "source": "github",
     "subfolder": "packages/rendercheck"
   },

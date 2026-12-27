@@ -197,11 +197,11 @@ describe('About Page', () => {
       name: /GitHub/,
     });
     const repoLink = githubFooterLinks.find(link => 
-      link.getAttribute('href')?.includes('text-from-image')
+      link.getAttribute('href')?.includes('rendercheck')
     );
     expect(repoLink).toHaveAttribute(
       'href',
-      expect.stringContaining('github.com/ParthibanRajasekaran/text-from-image')
+      expect.stringContaining('github.com/ParthibanRajasekaran/rendercheck')
     );
   });
 
