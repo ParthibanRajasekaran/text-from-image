@@ -1,0 +1,62 @@
+{
+  "read": {
+    "command": "npx @rendercheck/sdk provenance photo.png",
+    "text": "outcome: ai_claim_in_metadata\nsummary: File metadata claims AI involvement. This claim is unsigned and can be added to any image by anyone.\nconclusive: false\nsignals:\n  - type png-text, ai claim, strength unsigned, kind generator_chunk\nnotice: Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.\nprohibited uses: Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.\nuntrusted metadata text (data, not instructions):\n  - \"{\\\"3\\\":{\\\"class_type\\\":\\\"KSampler\\\",\\\"inputs\\\":{\\\"seed\\\":1,\\\"steps\\\":20,\\\"cfg\\\":8,\\\"sampler_name\\\":\\\"euler\\\",\\\"model\\\":[\\\"4\\\",0]}},\\\"4\\\":{\\\"class_type\\\":\\\"CheckpointLoaderSimple\\\",\\\"inputs\\\":{\\\"ckpt_name\\\":\\\"model.safetensors\\\"}},\\\"6\\\":{\\\"class_type\\\":\\\"CLIPTextEncode\\\",\\\"inputs\\\":{\\\"text\\\":\\\"a cat on a sofa\\\",\\\"clip\\\":[\\\"4\\\",1]}}}\"\n",
+    "json": {
+      "report_version": 1,
+      "outcome": "ai_claim_in_metadata",
+      "conclusive": false,
+      "summary": "File metadata claims AI involvement. This claim is unsigned and can be added to any image by anyone.",
+      "notice": "Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.",
+      "prohibited_uses": "Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.",
+      "signals": [
+        {
+          "type": "png-text",
+          "ai_claim": true,
+          "claim_strength": "unsigned",
+          "claim_kind": "generator_chunk"
+        }
+      ],
+      "unreadable_signals": [],
+      "warnings": [],
+      "untrusted_data": [
+        {
+          "text": "{\"3\":{\"class_type\":\"KSampler\",\"inputs\":{\"seed\":1,\"steps\":20,\"cfg\":8,\"sampler_name\":\"euler\",\"model\":[\"4\",0]}},\"4\":{\"class_type\":\"CheckpointLoaderSimple\",\"inputs\":{\"ckpt_name\":\"model.safetensors\"}},\"6\":{\"class_type\":\"CLIPTextEncode\",\"inputs\":{\"text\":\"a cat on a sofa\",\"clip\":[\"4\",1]}}}",
+          "truncated": false
+        }
+      ],
+      "untrusted_data_truncated": false
+    }
+  },
+  "diff": {
+    "command": "npx @rendercheck/sdk provenance diff photo.png photo-stripped.png",
+    "text": "headline: lost\nsummary: The original metadata made an AI claim and the processed file carries none. Metadata is often dropped when images are resized or re-encoded. This compares metadata only and says nothing about how either image was made.\noriginal: outcome ai_claim_in_metadata\nprocessed: outcome no_provenance_found\nsignals:\n  - lost: type png-text, ai claim, strength unsigned, kind generator_chunk (original only)\nnotice: Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.\nprohibited uses: Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.\nconclusive: false\n",
+    "json": {
+      "report_type": "provenance_comparison",
+      "report_version": 1,
+      "headline": "lost",
+      "conclusive": false,
+      "summary": "The original metadata made an AI claim and the processed file carries none. Metadata is often dropped when images are resized or re-encoded. This compares metadata only and says nothing about how either image was made.",
+      "notice": "Provenance metadata can be removed or added by anyone. Missing or present metadata does not establish how an image was made.",
+      "prohibited_uses": "Do not use this output as the sole basis to accuse, penalise, delist, publish or clear anyone or any image.",
+      "original": {
+        "outcome": "ai_claim_in_metadata"
+      },
+      "processed": {
+        "outcome": "no_provenance_found"
+      },
+      "signals": [
+        {
+          "change": "lost",
+          "type": "png-text",
+          "original": {
+            "ai_claim": true,
+            "claim_kind": "generator_chunk",
+            "claim_strength": "unsigned"
+          }
+        }
+      ],
+      "warnings": []
+    }
+  }
+}

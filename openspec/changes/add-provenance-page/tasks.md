@@ -4,7 +4,7 @@ Paths are under the repository root unless stated. In every group, write the fai
 
 ## 1. Sample output
 
-- [ ] 1.1 Add `src/content/provenance-samples.json` and a package test that regenerates it. Scenario: Samples match the tool. Verify: the test builds the two fixture images with the existing builders, runs `provenance` and `provenance diff` in process (text and `--json`), and fails when any character of the data file differs; a deliberate edit of the data file makes it fail (mutation check recorded).
+- [x] 1.1 Add `src/content/provenance-samples.json` and a package test that regenerates it. Scenario: Samples match the tool. Verify: the test builds the two fixture images with the existing builders, runs `provenance` and `provenance diff` in process (text and `--json`), and fails when any character of the data file differs; a deliberate edit of the data file makes it fail (mutation check recorded).
 
 ## 2. The page
 
