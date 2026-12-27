@@ -33,14 +33,14 @@ const statusConfig: Record<StatusVariant, { bg: string; text: string; label: str
   },
   'evidence-pending': {
     bg: 'bg-status-evidence-pending/10 dark:bg-status-evidence-pending/15',
-    text: 'text-status-evidence-pending dark:text-status-evidence-pending',
+    text: 'text-status-evidence-pending-text dark:text-status-evidence-pending-text',
     label: 'Evidence Pending',
   },
 };
 
 /**
  * StatusBadge: Visual indicator for feature state
- * Live and Beta badges have subtle pulsing dot
+ * The optional dot is static: nothing on the site loops
  * WCAG AA accessible with explicit dark: classes
  */
 export function StatusBadge({
@@ -59,7 +59,7 @@ export function StatusBadge({
       aria-label={`${config.label}${label ? ': ' + label : ''}`}
     >
       {pulse && (
-        <span className={`inline-block w-1.5 h-1.5 rounded-full ${config.text} animate-pulse-slow`} />
+        <span className="inline-block w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
       )}
       {label || config.label}
     </span>

@@ -37,6 +37,13 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          text: "hsl(var(--destructive-text))",
+        },
+        // The one accent hue. Links, focus and verdict chips only.
+        signal: {
+          DEFAULT: "hsl(var(--signal))",
+          foreground: "hsl(var(--signal-foreground))",
+          tint: "hsl(var(--signal) / 0.1)",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
@@ -73,6 +80,7 @@ export default {
           },
           "evidence-pending": {
             DEFAULT: "hsl(var(--status-evidence-pending))",
+            text: "hsl(var(--status-evidence-pending-text))",
             bg: "hsl(var(--status-evidence-pending) / 0.1)",
             border: "hsl(var(--status-evidence-pending) / 0.3)",
           },
@@ -81,14 +89,48 @@ export default {
           bg: "hsl(var(--code-bg))",
           border: "hsl(var(--code-border))",
           text: "hsl(var(--code-text))",
+          comment: "hsl(var(--code-comment))",
+          prompt: "hsl(var(--code-prompt))",
+          verdict: "hsl(var(--code-verdict))",
         },
       },
       fontFamily: {
-        sans: ['Inter Variable', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter Variable', 'Inter', 'Helvetica Neue', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'ui-monospace', 'monospace'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Helvetica Neue', 'system-ui', 'sans-serif'],
+        display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Helvetica Neue', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
+      // Type scale: size, line height, weight and tracking in one name (text-h1, text-small, ...).
+      // 56/60, 40/44, 28/34, 20/28, 16/26, 14/22, 12/16, 13/24.
+      fontSize: {
+        display: ['3.5rem', { lineHeight: '3.75rem', fontWeight: '600', letterSpacing: '-0.03em' }],
+        h1: ['2.5rem', { lineHeight: '2.75rem', fontWeight: '600', letterSpacing: '-0.03em' }],
+        h2: ['1.75rem', { lineHeight: '2.125rem', fontWeight: '600', letterSpacing: '-0.02em' }],
+        h3: ['1.25rem', { lineHeight: '1.75rem', fontWeight: '600' }],
+        body: ['1rem', { lineHeight: '1.625rem', fontWeight: '400' }],
+        small: ['0.875rem', { lineHeight: '1.375rem', fontWeight: '400' }],
+        eyebrow: ['0.75rem', { lineHeight: '1rem', fontWeight: '500', letterSpacing: '0.08em' }],
+        code: ['0.8125rem', { lineHeight: '1.5rem', fontWeight: '400' }],
+      },
+      // Spacing steps 4, 8, 12, 16, 24, 32, 48, 64, 96 are Tailwind 1, 2, 3, 4, 6, 8, 12, 16, 24.
+      spacing: {
+        section: 'var(--space-section)',
+      },
+      maxWidth: {
+        container: '1120px',
+        prose: '68ch',
+      },
+      transitionDuration: {
+        fast: 'var(--duration-fast)',
+        base: 'var(--duration-base)',
+        slow: 'var(--duration-slow)',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'var(--ease)',
       },
       borderRadius: {
+        // The three radii of the design system. The older steps below stay until every page has moved over.
+        control: "var(--radius-control)",
+        card: "var(--radius-card)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
@@ -122,10 +164,6 @@ export default {
           "0%": { transform: "translateY(100%)", opacity: "0" },
           "100%": { transform: "translateY(0)", opacity: "1" },
         },
-        "aurora": {
-          "0%, 100%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-        },
         "fade-up": {
           "0%": { opacity: "0", transform: "translateY(12px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
@@ -138,24 +176,13 @@ export default {
           "0%": { opacity: "0", transform: "scale(0.95)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
-        "pulse-slow": {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.7" },
-        },
-        "float": {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
       },
       animation: {
         "slide-in": "slide-in 0.4s cubic-bezier(0.23, 1, 0.320, 1)",
         "slide-up": "slide-up 0.4s cubic-bezier(0.23, 1, 0.320, 1)",
-        "aurora": "aurora 20s ease infinite",
         "fade-up": "fade-up 0.5s cubic-bezier(0.23, 1, 0.320, 1)",
         "fade-in": "fade-in 0.4s ease-out",
         "scale-in": "scale-in 0.4s cubic-bezier(0.23, 1, 0.320, 1)",
-        "pulse-slow": "pulse-slow 3s ease-in-out infinite",
-        "float": "float 3s ease-in-out infinite",
       },
     },
   },
