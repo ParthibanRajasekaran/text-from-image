@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://getrendercheck.com/schemas/provenance-folder-comparison.v1.schema.json",
+  "title": "RenderCheck provenance folder comparison, version 1",
+  "description": "The JSON printed by `rendercheck provenance diff <original-folder> <processed-folder> --json`. Files are paired by exact relative path and each pair is compared on metadata alone. It says nothing about pixels or about how any image was made.",
+  "type": "object",
+  "required": [
+    "report_type",
+    "report_version",
+    "conclusive",
+    "summary",
+    "notice",
+    "prohibited_uses",
+    "summary_counts",
+    "pairs",
+    "only_in_original",
+    "only_in_processed"
+  ],
+  "properties": {
+    "report_type": {
+      "description": "Names the report shape.",
+      "const": "provenance_folder_comparison"
+    },
+    "report_version": {
+      "description": "The version of this report shape. It goes up when a field is removed or renamed, a type changes, or an enum value is removed.",
+      "const": 1
+    },
+    "conclusive": {
+      "description": "Always false. No comparison settles how any image was made.",
+      "const": false
+    },
+    "summary": {
+      "description": "A sentence from fixed text. Its wording can change between releases.",
+      "type": "string"
+    },
+    "notice": {
+      "description": "A fixed statement that metadata can be removed or added by anyone. Its wording can change between releases.",
+      "type": "string"
+    },
+    "prohibited_uses": {
+      "description": "A fixed statement of uses the output must not be the sole basis for. Its wording can change between releases.",
+      "type": "string"
+    },
+    "summary_counts": { "$ref": "#/$defs/summary_counts" },
+    "pairs": {
+      "description": "One entry for each relative path present on both sides, ascending by UTF-16 code unit.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/pair" }
+    },
+    "only_in_original": {
+      "description": "Relative paths that have no partner in the processed folder. They were not compared. Names are untrusted text with hidden characters replaced.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "only_in_processed": {
+      "description": "Relative paths that have no partner in the original folder. They were not compared. Names are untrusted text with hidden characters replaced.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "summary_counts": {
+      "description": "The number of pairs for each headline, the number of unusable pairs, the two unmatched lists, and the number of entries that were not image files (symbolic links included), both sides together.",
+      "type": "object",
+      "required": ["survived", "changed", "lost", "nothing_to_preserve", "unusable", "only_in_original", "only_in_processed", "skipped"],
+      "properties": {
+        "survived": { "$ref": "#/$defs/count" },
+        "changed": { "$ref": "#/$defs/count" },
+        "lost": { "$ref": "#/$defs/count" },
+        "nothing_to_preserve": { "$ref": "#/$defs/count" },
+        "unusable": { "$ref": "#/$defs/count" },
+        "only_in_original": { "$ref": "#/$defs/count" },
+        "only_in_processed": { "$ref": "#/$defs/count" },
+        "skipped": { "$ref": "#/$defs/count" }
+      }
+    },
+    "pair": {
+      "type": "object",
+      "required": ["path", "headline"],
+      "properties": {
+        "path": {
+          "description": "The relative path with `/` separators. Untrusted text with hidden characters replaced and the length capped.",
+          "type": "string"
+        },
+        "headline": {
+          "description": "The headline of the pair, as in a single comparison, or unusable when a side could not be read.",
+          "enum": ["survived", "changed", "lost", "nothing_to_preserve", "unusable"]
+        },
+        "side": {
+          "description": "Present on an unusable pair: the side that could not be used. The original is named when both could not.",
+          "enum": ["original", "processed"]
+        },
+        "reason": {
+          "description": "Present on an unusable pair: why the side could not be used.",
+          "type": "string"
+        },
+        "warnings": {
+          "description": "Present when the pair has warnings: the warnings of a single comparison, for example original_scan_incomplete.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}
