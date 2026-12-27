@@ -200,8 +200,12 @@ test.describe('site redesign: measured quality', () => {
         await page.keyboard.press('Tab');
         // Smooth scrolling moves the page after focus does, so wait until it has stopped.
         await page.evaluate(async () => {
+          // Stable for three samples in a row: on a slow runner the scroll can start later than 50 ms
+          // after focus, so a single unchanged sample is not proof that it has finished.
           let last = -1;
-          for (let n = 0; n < 60 && window.scrollY !== last; n++) {
+          let stable = 0;
+          for (let n = 0; n < 80 && stable < 3; n++) {
+            stable = window.scrollY === last ? stable + 1 : 0;
             last = window.scrollY;
             await new Promise((r) => setTimeout(r, 50));
           }
