@@ -204,3 +204,22 @@ describe('help text', () => {
     expect(bannedIn(r.stdout)).toEqual([]);
   });
 });
+
+describe('provenance diff with no files', () => {
+  it('prints the diff usage and exits 2 when no file named diff exists', () => {
+    const r = run(['provenance', 'diff'], {}, dir);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('Usage: rendercheck provenance diff <original> <processed>');
+    expect(r.stderr).not.toContain('ENOENT');
+  });
+  it('still reads a file that is really named diff', () => {
+    fs.writeFileSync(path.join(dir, 'diff'), lost.original);
+    try {
+      const r = run(['provenance', 'diff', '--json'], {}, dir);
+      expect(r.status).toBe(0);
+      expect(r.stdout).toContain('"outcome"');
+    } finally {
+      fs.rmSync(path.join(dir, 'diff'));
+    }
+  });
+});
