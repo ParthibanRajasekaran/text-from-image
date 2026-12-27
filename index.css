@@ -280,6 +280,15 @@ td a {
   }
 }
 
+/* Footer links are at least 24 px high on every viewport (WCAG 2.5.8). Under 768 px or on touch the rule above makes them 44. */
+@media (min-width: 768px) and (pointer: fine) {
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+
 /* Signature range slider (LegibilitySlider). Native input, so keyboard and screen readers keep working. */
 .rc-range {
   -webkit-appearance: none;
