@@ -1,5 +1,6 @@
 # RenderCheck
 
+[![Quality](https://github.com/ParthibanRajasekaran/rendercheck/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/ParthibanRajasekaran/rendercheck/actions/workflows/quality.yml)
 [![npm](https://img.shields.io/npm/v/@rendercheck/sdk)](https://www.npmjs.com/package/@rendercheck/sdk)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
