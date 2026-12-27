@@ -88,3 +88,64 @@ describe('font packages', () => {
     expect(read('package-lock.json')).not.toMatch(/fontsource-variable\/(inter|space-grotesk)/);
   });
 });
+
+describe('copy and claims', () => {
+  const listFiles = (dir: string): string[] =>
+    fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) return listFiles(rel);
+      return /\.(tsx|md)$/.test(e.name) && !/\.spec\./.test(e.name) ? [rel] : [];
+    });
+
+  /** Trust-badge words. A sentence that says there is NO such thing is honest and is allowed. */
+  const BADGE = /\b(SOC ?2?|ISO ?\d*|HIPAA|SLA)\b|\buptime\b|\btrusted by\b/gi;
+  const CASE_SENSITIVE = new Set(['SOC', 'ISO', 'HIPAA', 'SLA']);
+  function badgeHits(text: string): string[] {
+    const hits: string[] = [];
+    for (const m of text.matchAll(BADGE)) {
+      const word = m[1] ?? m[0];
+      if (CASE_SENSITIVE.has(word.split(/\s/)[0].toUpperCase()) && !/^[A-Z]/.test(word)) continue;
+      const before = text.slice(Math.max(0, m.index! - 140), m.index!);
+      const sentence = before.slice(before.lastIndexOf('.') + 1);
+      if (/\b(no|not|never|without|neither|nor)\b/i.test(sentence)) continue;
+      hits.push(m[0]);
+    }
+    return hits;
+  }
+
+  it('site-structure: Copy check passes', () => {
+    // throws (non-zero exit) when either script finds a problem
+    execFileSync('node', ['scripts/check-em-dashes.mjs'], { cwd: root, stdio: 'pipe' });
+    execFileSync('node', ['scripts/check-claims.mjs'], { cwd: root, stdio: 'pipe' });
+    // the files this change wrote or rewrote carry no em dash
+    for (const f of ['pages/Provenance.tsx', 'pages/Developers.tsx', 'pages/Access.tsx', 'pages/RenderCheck.tsx', 'pages/Changelog.tsx', 'pages/CaseStudies.tsx', 'components/provenance/ProvenanceDiagrams.tsx', 'components/shell/Header.tsx', 'components/shell/Footer.tsx']) {
+      expect(read(f), f).not.toMatch(/—/);
+    }
+  });
+
+  it('site-structure: No trust badges', () => {
+    const files = [...listFiles('pages'), ...listFiles('components'), 'index.html', 'public/llms.txt'];
+    const found = files.flatMap((f) => badgeHits(read(f)).map((h) => `${f}: ${h}`));
+    expect(found).toEqual([]);
+  });
+
+  it('notices a planted badge, and allows the sentence that denies one', () => {
+    expect(badgeHits('We are SOC 2 compliant.')).toEqual(['SOC 2']);
+    expect(badgeHits('Trusted by teams everywhere. 99.9% uptime, backed by an SLA.').length).toBe(3);
+    expect(badgeHits('There is no security certification, such as SOC 2 or ISO 27001.')).toEqual([]);
+    expect(badgeHits('We run a HIPAA programme.')).toEqual(['HIPAA']);
+  });
+
+  it('makes the claims script fail on a planted certification, trusted-by line or uptime figure', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claims-'));
+    fs.mkdirSync(path.join(dir, 'scripts'));
+    fs.mkdirSync(path.join(dir, 'pages'));
+    fs.copyFileSync(path.join(root, 'scripts/check-claims.mjs'), path.join(dir, 'scripts/check-claims.mjs'));
+    for (const planted of ['We are SOC 2 certified.', 'Trusted by teams.', '99.9% uptime.', 'Covered by an SLA.']) {
+      fs.writeFileSync(path.join(dir, 'pages/Planted.tsx'), `export const x = '${planted}';\n`);
+      expect(() => execFileSync('node', ['scripts/check-claims.mjs'], { cwd: dir, stdio: 'pipe' }), planted).toThrow();
+    }
+    fs.writeFileSync(path.join(dir, 'pages/Planted.tsx'), "export const x = 'Runs on your machine.';\n");
+    execFileSync('node', ['scripts/check-claims.mjs'], { cwd: dir, stdio: 'pipe' });
+  });
+});
