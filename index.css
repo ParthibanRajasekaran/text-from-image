@@ -24,9 +24,23 @@
 
 /* Global focus-visible enhancement */
 @layer base {
+  /* The focus ring is the signal colour: 3 to 1 or more on the page and cards in both themes
+     (src/test/focusRing.spec.ts). The code block is always dark, so it uses the lighter verdict tone. */
   *:focus-visible {
-    outline: 2px solid hsl(var(--accent));
+    outline: 2px solid hsl(var(--signal));
     outline-offset: 2px;
+  }
+
+  [data-code-block] *:focus-visible {
+    outline-color: hsl(var(--code-verdict));
+  }
+
+  /* Links inside running text carry the signal colour and an underline. Links that have a class of their
+     own (buttons, cards, navigation) keep their own styling. */
+  :where(#enterprise-content p, #enterprise-content li, #enterprise-content dd) > a:not([class]) {
+    color: hsl(var(--signal));
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   
   /* Remove outline for mouse users, keep for keyboard users */
