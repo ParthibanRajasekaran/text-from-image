@@ -4,6 +4,27 @@ Welcome! We appreciate contributions to the RenderCheck project. This guide will
 
 ---
 
+## Your first pull request in 15 minutes
+
+1. **Pick something small.** Open the issues labelled [`good first issue`](https://github.com/ParthibanRajasekaran/rendercheck/labels/good%20first%20issue) or [`help wanted`](https://github.com/ParthibanRajasekaran/rendercheck/labels/help%20wanted), and comment that you are taking it so nobody duplicates the work. A typo or a broken link needs no issue.
+2. **Fork, clone and install.**
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/rendercheck.git
+   cd rendercheck
+   npm install
+   ```
+3. **Run one test file** to see the loop work. For the SDK: `cd packages/rendercheck && npm install && npx vitest run __tests__/text.spec.ts`. For the site: `npx vitest run src/test/repoFrontDoor.spec.ts`.
+4. **Write the failing test first, then the change.** Test files sit next to the code they cover (`packages/rendercheck/__tests__` for the SDK, `src/test` for the site).
+5. **Check everything.** Run `npm test` and `npm run check:copy` at the root. For SDK changes also run `npm test` inside `packages/rendercheck`.
+6. **Commit and open the pull request.** Use a conventional, lowercase message such as `fix(cli): print usage for provenance diff with no files`, push your branch, and fill in the pull request template. It is short.
+
+A change that alters behaviour (a new flag, a new field in a report, different wording of a verdict) starts as an
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) change under `openspec/changes/` so it can be agreed before code is
+written. Fixes and small improvements do not need one. If you are unsure, open an issue and ask. Decisions are described in
+[GOVERNANCE.md](./GOVERNANCE.md), and the direction is in [ROADMAP.md](./ROADMAP.md).
+
+---
+
 ## Before You Start
 
 1. **Fork** the repository
@@ -158,12 +179,12 @@ import { helper } from './utils';
 
 All components must support:
 
-- ✅ **Keyboard navigation** — Tab through all interactive elements
-- ✅ **Screen readers** — Proper ARIA labels and semantic HTML
-- ✅ **Color contrast** — Minimum 4.5:1 for text, 3:1 for graphics
-- ✅ **Focus visible** — Clear focus indicator (not removed)
-- ✅ **Motion reduced** — Respect `prefers-reduced-motion`
-- ✅ **Form labels** — All inputs have associated labels
+- ✅ **Keyboard navigation**: Tab through all interactive elements
+- ✅ **Screen readers**: Proper ARIA labels and semantic HTML
+- ✅ **Color contrast**: Minimum 4.5:1 for text, 3:1 for graphics
+- ✅ **Focus visible**: Clear focus indicator (not removed)
+- ✅ **Motion reduced**: Respect `prefers-reduced-motion`
+- ✅ **Form labels**: All inputs have associated labels
 
 ### Checklist for Components
 
@@ -395,12 +416,12 @@ feat(ocr): add image preprocessing options
 ### Labeling
 
 Add labels to your PR:
-- `type: feature` — New feature
-- `type: bug` — Bug fix
-- `type: docs` — Docs only
-- `area: a11y` — Accessibility
-- `area: seo` — SEO/guides
-- `deploy:preview` — Request preview deployment
+- `type: feature`: New feature
+- `type: bug`: Bug fix
+- `type: docs`: Docs only
+- `area: a11y`: Accessibility
+- `area: seo`: SEO/guides
+- `deploy:preview`: Request preview deployment
 
 ### Review Process
 
@@ -564,7 +585,7 @@ ctx.drawImage(img, 0, 0);
 
 ## Help & Support
 
-- **Questions?** Open a [GitHub Discussion](https://github.com/ParthibanRajasekaran/rendercheck/discussions)
+- **Questions?** Open a [GitHub issue](https://github.com/ParthibanRajasekaran/rendercheck/issues/new/choose) and label it a question
 - **Found a bug?** Open a [GitHub Issue](https://github.com/ParthibanRajasekaran/rendercheck/issues)
 - **Architecture questions?** See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/MIGRATION.md](./docs/MIGRATION.md)
 
