@@ -64,7 +64,7 @@ function Box({ x, y, w, h = 44, title, sub, mono = false, kind = 'plain' }: { x:
         {title}
       </text>
       {sub && (
-        <text x={cx} y={y + h / 2 + 13} textAnchor="middle" fontSize="11" className="fill-muted-foreground">
+        <text x={cx} y={y + h / 2 + 14} textAnchor="middle" fontSize="12" className="fill-muted-foreground">
           {sub}
         </text>
       )}
@@ -78,7 +78,7 @@ function Arrow({ id, d, dashed = false }: { id: string; d: string; dashed?: bool
 
 function Note({ x, y, children, anchor = 'start' }: { x: number; y: number; children: string; anchor?: 'start' | 'middle' | 'end' }) {
   return (
-    <text x={x} y={y} fontSize="11" textAnchor={anchor} className="fill-muted-foreground">
+    <text x={x} y={y} fontSize="12" textAnchor={anchor} className="fill-muted-foreground">
       {children}
     </text>
   );
@@ -158,10 +158,10 @@ export function SurfacesDiagram() {
       <Arrow id={id} d="M180 162 V196" />
       <Note x={188} y={184}>returns</Note>
       <Box x={60} y={198} w={240} h={52} title="One report" sub="report_version, conclusive" />
-      <Arrow id={id} d="M130 252 L100 286" />
-      <Arrow id={id} d="M230 252 L260 286" />
-      <Box x={30} y={288} w={140} title="Exit code" sub="0, 1 or 2" />
-      <Box x={190} y={288} w={140} title="JSON" sub="for scripts and agents" kind="signal" />
+      <Arrow id={id} d="M130 252 L92 286" />
+      <Arrow id={id} d="M230 252 L268 286" />
+      <Box x={16} y={288} w={152} title="Exit code" sub="0, 1 or 2" />
+      <Box x={192} y={288} w={152} title="JSON" sub="for scripts and agents" kind="signal" />
     </Figure>
   );
 }
@@ -192,7 +192,7 @@ export function TrustBoundaryDiagram() {
         <path d="M331 218 L345 232" />
         <path d="M345 218 L331 232" />
       </g>
-      <text x={330} y={262} fontSize="11" textAnchor="end" className="fill-destructive-text">never</text>
+      <text x={330} y={262} fontSize="12" textAnchor="end" className="fill-destructive-text">never</text>
       <Box x={80} y={296} w={200} h={48} title="summary" sub="fixed templates" mono />
     </Figure>
   );

@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '../../router';
 
 /**
- * Footer: Global footer with trust signals and navigation
- * - Trust row with privacy/security claims (honest, verified)
- * - 4-column link grid (Product, Developers, Trust, About), driven by getColumns()
- * - Copyright + commit SHA + Developer Beta disclaimer
+ * Footer: global footer with the claims row, four link columns, the support line and the legal notice.
+ * - Columns: Product, Docs, Trust, Project, driven by getColumns()
+ * - License, Contributing and Code of Conduct link to the files in the repository
+ * - No personal social profile is linked
+ * - Support says best effort through GitHub issues and promises no response time
  */
 const REPO = 'https://github.com/ParthibanRajasekaran/rendercheck';
+const FILE = (name: string) => `${REPO}/blob/main/${name}`;
 
 type FooterLink = { label: string; to: string } | { label: string; href: string };
 
@@ -21,11 +23,10 @@ const getColumns = (): { title: string; links: FooterLink[] }[] => [
       { label: 'Redact an image', to: ROUTES.REDACT_IMAGE },
       { label: 'RenderCheck', to: ROUTES.RENDERCHECK },
       { label: 'Labs', to: ROUTES.LABS },
-      { label: 'Access', to: ROUTES.ACCESS },
     ],
   },
   {
-    title: 'Developers',
+    title: 'Docs',
     links: [
       { label: 'Documentation', to: ROUTES.DEVELOPERS },
       { label: 'Provenance', to: ROUTES.PROVENANCE },
@@ -33,7 +34,6 @@ const getColumns = (): { title: string; links: FooterLink[] }[] => [
       { label: 'Cypress', to: ROUTES.CYPRESS_OCR_TESTING },
       { label: 'Verification debt', to: ROUTES.WHAT_IS_VERIFICATION_DEBT },
       { label: 'Changelog', to: ROUTES.CHANGELOG },
-      { label: 'GitHub', href: REPO },
       { label: 'npm', href: 'https://www.npmjs.com/package/@rendercheck/sdk' },
     ],
   },
@@ -41,15 +41,21 @@ const getColumns = (): { title: string; links: FooterLink[] }[] => [
     title: 'Trust',
     links: [
       { label: 'Security', to: ROUTES.SECURITY },
-      { label: 'Privacy Policy', to: ROUTES.PRIVACY_POLICY },
-      { label: 'Terms of Service', to: ROUTES.TERMS },
+      { label: 'Vulnerability disclosure', to: `${ROUTES.SECURITY}#report` },
+      { label: 'Privacy', to: ROUTES.PRIVACY_POLICY },
+      { label: 'Terms', to: ROUTES.TERMS },
+      { label: 'Support', href: `${REPO}/issues` },
     ],
   },
   {
-    title: 'About',
+    title: 'Project',
     links: [
-      { label: 'About RenderCheck', to: ROUTES.ABOUT },
+      { label: 'About', to: ROUTES.ABOUT },
       { label: 'Contact', to: ROUTES.CONTACT },
+      { label: 'GitHub', href: REPO },
+      { label: 'License', href: FILE('LICENSE') },
+      { label: 'Contributing', href: FILE('CONTRIBUTING.md') },
+      { label: 'Code of Conduct', href: FILE('CODE_OF_CONDUCT.md') },
       { label: 'Evidence and research', href: `${REPO}/tree/main/docs/evidence` },
     ],
   },
@@ -78,9 +84,9 @@ export function Footer() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {getColumns().map((col) => (
-            <div key={col.title}>
-              <h3 className="font-semibold text-foreground mb-4">{col.title}</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+            <div key={col.title} data-footer-column>
+              <h3 className="mb-4 mt-0 text-small font-semibold text-foreground">{col.title}</h3>
+              <ul className="m-0 list-none space-y-2 p-0 text-small text-muted-foreground">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {'to' in l ? (
@@ -106,14 +112,13 @@ export function Footer() {
           <div>
             © {currentYear} RenderCheck • <span className="text-muted-foreground">Developer Beta</span>
           </div>
-          <div className="flex items-center gap-4 text-muted-foreground">
-            <a href="https://github.com/ParthibanRajasekaran/rendercheck" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
-              GitHub
+          <p data-footer-support className="m-0 text-center sm:text-right">
+            Support is best effort, through{' '}
+            <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+              GitHub issues
             </a>
-            <a href="https://www.linkedin.com/in/parthiban-rajasekaran/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
-              LinkedIn
-            </a>
-          </div>
+            , with no fixed reply time.
+          </p>
         </div>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 mt-4">
           <p className="text-xs text-muted-foreground text-center sm:text-left">

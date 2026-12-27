@@ -248,3 +248,45 @@ test.describe('site redesign: measured quality', () => {
     await context.close();
   });
 });
+
+test.describe('site redesign: pages', () => {
+  test('site-design-system: Diagrams fit small screens', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto(baseURL! + '/provenance');
+    await page.waitForLoadState('networkidle');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, 'page overflow in px at 375').toBeLessThanOrEqual(0);
+    const figures = await page.locator('figure[data-diagram]').evaluateAll((figs) =>
+      figs.map((f) => {
+        const svg = f.querySelector('svg')!;
+        const r = svg.getBoundingClientRect();
+        const vb = svg.viewBox.baseVal;
+        const scale = r.width / vb.width;
+        const sizes = [...svg.querySelectorAll('text')].map((t) => parseFloat(getComputedStyle(t).fontSize) * scale);
+        return { id: f.getAttribute('data-diagram'), width: r.width, right: r.right, minText: Math.min(...sizes) };
+      }),
+    );
+    expect(figures.length).toBe(3);
+    for (const f of figures) {
+      expect(f.right, `${f.id} stays inside the viewport`).toBeLessThanOrEqual(375);
+      expect(f.minText, `${f.id} smallest text in px`).toBeGreaterThanOrEqual(10.5);
+    }
+    await context.close();
+  });
+
+  test('site-quality: Header copy control size at 375 px in the mobile menu', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto(baseURL! + '/');
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    const copy = page.getByRole('dialog', { name: 'Mobile navigation' }).getByRole('button', { name: /copy install command/i });
+    await expect(copy).toBeVisible();
+    expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const links = await page.getByRole('dialog', { name: 'Mobile navigation' }).locator('a').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(links.filter((h) => h < 44)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await context.close();
+  });
+});
