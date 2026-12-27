@@ -38,6 +38,11 @@ function ownText(container: HTMLElement): string {
   const clone = page.cloneNode(true) as HTMLElement;
   clone.querySelectorAll('[data-sample]').forEach((e) => e.remove());
   clone.querySelectorAll('script, style').forEach((e) => e.remove());
+  // textContent glues neighbouring elements together; a space at each edge keeps word boundaries.
+  clone.querySelectorAll('*').forEach((e) => {
+    e.prepend(' ');
+    e.append(' ');
+  });
   return clone.textContent ?? '';
 }
 
@@ -169,6 +174,8 @@ describe('provenance-site-page: embedding, trust and limits', () => {
     for (const w of ['report_version', 'outcome', 'conclusive', 'headline', 'verify_text', 'read_text', 'check_provenance', 'compare_provenance', '@rendercheck/sdk/provenance']) {
       expect(text, w).toContain(w);
     }
+    expect((container.textContent ?? '').replace(/\s+/g, ' ')).toMatch(/both reports carry report_version \(currently 1\)/i);
+    for (const w of ['report_type', 'provenance_comparison', 'provenance_folder_comparison']) expect(container.textContent, w).toContain(w);
     for (const w of ['ai_claim_in_metadata', 'metadata_without_ai_claim', 'no_provenance_found', 'invalid', 'survived', 'changed', 'lost', 'nothing_to_preserve']) {
       expect(text, w).toContain(w);
     }
@@ -178,6 +185,8 @@ describe('provenance-site-page: embedding, trust and limits', () => {
     const { container } = await renderPage();
     const text = ownText(container).replace(/\s+/g, ' ');
     expect(text).toMatch(/reads metadata/i);
+    expect(text).toMatch(/runs are counted in a local usage log on your machine and never sent anywhere, with no paths and no metadata text/i);
+    expect(text).toContain('RENDERCHECK_NO_USAGE_LOG=1');
     expect(text).toMatch(/does not validate signatures/i);
     expect(text).toMatch(/does not analyse pixels/i);
     expect(text).toMatch(/offline/i);
@@ -204,6 +213,17 @@ describe('provenance-site-page: copy and accessibility', () => {
   it('provenance-site-page: Claim words absent', async () => {
     const { container } = await renderPage();
     expect(copyProblems(ownText(container))).toEqual([]);
+    // metadata outside the body: title, description and JSON-LD
+    const ld = [...container.querySelectorAll('script[type="application/ld+json"]')].map((e) => e.textContent).join(' ');
+    await waitFor(() => expect(document.title).toMatch(/provenance/i));
+    const meta = document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
+    expect(copyProblems(document.title)).toEqual([]);
+    expect(copyProblems(meta)).toEqual([]);
+    expect(copyProblems(ld)).toEqual([]);
+    // a banned word at the start of an element must be seen, not glued to the text before it
+    const probe = document.createElement('div');
+    probe.innerHTML = '<div id="enterprise-content"><p>Notes</p><h1>Authentic image provenance</h1></div>';
+    expect(copyProblems(ownText(probe))).toEqual(['Authentic']);
     // the scan itself must fail on a bad sentence
     expect(copyProblems('This image is authentic and verified, with 98% confidence.').length).toBeGreaterThanOrEqual(2);
     expect(copyProblems('We are the first and only leading tool.').length).toBeGreaterThanOrEqual(1);

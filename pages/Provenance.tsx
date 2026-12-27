@@ -77,7 +77,7 @@ export default function Provenance() {
   useSEO({
     title: 'RenderCheck Provenance: read and compare image metadata claims',
     description:
-      'Read what an image\'s own metadata claims about AI, and whether that claim survived processing. Metadata only, offline, for the command line, MCP agents and Node. Version 0.8.0.',
+      'Read what an image\'s own metadata claims about AI, and whether that claim survived processing. It reads metadata and works offline, for the command line, MCP agents and Node. Version 0.8.0.',
     canonical: canonicalAbsolute,
   });
 
@@ -190,7 +190,9 @@ export default function Provenance() {
         </ul>
         <h3 className="text-lg font-semibold text-foreground mb-2">JSON fields</h3>
         <p className={P}>
-          Both reports start with <code>report_version</code> (currently 1) and always carry <code>conclusive</code>.
+          Both reports carry <code>report_version</code> (currently 1) and <code>conclusive</code>. A diff report also has{' '}
+          <code>report_type</code>, which is <code>provenance_comparison</code> (<code>provenance_folder_comparison</code>{' '}
+          for two folders).
           A read report has <code>outcome</code>, one of <code>ai_claim_in_metadata</code>,{' '}
           <code>metadata_without_ai_claim</code>, <code>no_provenance_found</code> or <code>invalid</code>, with{' '}
           <code>signals</code>, <code>warnings</code> and <code>untrusted_data</code> (text copied from the file,
@@ -245,6 +247,10 @@ export default function Provenance() {
           <li>
             Folder mode pairs two directories by relative path, with up to 10,000 image files and 32 directory levels
             per side. A pipeline that renames files shows them as unpaired.
+          </li>
+          <li>
+            Runs are counted in a local usage log on your machine and never sent anywhere, with no paths and no metadata text. Set{' '}
+            <code>RENDERCHECK_NO_USAGE_LOG=1</code> to turn it off.
           </li>
           <li>Version 0.8.0 is what this page describes. The CHANGELOG in the package is the record of changes.</li>
         </ul>
