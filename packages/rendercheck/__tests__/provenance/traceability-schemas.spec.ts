@@ -1,14 +1,14 @@
 /**
  * Task 1.2 of the add-report-schemas change: every scenario of the provenance-report-schemas
  * capability has a test titled exactly "provenance-report-schemas: <Scenario name>". Strict mode
- * (PROVENANCE_SCHEMAS_TRACE_STRICT=1) is turned on by task 6.1; until then this test only reports gaps.
+ * is on by default; PROVENANCE_SCHEMAS_TRACE_STRICT=0 turns it off for one run to list the gaps only.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { changeScenarioKeys, uncovered } from './helpers/traceability';
 
-const STRICT_DEFAULT = false;
+const STRICT_DEFAULT = true;
 const strict = process.env.PROVENANCE_SCHEMAS_TRACE_STRICT ? process.env.PROVENANCE_SCHEMAS_TRACE_STRICT === '1' : STRICT_DEFAULT;
 const repoRoot = path.join(__dirname, '..', '..', '..', '..');
 const testsDir = path.join(__dirname, '..');

@@ -15,7 +15,7 @@ import type { SchemaName } from './schemas';
 
 export interface Sample {
   name: string;
-  value: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  value: any;
 }
 
 let reportCache: Sample[] | undefined;
@@ -58,6 +58,7 @@ export function folderSamples(): Sample[] {
   if (folderCache) return folderCache;
   process.env.RENDERCHECK_NO_USAGE_LOG = '1';
   const base = tmpDir('rc-schema-folder-');
+  process.on('exit', () => fs.rmSync(base, { recursive: true, force: true }));
   const lost = pair('claim-removed');
   const survived = pair('same-claim');
   const changed = pair('kind-changed');

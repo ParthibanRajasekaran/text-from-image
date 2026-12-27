@@ -28,7 +28,7 @@ describe('folder comparison schema', () => {
   it('provenance-report-schemas: Wrong output fails', () => {
     const base = folderSamples().find((s) => s.name === 'mixed')!.value;
     expect(validate('folder', base).ok).toBe(true);
-    const fails = (label: string, mutate: (r: any) => void) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const fails = (label: string, mutate: (r: any) => void) => {
       const r = clone(base);
       mutate(r);
       expect(validate('folder', r).ok, label).toBe(false);

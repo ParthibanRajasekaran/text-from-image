@@ -21,7 +21,6 @@ export const SCHEMA_FILES = {
 export type SchemaName = keyof typeof SCHEMA_FILES;
 export const SCHEMA_NAMES = Object.keys(SCHEMA_FILES) as SchemaName[];
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Json = any;
 
 export const readSchemaText = (name: SchemaName): string => fs.readFileSync(path.join(SCHEMA_DIR, SCHEMA_FILES[name]), 'utf8');

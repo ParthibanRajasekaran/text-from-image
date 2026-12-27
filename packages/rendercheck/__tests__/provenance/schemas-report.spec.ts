@@ -33,7 +33,7 @@ describe('provenance report schema', () => {
   it('provenance-report-schemas: Wrong output fails', () => {
     const base = reportSamples().find((s) => s.value.outcome === 'ai_claim_in_metadata' && s.value.signals.length > 0 && s.value.untrusted_data.length > 0)!.value;
     expect(validate('report', base).ok).toBe(true);
-    const fails = (label: string, mutate: (r: any) => void) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const fails = (label: string, mutate: (r: any) => void) => {
       const r = clone(base);
       mutate(r);
       expect(validate('report', r).ok, label).toBe(false);
