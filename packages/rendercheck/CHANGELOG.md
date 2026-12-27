@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-27
+
 ### Fixed
 
 - `rendercheck provenance diff` with no files now prints the diff usage line and exits 2, instead of reporting a missing file named `diff`. A file really named `diff` is still read as before.
