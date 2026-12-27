@@ -44,7 +44,7 @@ function copyProblems(text: string): string[] {
 describe('stability policy', () => {
   it('provenance-report-schemas: Policy ships and is linked', () => {
     expect(tarballFiles()).toContain('STABILITY.md');
-    expect(readme).toMatch(/\]\((\.\/)?STABILITY\.md\)/);
+    expect(readme).toMatch(/\]\(https:\/\/github\.com\/ParthibanRajasekaran\/text-from-image\/blob\/main\/packages\/rendercheck\/STABILITY\.md\)/);
   });
 
   it('provenance-report-schemas: Policy covers the stable surfaces', () => {

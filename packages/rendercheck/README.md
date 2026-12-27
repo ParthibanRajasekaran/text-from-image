@@ -415,7 +415,7 @@ The JSON of the provenance report, the comparison and the folder comparison is d
 `@rendercheck/sdk/schemas/<file name>`, and are served from `https://getrendercheck.com/schemas/`. The schemas allow
 fields they do not declare, so a later release can add an optional field without breaking a validator.
 
-[STABILITY.md](./STABILITY.md) lists what is stable (JSON field names and enum values, exit codes, CLI flags, MCP tool
+[STABILITY.md](https://github.com/ParthibanRajasekaran/text-from-image/blob/main/packages/rendercheck/STABILITY.md) lists what is stable (JSON field names and enum values, exit codes, CLI flags, MCP tool
 names, library exports), what is not (text output and the wording of `summary`, `notice` and `prohibited_uses`), and how
 a removal is announced.
 
