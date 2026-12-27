@@ -296,7 +296,7 @@ test.describe('site redesign: pages', () => {
     await page.goto(baseURL! + '/');
     await page.waitForLoadState('networkidle');
     const edges = await page.evaluate(() => {
-      const hero = document.querySelector('main section') as HTMLElement;
+      const hero = document.querySelector('[data-hero-copy]') as HTMLElement;
       return [...hero.querySelectorAll('h1, p, a, [data-code-block], [data-hero-terminal]')].map((e) => ({ tag: e.tagName.toLowerCase(), text: (e.textContent ?? '').trim().slice(0, 24), left: e.getBoundingClientRect().left, right: e.getBoundingClientRect().right }));
     });
     expect(edges.length).toBeGreaterThan(4);

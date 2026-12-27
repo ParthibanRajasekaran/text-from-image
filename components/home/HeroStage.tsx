@@ -122,7 +122,7 @@ function HeroLayout({ children }: { children: React.ReactNode }) {
           pinned ? 'sticky top-24 min-h-[calc(100svh-7rem)]' : ''
         }`}
       >
-        <div className="min-w-0 space-y-8 text-center lg:col-span-5 lg:text-left tall:space-y-10">{children}</div>
+        <div data-hero-copy className="min-w-0 space-y-8 text-center lg:col-span-5 lg:text-left tall:space-y-10">{children}</div>
         <div className="min-w-0 overflow-x-clip lg:col-span-7">
           <ScanDemo progress={reduce ? done : scrollYProgress} />
         </div>
