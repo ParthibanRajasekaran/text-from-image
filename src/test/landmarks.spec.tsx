@@ -17,13 +17,17 @@ async function renderRoute(route: string) {
   const memory = createMemoryRouter(router.routes, { initialEntries: [route] });
   const view = render(<RouterProvider router={memory} />);
   // Wait until the lazy route has replaced the fallback and the page has a heading.
-  await waitFor(
-    () => {
-      expect(view.container.querySelector('[data-route-fallback]')).toBeNull();
-      expect(view.container.querySelector('main h1, main h2')).not.toBeNull();
-    },
-    { timeout: 8000 },
-  );
+  try {
+    await waitFor(
+      () => {
+        expect(view.container.querySelector('[data-route-fallback]')).toBeNull();
+        expect(view.container.querySelector('main h1, main h2')).not.toBeNull();
+      },
+      { timeout: 8000 },
+    );
+  } catch (e) {
+    throw new Error(`${route} did not finish rendering: ${(e as Error).message.split('\n')[0]}`);
+  }
   return view;
 }
 
