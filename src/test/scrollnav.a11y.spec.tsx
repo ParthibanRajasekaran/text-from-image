@@ -88,10 +88,10 @@ describe('ScrollNav - A11y & UX', () => {
     thirdLink.focus();
     expect(document.activeElement).toBe(thirdLink);
 
-    // Verify it has focus-visible classes (ring-2, ring-accent)
+    // Verify it has focus-visible classes (ring-2, ring-signal)
     const className = thirdLink.className;
     expect(className).toContain('focus-visible:ring-2');
-    expect(className).toContain('ring-accent');
+    expect(className).toContain('ring-signal');
 
     // Verify it does NOT have aria-current (not active yet)
     expect(thirdLink).not.toHaveAttribute('aria-current', 'location');
@@ -166,7 +166,7 @@ describe('ScrollNav - A11y & UX', () => {
     const nav = screen.getByRole('navigation', { name: 'On this page' });
     
     // Should have glass morphism classes
-    expect(nav.className).toContain('rounded-2xl');
+    expect(nav.className).toContain('rounded-card');
     expect(nav.className).toContain('bg-background/40');
     expect(nav.className).toContain('backdrop-blur-xl');
   });
@@ -192,7 +192,7 @@ describe('ScrollNav - A11y & UX', () => {
     await user.click(secondLink);
 
     // Find the accent bar span (first child, the active marker)
-    const accentBar = secondLink.querySelector('span.bg-accent');
+    const accentBar = secondLink.querySelector('span.bg-signal');
     expect(accentBar?.className).toContain('opacity-100');
   });
 

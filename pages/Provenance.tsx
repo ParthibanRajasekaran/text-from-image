@@ -2,6 +2,7 @@ import React from 'react';
 import { useSEO } from '../src/seo';
 import { EnterpriseLayout } from '../components/layouts/EnterpriseLayout';
 import { ScrollNav } from '../components/ui/ScrollNav';
+import { OnThisPage } from '../components/ui/OnThisPage';
 import { CodeBlock } from '../components/ui/CodeBlock';
 import { PageHero } from '../components/ui/PageHero';
 import { Card } from '../components/ui/Card';
@@ -79,7 +80,9 @@ export default function Provenance() {
     <EnterpriseLayout
       sidebar={
         <div className="space-y-4">
-          <ScrollNav sections={sections} />
+          <div className="hidden lg:block">
+            <ScrollNav sections={sections} />
+          </div>
           <Card title="Quick info" className="p-4">
             <div className="space-y-2 text-small">
               <p className="m-0">
@@ -98,6 +101,7 @@ export default function Provenance() {
       breadcrumb={[{ label: 'Home', href: ROUTES.HOME }, { label: 'Provenance' }]}
       jsonLd={jsonLd}
     >
+      <OnThisPage sections={sections} />
       <section id="answers" className="scroll-mt-24">
         <PageHero
           className="mb-12"

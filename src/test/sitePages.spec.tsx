@@ -59,6 +59,28 @@ describe('page components', () => {
     /<(div|span|p)\b[^>]*className="[^"]*(?=[^"]*\bfont-mono\b)(?=[^"]*(whitespace-pre|overflow-x-auto))[^"]*"/.test(src) ||
     /className="[^"]*(?=[^"]*\bfont-mono\b)(?=[^"]*(whitespace-pre|overflow-x-auto))[^"]*"/.test(src);
 
+  it('puts "On this page" in a collapsed disclosure at the top on small screens, and in the sidebar on large ones', async () => {
+    for (const route of [ROUTES.PROVENANCE, ROUTES.DEVELOPERS]) {
+      const { container, unmount } = await renderPage(route);
+      const page = container.querySelector('#enterprise-content') as HTMLElement;
+      const disclosure = page.querySelector('details[data-on-this-page]') as HTMLDetailsElement;
+      expect(disclosure, route).not.toBeNull();
+      expect(disclosure.open, route).toBe(false);
+      expect(disclosure.className).toMatch(/\blg:hidden\b/);
+      expect(disclosure.querySelector('summary')?.textContent).toMatch(/on this page/i);
+      // it comes before the hero, so it is near the top of the article
+      const hero = page.querySelector('[data-page-hero]') as HTMLElement;
+      expect(disclosure.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING, route).toBeTruthy();
+      // the same links as the sidebar
+      const inner = [...disclosure.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+      const side = [...page.querySelectorAll('aside nav a')].map((a) => a.getAttribute('href'));
+      expect(inner.length, route).toBeGreaterThanOrEqual(5);
+      expect(inner, route).toEqual(side);
+      expect(page.querySelector('aside nav')?.closest('.hidden.lg\\:block'), route).not.toBeNull();
+      unmount();
+    }
+  });
+
   it('site-design-system: No local code blocks', () => {
     expect(files('pages').filter((f) => localCodeBlock(read(f)))).toEqual([]);
   });

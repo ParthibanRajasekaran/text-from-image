@@ -150,7 +150,7 @@ describe('Contact Page - ScrollNav', () => {
     const nav = navs[0];
     
     expect(nav).toBeInTheDocument();
-    expect(nav.getAttribute('class')).toContain('rounded-2xl');
+    expect(nav.getAttribute('class')).toContain('rounded-card');
     expect(nav.getAttribute('class')).toContain('backdrop-blur-xl');
     expect(nav.getAttribute('class')).toContain('border-border');
   });

@@ -15,7 +15,7 @@ interface ButtonProps
 
 const variantClasses: Record<ButtonVariant, string> = {
   solid:
-    'bg-primary text-primary-foreground hover:opacity-85 active:scale-[0.98] transition duration-150',
+    'bg-signal text-signal-foreground hover:opacity-90 active:scale-[0.98] transition duration-150',
   outline:
     'border border-border text-foreground hover:bg-foreground/[0.04] active:scale-[0.98] transition duration-150',
   ghost:

@@ -4,6 +4,7 @@ import { EnterpriseLayout } from '../components/layouts/EnterpriseLayout';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { CodeBlock } from '../components/ui/CodeBlock';
 import { ScrollNav } from '../components/ui/ScrollNav';
+import { OnThisPage } from '../components/ui/OnThisPage';
 import { PageHero } from '../components/ui/PageHero';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -137,7 +138,9 @@ export default function Developers() {
     <EnterpriseLayout
       sidebar={
         <div className="space-y-4">
-          <ScrollNav sections={sections} />
+          <div className="hidden lg:block">
+            <ScrollNav sections={sections} />
+          </div>
 
           <Card title="Quick info" className="p-4">
             <div className="space-y-2 text-small">
@@ -177,6 +180,7 @@ export default function Developers() {
       jsonLd={jsonLd}
     >
       {/* Overview */}
+      <OnThisPage sections={sections} />
       <section id="overview" className="scroll-mt-24">
         <PageHero
           className="mb-8"

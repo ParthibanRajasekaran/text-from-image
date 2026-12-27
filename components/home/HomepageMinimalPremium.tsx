@@ -221,7 +221,7 @@ export function HomepageMinimalPremium() {
               <div className="flex flex-col justify-center gap-4 sm:flex-row">
                 <a
                   href="/developers"
-                  className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-8 text-body font-medium text-primary-foreground transition duration-150 hover:opacity-85 active:scale-[0.98]"
+                  className="inline-flex h-12 items-center justify-center rounded-full bg-signal px-8 text-body font-medium text-signal-foreground transition duration-150 hover:opacity-85 active:scale-[0.98]"
                 >
                   Read the docs
                 </a>
