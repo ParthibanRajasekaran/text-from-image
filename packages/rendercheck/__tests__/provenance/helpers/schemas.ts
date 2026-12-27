@@ -35,8 +35,11 @@ export interface Verdict {
 }
 
 /** Validates `value` against a schema object. */
+const compiled = new Map<string, ValidateFunction>();
 export function validateWith(schema: Json, value: unknown): Verdict {
-  const fn = compile(schema);
+  const key = JSON.stringify(schema);
+  let fn = compiled.get(key);
+  if (!fn) compiled.set(key, (fn = compile(schema)));
   const ok = fn(value) === true;
   return { ok, errors: fn.errors ?? [] };
 }
