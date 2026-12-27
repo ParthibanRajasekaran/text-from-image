@@ -7,6 +7,7 @@
  *   node scripts/measure-site.mjs --routes /,/provenance --widths 375,1440 --json out.json
  *   node scripts/measure-site.mjs --url http://127.0.0.1:4173   (measure a server that is already running)
  *   node scripts/measure-site.mjs --shifts                       (print every shift with its source nodes)
+ *   node scripts/measure-site.mjs --shots dir                    (also save a full-page screenshot per route and width)
  *
  * It serves ./dist with e2e/server.mjs (the real vercel.json headers, including the CSP; `vite preview`
  * ignores vercel.json), launches Chromium from the Playwright in devDependencies, and exits 0 always
@@ -94,7 +95,7 @@ function inspectPage() {
 }
 
 /** Measure one route at one width. `settleMs` is how long layout shift is observed after load. */
-export async function measureRoute(browser, origin, route, width, settleMs = 3000) {
+export async function measureRoute(browser, origin, route, width, settleMs = 3000, shotDir) {
   const context = await browser.newContext({
     viewport: { width, height: HEIGHT[width] || 900 },
     deviceScaleFactor: 1,
@@ -108,6 +109,11 @@ export async function measureRoute(browser, origin, route, width, settleMs = 300
   await page.waitForLoadState('networkidle').catch(() => {});
   const cls = await page.evaluate(() => window.__cls);
   const info = await page.evaluate(inspectPage);
+  if (shotDir) {
+    fs.mkdirSync(shotDir, { recursive: true });
+    const name = `${route === '/' ? 'home' : route.slice(1).replace(/[^\w-]+/g, '-')}-${width}.png`;
+    await page.screenshot({ path: path.join(shotDir, name), fullPage: true });
+  }
   await context.close();
   return { route, width, cls: Number(cls.total.toFixed(4)), shifts: cls.shifts, ...info };
 }
@@ -136,7 +142,7 @@ async function main() {
   const browser = await chromium.launch();
   const results = [];
   try {
-    for (const route of routes) for (const width of widths) results.push(await measureRoute(browser, server.origin, route, width, settle));
+    for (const route of routes) for (const width of widths) results.push(await measureRoute(browser, server.origin, route, width, settle, arg('shots')));
   } finally {
     await browser.close();
     server.stop();
