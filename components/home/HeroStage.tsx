@@ -118,12 +118,12 @@ function HeroLayout({ children }: { children: React.ReactNode }) {
   return (
     <div ref={ref} style={pinned ? { height: '200vh' } : undefined}>
       <div
-        className={`grid items-center gap-12 lg:grid-cols-12 lg:gap-10 ${
+        className={`grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10 ${
           pinned ? 'sticky top-24 min-h-[calc(100svh-7rem)]' : ''
         }`}
       >
-        <div className="space-y-8 text-center lg:col-span-5 lg:text-left tall:space-y-10">{children}</div>
-        <div className="lg:col-span-7">
+        <div className="min-w-0 space-y-8 text-center lg:col-span-5 lg:text-left tall:space-y-10">{children}</div>
+        <div className="min-w-0 overflow-x-clip lg:col-span-7">
           <ScanDemo progress={reduce ? done : scrollYProgress} />
         </div>
       </div>
@@ -197,7 +197,7 @@ export function HeroStage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="mx-auto w-full max-w-md overflow-hidden rounded-xl lg:mx-0 border border-code-border bg-code-bg text-left font-mono text-sm text-code-text"
+            data-hero-terminal className="mx-auto w-full max-w-md overflow-hidden rounded-xl lg:mx-0 border border-code-border bg-code-bg text-left font-mono text-sm text-code-text"
           >
             <div className="flex items-center gap-1.5 border-b border-code-border px-3.5 py-2.5" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />

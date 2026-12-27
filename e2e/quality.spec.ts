@@ -289,4 +289,19 @@ test.describe('site redesign: pages', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await context.close();
   });
+
+  test('home hero keeps a gutter at 375 px (right edges, not only scrollWidth)', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto(baseURL! + '/');
+    await page.waitForLoadState('networkidle');
+    const edges = await page.evaluate(() => {
+      const hero = document.querySelector('main section') as HTMLElement;
+      return [...hero.querySelectorAll('h1, p, a, [data-code-block], [data-hero-terminal]')].map((e) => ({ tag: e.tagName.toLowerCase(), text: (e.textContent ?? '').trim().slice(0, 24), left: e.getBoundingClientRect().left, right: e.getBoundingClientRect().right }));
+    });
+    expect(edges.length).toBeGreaterThan(4);
+    // the page gutter is 16 px: nothing starts left of 15 or ends right of 360
+    expect(edges.filter((e) => e.left < 15 || e.right > 360), JSON.stringify(edges.filter((e) => e.left < 15 || e.right > 360))).toEqual([]);
+    await context.close();
+  });
 });
