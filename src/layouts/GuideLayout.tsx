@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AuroraBackground } from '../../components/AuroraBackground';
+import { useInShell } from '../../components/shell/ShellContext';
 
 interface GuideLayoutProps {
   title: string;
@@ -21,6 +22,7 @@ interface GuideLayoutProps {
  * - Zero CLS: all positioned with reserved space
  */
 export function GuideLayout({ title, description, children }: GuideLayoutProps) {
+  const inShell = useInShell();
   return (
     <AuroraBackground>
       {/* Skip link for accessibility */}
@@ -31,7 +33,7 @@ export function GuideLayout({ title, description, children }: GuideLayoutProps) 
         Skip to main content
       </a>
 
-      <div id="main-content" className="relative min-h-screen py-12 sm:py-16" role="main">
+      <div id={inShell ? undefined : 'main-content'} className="relative min-h-screen py-12 sm:py-16" role={inShell ? undefined : 'main'}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-5xl mx-auto">
             {/* Glass-morphism card matching landing page */}

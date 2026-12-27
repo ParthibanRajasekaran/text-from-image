@@ -14,6 +14,7 @@ import { BentoGrid, FactsStrip, SectionHeading, TrustBadges, WorkflowSteps } fro
 import { useOCRProcessor } from '../../hooks/useOCRProcessor';
 import { useLocalHistory, type HistoryItem } from '../../hooks/useLocalHistory';
 import { useLiveRegion } from '../../hooks/useLiveRegion';
+import { useInShell } from '../shell/ShellContext';
 
 /**
  * RenderCheck homepage.
@@ -29,6 +30,7 @@ const CI_YAML = `steps:
     if: always()`;
 
 export function HomepageMinimalPremium() {
+  const inShell = useInShell();
   const SITE_URL = import.meta.env.VITE_SITE_URL ?? 'https://getrendercheck.com';
   const canonicalAbsolute = new URL('/', SITE_URL).toString();
 
@@ -87,7 +89,7 @@ export function HomepageMinimalPremium() {
         onRemoveItem={removeFromHistory}
       />
 
-      <div id="main-content" role="main" className="bg-background">
+      <div id={inShell ? undefined : 'main-content'} role={inShell ? undefined : 'main'} className="bg-background">
         <ScrollScanLine />
         <HeroStage />
         <FactsStrip />

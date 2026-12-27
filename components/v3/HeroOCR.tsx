@@ -11,6 +11,7 @@ import { useShortcuts, getCommonShortcuts } from '../../hooks/useShortcuts';
 import { useLiveRegion } from '../../hooks/useLiveRegion';
 import { SEO, baseJsonLd } from '../SEO';
 import { ROUTES } from '../../router';
+import { useInShell } from '../shell/ShellContext';
 
 interface HeroOCRProps {
   customHeading?: string;
@@ -36,6 +37,7 @@ interface HeroOCRProps {
  * - < 200ms interactions
  */
 export function HeroOCR({ customHeading, customSubheading }: HeroOCRProps = {}) {
+  const inShell = useInShell();
   // Separate concerns into individual hooks (SRP)
   const {
     imageFile,
@@ -137,7 +139,7 @@ export function HeroOCR({ customHeading, customSubheading }: HeroOCRProps = {}) 
       />
 
       {/* Hero Section */}
-      <section id="main-content" className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 lg:pt-20 pb-12 sm:pb-16 lg:pb-24" aria-label="Main content">
+      <section id={inShell ? undefined : 'main-content'} className="container mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 lg:pt-20 pb-12 sm:pb-16 lg:pb-24" aria-label="Main content">
         <div className="max-w-5xl mx-auto">
           {/* Hero text - Large and bold */}
           <motion.div

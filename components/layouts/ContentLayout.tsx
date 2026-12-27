@@ -1,5 +1,6 @@
 import React from 'react';
 import { AuroraBackground } from '../AuroraBackground';
+import { useInShell } from '../shell/ShellContext';
 
 export interface ContentLayoutProps {
   /** Page title for SEO */
@@ -37,6 +38,7 @@ export function ContentLayout({
   onToggleTheme,
   breadcrumb,
 }: ContentLayoutProps) {
+  const inShell = useInShell();
   return (
     <>
       {jsonLd && (
@@ -54,7 +56,7 @@ export function ContentLayout({
           Skip to main content
         </a>
 
-        <div id="main-content" className="relative min-h-screen py-12 sm:py-16" role="main">
+        <div id={inShell ? undefined : 'main-content'} className="relative min-h-screen py-12 sm:py-16" role={inShell ? undefined : 'main'}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-6xl mx-auto">
               {/* Breadcrumb */}

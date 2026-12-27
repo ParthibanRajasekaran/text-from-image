@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { useTheme } from '../../hooks/useTheme';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { ShellContext } from './ShellContext';
 
 /**
  * AppShell: Global layout wrapper for all routes
@@ -36,9 +37,10 @@ export function AppShell() {
         id="main-content"
         className="flex-1"
         tabIndex={-1}
-        role="main"
       >
-        <Outlet />
+        <ShellContext.Provider value={true}>
+          <Outlet />
+        </ShellContext.Provider>
       </main>
 
       {/* Global footer */}

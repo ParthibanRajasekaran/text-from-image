@@ -8,8 +8,10 @@ import { ScrollNav, type ScrollNavSection } from '../components/ui/ScrollNav';
 import { AnchorSection } from '../components/a11y/AnchorSection';
 import { CONTACT_EMAIL } from '../src/config';
 import { CopyButton } from '../components/home/ScrollKit';
+import { useInShell } from '../components/shell/ShellContext';
 
 export default function Contact() {
+  const inShell = useInShell();
   const { theme, toggleTheme } = useTheme();
   const SITE_URL = import.meta.env.VITE_SITE_URL ?? 'https://getrendercheck.com';
   const canonicalAbsolute = new URL('/contact', SITE_URL).toString();
@@ -71,7 +73,7 @@ export default function Contact() {
           <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
         </header>
 
-        <div id="main-content" className="relative min-h-screen py-12 sm:py-16" role="main">
+        <div id={inShell ? undefined : 'main-content'} className="relative min-h-screen py-12 sm:py-16" role={inShell ? undefined : 'main'}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-5xl mx-auto">
               <div className="rounded-2xl border border-border/50 backdrop-blur-xl bg-surface/40  overflow-hidden">
