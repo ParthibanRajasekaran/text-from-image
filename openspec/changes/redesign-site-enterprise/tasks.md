@@ -22,24 +22,24 @@ Paths are under the repository root. In every group, write the failing test for 
 
 ## 4. Move pages onto the system
 
-- [ ] 4.1 Rebuild `/provenance` and `/developers` on `PageHero`, `Card` and the shared `CodeBlock`; delete their local `Block` and pill-button copies; show the output variant for sample output. Scenarios: Hero on docs pages, No local code blocks, No arbitrary text sizes in pages. Verify: the existing `provenance-site-page` tests and the sample-integrity package test still pass unchanged.
-- [ ] 4.1a Add the three architecture diagrams to `/provenance` (load the `artifact-diagramming` skill first; inline SVG with title, description and text alternative; theme tokens for colour). Scenarios: Three diagrams present, Diagrams state only real behaviour, Diagrams fit small screens. Verify: tests parse the SVG and compare labels with an allow-list tied to exported names (`untrusted_data`, `conclusive`, the four outcomes, the four headlines, the three surfaces); overflow measured at 375 px; the evaluator checks each arrow against the code.
-- [ ] 4.2 Move the remaining pages' headings, cards and buttons onto the shared components and the type scale. Verify: the arbitrary-size scan passes with an allow-list that is reviewed and shorter than the starting count; screenshots attached.
-- [ ] 4.3 Home: align `index.html` title and description with the hero, add the one-line mention of reading AI claims in metadata, fix the small destructive glyph. Scenarios: Title matches hero, Destructive glyph. Verify: tests read `index.html` and the glyph attribute or contrast.
+- [x] 4.1 Rebuild `/provenance` and `/developers` on `PageHero`, `Card` and the shared `CodeBlock`; delete their local `Block` and pill-button copies; show the output variant for sample output. Scenarios: Hero on docs pages, No local code blocks, No arbitrary text sizes in pages. Verify: the existing `provenance-site-page` tests and the sample-integrity package test still pass unchanged.
+- [x] 4.1a Add the three architecture diagrams to `/provenance` (load the `artifact-diagramming` skill first; inline SVG with title, description and text alternative; theme tokens for colour). Scenarios: Three diagrams present, Diagrams state only real behaviour, Diagrams fit small screens. Verify: tests parse the SVG and compare labels with an allow-list tied to exported names (`untrusted_data`, `conclusive`, the four outcomes, the four headlines, the three surfaces); overflow measured at 375 px; the evaluator checks each arrow against the code.
+- [x] 4.2 Move the remaining pages' headings, cards and buttons onto the shared components and the type scale. Verify: the arbitrary-size scan passes with an allow-list that is reviewed and shorter than the starting count; screenshots attached.
+- [x] 4.3 Home: align `index.html` title and description with the hero, add the one-line mention of reading AI claims in metadata, fix the small destructive glyph. Scenarios: Title matches hero, Destructive glyph. Verify: tests read `index.html` and the glyph attribute or contrast.
 
 ## 5. Structure
 
-- [ ] 5.1 New header and mobile menu with the Resources menu. Scenarios: Header items, Resources menu, Mobile menu matches. Verify: render tests at both widths; keyboard test opens and closes the menu.
-- [ ] 5.2 New footer with the four columns, License, Contributing, Code of Conduct and Support text; remove the personal profile link. Scenarios: Footer columns, No personal profile link, Support makes no response promise. Verify: footer tests; links resolve to existing routes or repository files.
-- [ ] 5.3 Merge duplicates: `/access` redirect notice to the install section of Docs, `/rendercheck` as an overview. Scenarios: Access redirects, Overview does not duplicate reference. Verify: render tests; the install section anchor exists in `/developers`.
-- [ ] 5.4 Hide case studies and strip the third-party name. Scenarios: Case studies hidden, No third party named. Verify: tests read the route metadata, the sitemap and the page text.
-- [ ] 5.5 Changelog from the package changelog at build time; remove the roadmap and the old package name. Scenarios: Changelog matches the package, No roadmap or old name. Verify: test compares the newest entry with `packages/rendercheck/CHANGELOG.md`.
-- [ ] 5.6 Regenerate the sitemap, `llms.txt` and the e2e route list for the new structure. Scenario: Sitemap lists live routes. Verify: a test resolves every sitemap entry against the router.
+- [x] 5.1 New header and mobile menu with the Resources menu. Scenarios: Header items, Resources menu, Mobile menu matches. Verify: render tests at both widths; keyboard test opens and closes the menu.
+- [x] 5.2 New footer with the four columns, License, Contributing, Code of Conduct and Support text; remove the personal profile link. Scenarios: Footer columns, No personal profile link, Support makes no response promise. Verify: footer tests; links resolve to existing routes or repository files.
+- [x] 5.3 Merge duplicates: `/access` redirect notice to the install section of Docs, `/rendercheck` as an overview. Scenarios: Access redirects, Overview does not duplicate reference. Verify: render tests; the install section anchor exists in `/developers`.
+- [x] 5.4 Hide case studies and strip the third-party name. Scenarios: Case studies hidden, No third party named. Verify: tests read the route metadata, the sitemap and the page text.
+- [x] 5.5 Changelog from the package changelog at build time; remove the roadmap and the old package name. Scenarios: Changelog matches the package, No roadmap or old name. Verify: test compares the newest entry with `packages/rendercheck/CHANGELOG.md`.
+- [x] 5.6 Regenerate the sitemap, `llms.txt` and the e2e route list for the new structure. Scenario: Sitemap lists live routes. Verify: a test resolves every sitemap entry against the router.
 
 ## 6. Quality details
 
-- [ ] 6.1 JSON-LD `headline` and `author` on Provenance and Developers; preload the code font on code routes. Scenario: JSON-LD fields. Verify: tests parse the blocks and the built HTML.
-- [ ] 6.2 Copy and claims pass over every changed file. Scenarios: Copy check passes, No trust badges. Verify: `npm run check:copy` passes; the badge scan fails on a planted "SOC 2".
+- [x] 6.1 JSON-LD `headline` and `author` on Provenance and Developers; preload the code font on code routes. Scenario: JSON-LD fields. Verify: tests parse the blocks and the built HTML.
+- [x] 6.2 Copy and claims pass over every changed file. Scenarios: Copy check passes, No trust badges. Verify: `npm run check:copy` passes; the badge scan fails on a planted "SOC 2".
 
 ## 7. Final checks
 
