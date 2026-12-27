@@ -22,7 +22,7 @@ The site SHALL define one type scale, one spacing scale and three radii as token
 - **THEN** none is found outside an explicit allow-list in the test
 
 ### Requirement: Colour tokens meet contrast
-Every text and background token pair used for text SHALL meet 4.5 to 1 for normal text and 3 to 1 for large text, in light and dark themes. The signal colour SHALL be used for links, focus and verdict chips only.
+Every text and background token pair used for text SHALL meet 4.5 to 1 for normal text and 3 to 1 for large text, in light and dark themes. The signal colour SHALL be used for links, focus, primary actions, the active navigation marker and verdict chips only.
 
 #### Scenario: Token pairs meet contrast
 - **WHEN** the contrast of each documented text and background pair is computed from the tokens in both themes
