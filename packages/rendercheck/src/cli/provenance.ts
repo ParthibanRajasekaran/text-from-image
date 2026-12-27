@@ -6,7 +6,8 @@
 import { checkProvenance, loadFile, renderText, reportForTooLarge } from '../provenance';
 import type { ProvenanceReport } from '../provenance';
 import { logUsage } from './usage';
-import { runDiff } from './diff';
+import fs from 'node:fs';
+import { DIFF_USAGE, runDiff } from './diff';
 
 export const EXIT_REMINDER = 'Exit code 0 means a report was produced, not that the image passed any check.';
 const USAGE = 'Usage: rendercheck provenance <file> [--json] [--quiet] [--fail-on ai-claim]';
@@ -31,6 +32,13 @@ export function runProvenance(args: ProvenanceArgs): number {
   }
   if (args.files.length !== 1) {
     console.error(USAGE);
+    return 2;
+  }
+
+  // A lone `diff` stays a file name, but when no such file exists the likelier mistake is a missing
+  // pair of arguments, so say that instead of reporting a missing file.
+  if (args.files[0] === 'diff' && !fs.existsSync('diff')) {
+    console.error(DIFF_USAGE);
     return 2;
   }
 
