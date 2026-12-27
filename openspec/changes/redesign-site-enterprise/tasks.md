@@ -17,8 +17,8 @@ Paths are under the repository root. In every group, write the failing test for 
 ## 3. Landmarks, shell and layout shift
 
 - [x] 3.1 One `main` per page: remove the inner role from `EnterpriseLayout` and the redundant role from `AppShell`. Scenario: Single main on every route. Verify: a test renders every route in `ROUTES` and counts landmarks.
-- [ ] 3.2 Fix the footer layout shift by the cause found in 1.1, and use `RouteFallback` in every Suspense. Scenarios: Shift below threshold, No page overflow. Verify: the measurement script shows total shift below 0.1 on home, provenance and developers at both sizes; the e2e check asserts it.
-- [ ] 3.3 Target sizes and focus: header copy control, footer link spacing, scroll margin for sticky header. Scenarios: Header copy control size, Footer link spacing, Focus not obscured. Verify: e2e measurements and a tab-through check.
+- [x] 3.2 Fix the footer layout shift by the cause found in 1.1, and use `RouteFallback` in every Suspense. Scenarios: Shift below threshold, No page overflow. Verify: the measurement script shows total shift below 0.1 on home, provenance and developers at both sizes; the e2e check asserts it.
+- [x] 3.3 Target sizes and focus: header copy control, footer link spacing, scroll margin for sticky header. Scenarios: Header copy control size, Footer link spacing, Focus not obscured. Verify: e2e measurements and a tab-through check.
 
 ## 4. Move pages onto the system
 

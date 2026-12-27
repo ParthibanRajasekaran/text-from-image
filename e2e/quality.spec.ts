@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { measureRoute } from '../scripts/measure-site.mjs';
 
 /**
  * Quality gates from the PRD (C5, C6), run against the production build:
@@ -119,4 +120,125 @@ test.describe('mobile layout at 390px', () => {
       expect(small, 'controls smaller than 44x44').toEqual([]);
     });
   }
+});
+
+/**
+ * site-redesign (change redesign-site-enterprise): measured requirements of site-quality and
+ * site-design-system. Layout shift, overflow and target sizes come from scripts/measure-site.mjs,
+ * so the script and these tests cannot disagree.
+ */
+const MEASURED_ROUTES = ['/', '/provenance', '/developers'];
+const MEASURED_WIDTHS = [375, 1440];
+
+test.describe('site redesign: measured quality', () => {
+  test('site-quality: Shift below threshold', async ({ browser, baseURL }) => {
+    for (const route of MEASURED_ROUTES) {
+      for (const width of MEASURED_WIDTHS) {
+        const r = await measureRoute(browser, baseURL!, route, width, 3000);
+        expect(r.cls, `${route} at ${width}px shifted ${r.cls}: ${JSON.stringify(r.shifts)}`).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  test('site-quality: No page overflow', async ({ browser, baseURL }) => {
+    for (const route of MEASURED_ROUTES) {
+      const r = await measureRoute(browser, baseURL!, route, 375, 500);
+      expect(r.overflowPx, `${route} at 375px scrolls sideways by ${r.overflowPx}px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('site-quality: Header copy control size', async ({ browser, baseURL }) => {
+    // On a touch tablet the header shows the install pill, and its copy control is a 44 px target.
+    const touch = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
+    const tablet = await touch.newPage();
+    await tablet.goto(baseURL! + '/');
+    const copy = tablet.locator('header').getByRole('button', { name: /copy install command/i });
+    await expect(copy).toBeVisible();
+    expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await touch.close();
+
+    // With a mouse it is at least the 24 px minimum target.
+    const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const wide = await desktop.newPage();
+    await wide.goto(baseURL! + '/');
+    const wideCopy = wide.locator('header').getByRole('button', { name: /copy install command/i });
+    expect((await wideCopy.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    await desktop.close();
+
+    // At 375 px every control in the header is a 44 px target.
+    const r = await measureRoute(browser, baseURL!, '/', 375, 500);
+    expect(r.headerFooterCode.filter((c: string) => c.startsWith('header ')).filter((c: string) => Number(/x(\d+)$/.exec(c)![1]) < 44)).toEqual([]);
+  });
+
+  test('site-quality: Footer link spacing', async ({ browser, baseURL }) => {
+    for (const width of MEASURED_WIDTHS) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 768, isMobile: width < 768 });
+      const page = await context.newPage();
+      await page.goto(baseURL! + '/provenance');
+      const heights = await page.locator('footer a').evaluateAll((els) => els.map((e) => ({ label: (e.textContent ?? '').trim().slice(0, 30), h: e.getBoundingClientRect().height })));
+      expect(heights.length).toBeGreaterThan(8);
+      expect(heights.filter((x) => x.h < 24), `footer links under 24 px at ${width}px`).toEqual([]);
+      await context.close();
+    }
+  });
+
+  test('site-quality: Focus not obscured', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    for (const route of ['/developers', '/provenance']) {
+      await page.goto(baseURL! + route);
+      await page.waitForLoadState('networkidle');
+      await page.locator('h1').first().click();
+      const hidden: string[] = [];
+      for (let i = 0; i < 70; i++) {
+        await page.keyboard.press('Tab');
+        // Smooth scrolling moves the page after focus does, so wait until it has stopped.
+        await page.evaluate(async () => {
+          let last = -1;
+          for (let n = 0; n < 60 && window.scrollY !== last; n++) {
+            last = window.scrollY;
+            await new Promise((r) => setTimeout(r, 50));
+          }
+        });
+        const state = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          const header = document.querySelector('header')!.getBoundingClientRect();
+          const r = el.getBoundingClientRect();
+          // The skip link is drawn above the header (z-50 over z-40) when it has focus, so it is never covered.
+          return { inHeader: !!el.closest('header') || el.matches('a[href="#main-content"]'), top: r.top, bottom: r.bottom, header: header.bottom, vh: window.innerHeight, label: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30) };
+        });
+        if (!state || state.inHeader) continue;
+        // Fully visible: below the sticky header and inside the viewport.
+        if (state.top < state.header - 0.5 || state.bottom > state.vh + 0.5) hidden.push(`${route} ${state.label} top ${Math.round(state.top)} header ${Math.round(state.header)}`);
+      }
+      expect(hidden).toEqual([]);
+    }
+    await context.close();
+  });
+
+  test('site-design-system: Copy control size', async ({ browser, baseURL }) => {
+    for (const width of MEASURED_WIDTHS) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await page.goto(baseURL! + '/developers');
+      const buttons = page.locator('[data-code-block] button');
+      expect(await buttons.count()).toBeGreaterThan(3);
+      const heights = await buttons.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+      expect(heights.filter((h) => h < 44), `code block copy controls under 44 px at ${width}px`).toEqual([]);
+      await context.close();
+    }
+  });
+
+  test('site-quality: Stable name', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await context.newPage();
+    await page.goto(baseURL! + '/developers');
+    const button = page.locator('[data-code-block] button').first();
+    const before = await button.getAttribute('aria-label');
+    await button.click();
+    await expect(page.locator('[data-code-block] [role="status"]').first()).toHaveText('Copied to clipboard');
+    expect(await button.getAttribute('aria-label')).toBe(before);
+    await context.close();
+  });
 });
