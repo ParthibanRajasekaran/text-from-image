@@ -28,6 +28,20 @@ test('checkout shows the right total', async ({ page }) => {
 - MCP server: [Serverdex listing](https://serverdex.io/server/io-github-parthibanrajasekaran-rendercheck)
 - Status: developer beta. Cypress support has been run in Cypress 13 (Electron, Linux) only.
 
+## Try the screenshot check with an agent
+
+[Free skill on Agensi](https://www.agensi.io/skills/rendercheck-screenshot-text-verification) · [Inspect the skill and examples](./skills/rendercheck-visibility)
+
+To install only this skill with the Skills CLI, run the following from your project directory.
+
+```sh
+npx skills add ParthibanRajasekaran/text-from-image --skill rendercheck-visibility
+```
+
+Compare `examples/correct.png` and `examples/clipped.png` in the skill folder against `Total: $14.00`. The first should pass and the second should fail. Try a different font or scale. If you find a false result, include the SDK version, expected text, OCR reading and a synthetic example.
+
+[Report an issue](https://github.com/ParthibanRajasekaran/text-from-image/issues/new/choose). Please exclude private reports, credentials and customer data.
+
 This repository also contains the free browser tool at getrendercheck.com, which extracts text from images
 entirely in your browser (Tesseract.js, WebAssembly). The rest of this README describes that tool.
 
