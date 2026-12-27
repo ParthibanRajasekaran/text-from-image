@@ -120,4 +120,11 @@ describe('CodeBlock', () => {
     expect(pre.className).toMatch(/whitespace-pre-wrap/);
     expect(pre.className).toMatch(/overflow-y-auto/);
   });
+
+  it('names the code area and marks the code element when asked', () => {
+    const { container } = render(<CodeBlock code="x" language="bash" ariaLabel="command line examples" dataAttr="data-command" copyLabel="Copy command line examples" />);
+    expect(container.querySelector('pre')?.getAttribute('aria-label')).toBe('command line examples');
+    expect(container.querySelector('pre code')?.hasAttribute('data-command')).toBe(true);
+    expect(screen.getByRole('button').getAttribute('aria-label')).toBe('Copy command line examples');
+  });
 });

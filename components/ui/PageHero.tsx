@@ -29,16 +29,16 @@ export interface PageHeroProps {
  */
 export function PageHero({ eyebrow, title, lead, actions = [], sample, showVersion = false, className = '' }: PageHeroProps) {
   return (
-    <div className={className}>
+    <div data-page-hero className={className}>
       <div className="max-w-prose">
         <p className="mb-3 flex items-center gap-3 text-eyebrow uppercase text-muted-foreground">
-          <span className="text-eyebrow uppercase">{eyebrow}</span>
+          <span data-hero-eyebrow className="text-eyebrow uppercase">{eyebrow}</span>
           {showVersion && <span className="rounded-full border border-border px-2 py-0.5 font-mono text-eyebrow normal-case">v{RENDERCHECK_VERSION}</span>}
         </p>
         <h1 className="mb-4 mt-0 text-h1 text-foreground md:text-display">{title}</h1>
-        <div className="mb-0 text-body text-muted-foreground">{lead}</div>
+        <div data-hero-lead className="mb-0 text-body text-muted-foreground">{lead}</div>
         {actions.length > 0 && (
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div data-hero-actions className="mt-8 flex flex-wrap items-center gap-3">
             {actions.slice(0, 2).map((a, i) => (
               <Button key={a.label} href={a.href} external={a.external} variant={a.variant ?? (i === 0 ? 'solid' : 'outline')} size="md">
                 {a.label}

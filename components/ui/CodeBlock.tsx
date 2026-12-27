@@ -15,6 +15,10 @@ interface CodeBlockProps {
   wrap?: boolean;
   /** Accessible name of the copy control. It never changes. */
   copyLabel?: string;
+  /** Accessible name of the scrollable code area. Defaults to a name made from the variant and file name. */
+  ariaLabel?: string;
+  /** Name of a data attribute (for example `data-sample`) put on the code element, for tests that find it. */
+  dataAttr?: `data-${string}`;
 }
 
 const TOKEN_CLASS: Record<OutputTokenKind, string | undefined> = {
@@ -46,6 +50,8 @@ export function CodeBlock({
   maxHeight,
   wrap = false,
   copyLabel = 'Copy code',
+  ariaLabel,
+  dataAttr,
 }: CodeBlockProps) {
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
@@ -96,7 +102,7 @@ export function CodeBlock({
   };
 
   const label = filename ?? language ?? (variant === 'output' ? 'output' : '');
-  const preLabel = variant === 'output' ? `Output example${filename ? ': ' + filename : ''}` : `${language || 'code'} code example${filename ? ': ' + filename : ''}`;
+  const preLabel = ariaLabel ?? (variant === 'output' ? `Output example${filename ? ': ' + filename : ''}` : `${language || 'code'} code example${filename ? ': ' + filename : ''}`);
 
   return (
     <div data-code-block className={`overflow-hidden rounded-control border border-code-border bg-code-bg ${className}`}>
@@ -131,7 +137,7 @@ export function CodeBlock({
           tabIndex={0}
           aria-label={preLabel}
         >
-          <code>
+          <code {...(dataAttr ? { [dataAttr]: '' } : {})}>
             {variant === 'output'
               ? tokenizeOutput(code).map((t, i) =>
                   TOKEN_CLASS[t.kind] ? (

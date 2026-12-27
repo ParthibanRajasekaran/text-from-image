@@ -18,7 +18,8 @@ export function useSEO({ title, description, canonical, ogImage, ogImageAlt }: S
   useEffect(() => {
     // Title
     if (title) {
-      let t = document.querySelector('title');
+      // head only: an inline SVG <title> in the page body must never be taken for the document title
+      let t = document.head.querySelector('title');
       if (!t) {
         t = document.createElement('title');
         document.head.appendChild(t);
