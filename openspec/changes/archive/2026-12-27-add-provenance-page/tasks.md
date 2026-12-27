@@ -19,6 +19,6 @@ Paths are under the repository root unless stated. In every group, write the fai
 
 ## 4. Final checks
 
-- [ ] 4.1 Run the full check set. Verify: `npm test` and `npm run lint` on touched files at the root, `npm run test` in `packages/rendercheck`, `npm run check:copy`, `npm run build`, `openspec validate add-provenance-page --strict`, and the CI jobs `build-and-test`, `e2e` and `rendercheck-sdk` pass.
-- [ ] 4.2 Independent review of the live preview. Verify: a read-only reviewer opens the built page (desktop and 375 px wide), checks every claim against the tool, runs each shown command, and lists anything the page says that the tool does not do; findings are fixed or answered in writing.
-- [ ] 4.3 Merge, then archive with `openspec archive add-provenance-page`. Verify: the main spec `provenance-site-page` exists and the traceability tests still pass.
+- [x] 4.1 Run the full check set. Verify: `npm test` and `npm run lint` on touched files at the root, `npm run test` in `packages/rendercheck`, `npm run check:copy`, `npm run build`, `openspec validate add-provenance-page --strict`, and the CI jobs `build-and-test`, `e2e` and `rendercheck-sdk` pass.
+- [x] 4.2 Independent review of the live preview. Verify: a read-only reviewer opens the built page (desktop and 375 px wide), checks every claim against the tool, runs each shown command, and lists anything the page says that the tool does not do; findings are fixed or answered in writing.
+- [x] 4.3 Merge, then archive with `openspec archive add-provenance-page`. Verify: the main spec `provenance-site-page` exists and the traceability tests still pass.
