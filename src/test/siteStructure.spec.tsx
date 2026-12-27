@@ -201,3 +201,46 @@ describe('sitemap', () => {
     for (const p of locs().filter((p) => ['/', '/provenance', '/developers', '/rendercheck', '/changelog'].includes(p))) expect(quality).toContain(`'${p}'`);
   });
 });
+
+describe('home', () => {
+  const html = read('index.html');
+  const tag = (re: RegExp) => (re.exec(html)?.[1] ?? '').trim();
+
+  it('site-structure: Title matches hero', async () => {
+    const title = tag(/<title>([^<]*)<\/title>/);
+    const description = tag(/<meta name="description" content="([^"]*)"/);
+    const { container } = await renderRoute(ROUTES.HOME);
+    const hero = container.querySelector('main h1')?.textContent ?? '';
+    expect(hero).toMatch(/verify what .*AI-generated.* UI/i);
+    // the title says the same thing as the hero and no longer leads with extracting text online
+    expect(title).not.toMatch(/extract text online/i);
+    expect(title).not.toMatch(/^.*\|/);
+    expect(title).toMatch(/^RenderCheck/);
+    expect(title).toMatch(/AI-generated UI/i);
+    expect(tag(/<meta name="title" content="([^"]*)"/)).toBe(title);
+    // the description is the one line about reading AI claims in image metadata, offline
+    expect(description).toMatch(/metadata/i);
+    expect(description).toMatch(/\bAI\b/);
+    expect(description).toMatch(/offline/i);
+    expect(description).not.toMatch(/—/);
+    expect(description.length).toBeLessThanOrEqual(200);
+    // the page sets the same title when the script runs
+    await waitFor(() => expect(document.title).toBe(title));
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(description);
+    // and the home page says it in one line, with a link to the page
+    const line = [...container.querySelectorAll('main p')].find((p) => /metadata/i.test(p.textContent ?? '') && /\bAI\b/.test(p.textContent ?? ''));
+    expect(line, 'a line about AI claims in image metadata').toBeTruthy();
+    expect(line!.querySelector('a[href="/provenance"]')).not.toBeNull();
+  });
+
+  it('site-quality: Destructive glyph', async () => {
+    const { container } = await renderRoute(ROUTES.HOME);
+    const glyph = [...container.querySelectorAll('span')].find((s) => s.textContent === '✕') as HTMLElement;
+    expect(glyph, 'the small cross in the local-by-construction card').toBeTruthy();
+    // decorative: hidden from assistive technology ...
+    expect(glyph.closest('[aria-hidden="true"]')).not.toBeNull();
+    // ... and, because it is still seen, drawn in the text-safe destructive colour (4.5 to 1), not the fill colour
+    expect(glyph.className).toMatch(/\btext-destructive-text\b/);
+    expect(glyph.className).not.toMatch(/\btext-destructive\b(?!-)/);
+  });
+});

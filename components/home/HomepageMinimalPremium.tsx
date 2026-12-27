@@ -35,9 +35,9 @@ export function HomepageMinimalPremium() {
   const canonicalAbsolute = new URL('/', SITE_URL).toString();
 
   useSEO({
-    title: 'RenderCheck: Verify AI-Generated UI Output',
+    title: 'RenderCheck: verify what AI-generated UI shows',
     description:
-      'RenderCheck uses privacy-first OCR to test screenshots, documents, and rendered interfaces, helping teams catch visible text failures that DOM checks and code reviews can miss.',
+      'Local OCR checks what users see in Playwright and Cypress tests, with a free browser tool. It also reads AI claims in image metadata, offline. Nothing is uploaded.',
     canonical: canonicalAbsolute,
   });
 
@@ -214,6 +214,9 @@ export function HomepageMinimalPremium() {
               <p className="mx-auto max-w-2xl text-muted-foreground">
                 The npm package is published and the browser tool is live. The next milestone is the first public
                 write-up from a team running it in CI. This site claims only what the repository can prove.
+              </p>
+              <p className="mx-auto max-w-2xl text-muted-foreground">
+                It also reads what an image&apos;s metadata claims about AI, offline: <a href="/provenance" className="text-signal underline underline-offset-2">image provenance</a>.
               </p>
               <div className="flex flex-col justify-center gap-4 sm:flex-row">
                 <a

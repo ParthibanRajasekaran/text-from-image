@@ -156,7 +156,7 @@ export function BentoGrid() {
             <span className="rounded-md border border-border px-2 py-1">image</span>
             <span className="h-px flex-1 bg-foreground/30" />
             <span className="rounded-md border border-foreground/60 px-2 py-1">WASM worker</span>
-            <span className="text-destructive">&#x2715;</span>
+            <span aria-hidden="true" className="text-destructive-text">&#x2715;</span>
             <span className="rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground">network</span>
           </div>
           <p className="mt-6 text-sm font-medium text-foreground">See the architecture &rarr;</p>
