@@ -121,6 +121,22 @@ export function allPropertyNames(schema: Json): string[] {
 /** The required keys a schema object lists, at the level of the object given. */
 export const requiredOf = (schema: Json, root: Json = schema): string[] => [...(resolve(schema, root).required ?? [])];
 
+/** Paths of keys that the schema lists as required (unconditionally) but the value lacks, at any depth. */
+export function missingRequired(value: unknown, schema: Json, root: Json = schema, at = ''): string[] {
+  const s = resolve(schema, root);
+  const out: string[] = [];
+  if (Array.isArray(value)) {
+    if (s?.items) value.forEach((item) => out.push(...missingRequired(item, s.items, root, `${at}[]`)));
+  } else if (isObject(value)) {
+    for (const key of s?.required ?? []) if (!(key in value)) out.push(at ? `${at}.${key}` : key);
+    for (const [key, v] of Object.entries(value)) {
+      const sub = s?.properties?.[key];
+      if (sub) out.push(...missingRequired(v, sub, root, at ? `${at}.${key}` : key));
+    }
+  }
+  return out;
+}
+
 /** The enum values (or the single const) of one property at a path such as `signals[].type`. */
 export function enumAt(schema: Json, dotted: string): unknown[] {
   let node = resolve(schema, schema);
