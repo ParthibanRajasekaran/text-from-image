@@ -43,13 +43,15 @@ function pageText(container: HTMLElement): string {
 describe('duplicate pages are merged', () => {
   it('site-structure: Access redirects', async () => {
     const { container } = await renderRoute(ROUTES.ACCESS);
-    const text = pageText(container);
-    expect(text).toMatch(/moved/i);
-    const link = [...container.querySelectorAll('a')].find((a) => a.getAttribute('href') === '/developers#install');
+    const notice = container.querySelector('[data-redirect-notice]') as HTMLElement;
+    expect(notice, 'the notice region').not.toBeNull();
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toMatch(/access has moved/i);
+    expect(notice.textContent).toMatch(/install steps are in the developer docs/i);
+    // the link to the install section of the docs is on the page, outside the header
+    const link = [...container.querySelectorAll('#enterprise-content a')].find((a) => a.getAttribute('href') === '/developers#install');
     expect(link, 'a link to the install section of the docs').toBeTruthy();
     expect(link!.textContent).toMatch(/install/i);
-    // the notice says what happened, in a status region, and the page is not indexed
-    expect(container.querySelector('[role="status"], [data-redirect-notice]')).not.toBeNull();
     await waitFor(() => expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toMatch(/noindex/));
     // the target of the link exists in the docs
     expect(read('pages/Developers.tsx')).toMatch(/id="install"/);
@@ -95,13 +97,48 @@ describe('hidden case studies', () => {
     tag.remove();
   });
 
+  /**
+   * Capitalised words in the page that are not the first word of a sentence or block: the proper names.
+   * A block is a heading, paragraph, list item, link or button; a sentence starts after . ! or ?
+   */
+  function properNames(container: HTMLElement): string[] {
+    const page = container.querySelector('#enterprise-content') as HTMLElement;
+    const names = new Set<string>();
+    for (const el of page.querySelectorAll('h1, h2, h3, p, li, a, button, span')) {
+      // only leaf text blocks, so a paragraph is not read twice through its link
+      if (el.querySelector('h1, h2, h3, p, li, a, button, span') && el.tagName !== 'P') continue;
+      const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const sentences = text.split(/(?<=[.!?])\s+/);
+      for (const sentence of sentences) {
+        const words = sentence.split(' ').slice(1);
+        for (const w of words) {
+          const word = w.replace(/^[("'`]+|[)"'`.,;:!?]+$/g, '');
+          if (/^[A-Z][A-Za-z0-9]*$/.test(word)) names.add(word);
+        }
+      }
+    }
+    return [...names];
+  }
+  const ALLOWED_NAMES = new Set(['RenderCheck', 'GitHub']);
+
   it('site-structure: No third party named', async () => {
     const { container } = await renderRoute(ROUTES.CASE_STUDIES);
-    const text = pageText(container);
-    for (const name of ['Doctor4Africa', 'Doctor 4 Africa', 'AWS', 'Glue', 'Amazon']) expect(text, name).not.toContain(name);
+    expect(properNames(container).filter((n) => !ALLOWED_NAMES.has(n))).toEqual([]);
+    // the same check on the source, and no invented numbers
     expect(read('pages/CaseStudies.tsx')).not.toMatch(/Doctor4Africa|AWS|Glue/);
-    // no invented numbers either
-    expect(text).not.toMatch(/\d+ (public )?installs|testimonial/i);
+    expect(pageText(container)).not.toMatch(/\d+ (public )?installs|testimonial/i);
+  });
+
+  it('names a company anywhere in a sentence, and passes the page as written', () => {
+    const probe = (html: string) => {
+      const d = document.createElement('div');
+      d.innerHTML = `<div id="enterprise-content">${html}</div>`;
+      return properNames(d);
+    };
+    expect(probe('<p>Acme Corp used it.</p>')).toEqual(['Corp']);
+    expect(probe('<p>It was tested by Acme Corp last year.</p>').sort()).toEqual(['Acme', 'Corp']);
+    expect(probe('<p>It is built on Amazon.</p>')).toEqual(['Amazon']);
+    expect(probe('<p>Tell us through a GitHub issue. RenderCheck is in beta.</p>').filter((n) => !ALLOWED_NAMES.has(n))).toEqual([]);
   });
 });
 

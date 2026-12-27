@@ -31,6 +31,8 @@ describe('footer', () => {
     const known = paths();
     const internal = [...container.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')!);
     expect(internal.length).toBeGreaterThan(10);
+    // a link with a #fragment must point at a route; the fragment is stripped for the lookup
+    expect(internal).toContain('/security#report');
     for (const href of internal) expect(known.has(href.split('#')[0]), href).toBe(true);
   });
 

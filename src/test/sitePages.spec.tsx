@@ -49,17 +49,30 @@ describe('page components', () => {
     }
   });
 
+  /** True when a page source builds a code block by hand instead of using CodeBlock. */
+  const localCodeBlock = (src: string) =>
+    /<pre[\s>]/.test(src) ||
+    /function Block\b|const Block\b/.test(src) ||
+    /\[&_button\]:min-h-11/.test(src) ||
+    // a hand-styled code area: code or mono text that preserves whitespace or scrolls sideways
+    /<code[\s>][^>]*(whitespace-pre|overflow-x-auto)/.test(src) ||
+    /<(div|span|p)\b[^>]*className="[^"]*(?=[^"]*\bfont-mono\b)(?=[^"]*(whitespace-pre|overflow-x-auto))[^"]*"/.test(src) ||
+    /className="[^"]*(?=[^"]*\bfont-mono\b)(?=[^"]*(whitespace-pre|overflow-x-auto))[^"]*"/.test(src);
+
   it('site-design-system: No local code blocks', () => {
-    const offenders = files('pages').filter((f) => {
-      const src = read(f);
-      return /<pre[\s>]/.test(src) || /function Block\b|const Block\b/.test(src) || /\[&_button\]:min-h-11/.test(src);
-    });
-    expect(offenders).toEqual([]);
+    expect(files('pages').filter((f) => localCodeBlock(read(f)))).toEqual([]);
   });
 
-  it('notices a hand-built code block', () => {
-    const planted = '<pre className="overflow-x-auto"><code>x</code></pre>';
-    expect(/<pre[\s>]/.test(planted)).toBe(true);
+  it('notices a hand-built code block of any shape', () => {
+    for (const planted of [
+      '<pre className="overflow-x-auto"><code>x</code></pre>',
+      '<div className="font-mono text-xs whitespace-pre">x</div>',
+      '<div className="overflow-x-auto rounded bg-black font-mono">x</div>',
+      '<code className="whitespace-pre-wrap">x</code>',
+      'function Block() { return null; }',
+    ]) expect(localCodeBlock(planted), planted).toBe(true);
+    // inline code and the CodeBlock component are fine
+    expect(localCodeBlock('<code className="text-foreground">x</code><CodeBlock code="a" />')).toBe(false);
   });
 });
 
