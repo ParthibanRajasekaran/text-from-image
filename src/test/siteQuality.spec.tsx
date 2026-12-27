@@ -11,7 +11,6 @@ import { execFileSync } from 'node:child_process';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { ROUTES, router } from '../../router';
-// @ts-expect-error plain ES module without types
 import { injectFontPreload } from '../../scripts/prerender.mjs';
 
 const root = path.join(__dirname, '..', '..');

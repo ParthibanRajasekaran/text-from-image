@@ -136,7 +136,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
               </li>
             ))}
             <li>
-              <ResourcesMenu pathname={location.pathname} linkClass={linkClass} />
+              <ResourcesMenu key={location.pathname} pathname={location.pathname} linkClass={linkClass} />
             </li>
             <li>
               <a href={REPO} target="_blank" rel="noopener noreferrer" className={linkClass(false)}>
@@ -240,7 +240,7 @@ function MobileLink({ to, active, children }: { to: string; active: boolean; chi
 }
 
 /**
- * The Resources menu: a button that opens a list of links. Enter, Space or ArrowDown open it and move focus
+ * The Resources menu (remounted on each route change, so it starts closed): a button that opens a list of links. Enter, Space or ArrowDown open it and move focus
  * to the first item; the arrows, Home and End move between items; Escape closes it and returns focus to the
  * button; a click outside it, or focus leaving it, closes it.
  */
@@ -251,11 +251,8 @@ function ResourcesMenu({ pathname, linkClass }: { pathname: string; linkClass: (
   const [focusFirst, setFocusFirst] = useState(false);
   const items = () => [...(wrapRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
 
-  useEffect(() => setOpen(false), [pathname]);
-
   useEffect(() => {
     if (open && focusFirst) items()[0]?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, focusFirst]);
 
   useEffect(() => {
@@ -338,6 +335,7 @@ function ResourcesMenu({ pathname, linkClass }: { pathname: string; linkClass: (
       {open && (
         <ul
           id="resources-menu"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- the ARIA menu pattern: the list is the menu and handles the arrow keys
           role="menu"
           aria-label="Resources"
           onKeyDown={onMenuKey}

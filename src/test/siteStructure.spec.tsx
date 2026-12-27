@@ -6,7 +6,7 @@ import React from 'react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { NOT_IN_SITEMAP, ROUTES, router } from '../../router';
 import { RENDERCHECK_VERSION } from '../version';
