@@ -270,7 +270,7 @@ test.describe('site redesign: pages', () => {
     expect(figures.length).toBe(3);
     for (const f of figures) {
       expect(f.right, `${f.id} stays inside the viewport`).toBeLessThanOrEqual(375);
-      expect(f.minText, `${f.id} smallest text in px`).toBeGreaterThanOrEqual(10.5);
+      expect(f.minText, `${f.id} smallest text in px`).toBeGreaterThanOrEqual(11);
     }
     await context.close();
   });

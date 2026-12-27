@@ -20,7 +20,7 @@ interface FigureProps {
 
 function Figure({ id, title, desc, caption, height, children }: FigureProps) {
   return (
-    <figure data-diagram={id} className="m-0 my-8 max-w-md">
+    <figure data-diagram={id} className="mx-auto my-6 max-w-lg">
       <svg
         viewBox={`0 0 360 ${height}`}
         role="img"
@@ -35,10 +35,14 @@ function Figure({ id, title, desc, caption, height, children }: FigureProps) {
           <marker id={`${id}-arrow`} viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <path d="M0 0 L8 4 L0 8 z" fill="currentColor" />
           </marker>
+          {/* the same arrowhead in the colour of the blocked path */}
+          <marker id={`${id}-arrow-blocked`} viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" className="text-destructive-text">
+            <path d="M0 0 L8 4 L0 8 z" fill="currentColor" />
+          </marker>
         </defs>
         {children}
       </svg>
-      <figcaption className="mt-3 text-small text-muted-foreground">{caption}</figcaption>
+      <figcaption className="mt-2 text-small text-muted-foreground">{caption}</figcaption>
     </figure>
   );
 }
@@ -187,12 +191,13 @@ export function TrustBoundaryDiagram() {
       <Box x={50} y={104} w={260} h={52} title="sanitiser" sub="replaces hidden characters, caps length" />
       <Arrow id={id} d="M180 158 V198" />
       <Box x={80} y={200} w={200} h={48} title="untrusted_data" sub="labelled data, not instructions" mono kind="signal" />
-      <path d="M310 130 H338 V320 H284" fill="none" className="stroke-destructive-text" strokeWidth={1.5} strokeDasharray="4 3" markerEnd={`url(#${id}-arrow)`} />
+      <path d="M310 130 H338 V320 H284" fill="none" className="stroke-destructive-text" strokeWidth={1.5} strokeDasharray="4 3" markerEnd={`url(#${id}-arrow-blocked)`} />
       <g className="stroke-destructive-text" strokeWidth={2} strokeLinecap="round">
         <path d="M331 218 L345 232" />
         <path d="M345 218 L331 232" />
       </g>
-      <text x={330} y={262} fontSize="12" textAnchor="end" className="fill-destructive-text">never</text>
+      <text x={330} y={258} fontSize="12" textAnchor="end" className="fill-destructive-text">never reaches</text>
+      <text x={330} y={273} fontSize="12" textAnchor="end" className="fill-destructive-text">the summary</text>
       <Box x={80} y={296} w={200} h={48} title="summary" sub="fixed templates" mono />
     </Figure>
   );

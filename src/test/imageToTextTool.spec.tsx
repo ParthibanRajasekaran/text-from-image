@@ -40,10 +40,9 @@ describe('Header beta badge', () => {
     unmount();
     return has;
   };
-  it('hides the beta tag on consumer pages and shows it on developer pages', () => {
-    expect(badge('/image-to-text')).toBe(false);
-    expect(badge('/')).toBe(false);
-    expect(badge('/developers')).toBe(true);
-    expect(badge('/rendercheck')).toBe(true);
+  // Replaced behaviour: the tag used to show only on developer pages. It now shows the same way on every
+  // route (hidden below the sm breakpoint so the logo never wraps); see src/test/shell.spec.tsx.
+  it('shows the beta tag on every route', () => {
+    for (const path of ['/image-to-text', '/', '/developers', '/rendercheck']) expect(badge(path), path).toBe(true);
   });
 });

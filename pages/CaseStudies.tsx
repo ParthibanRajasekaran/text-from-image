@@ -22,7 +22,7 @@ export default function CaseStudies() {
   });
 
   return (
-    <EnterpriseLayout breadcrumb={[{ label: 'Home', href: ROUTES.HOME }, { label: 'Case studies' }]}>
+    <EnterpriseLayout compact breadcrumb={[{ label: 'Home', href: ROUTES.HOME }, { label: 'Case studies' }]}>
       <PageHero
         eyebrow="Case studies"
         title="No case studies yet"

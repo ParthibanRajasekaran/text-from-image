@@ -29,8 +29,8 @@ export interface PageHeroProps {
  */
 export function PageHero({ eyebrow, title, lead, actions = [], sample, showVersion = false, className = '' }: PageHeroProps) {
   return (
-    <div data-page-hero className={className}>
-      <div className="max-w-prose">
+    <div data-page-hero className={`${sample ? 'lg:grid lg:grid-cols-2 lg:items-center lg:gap-12' : ''} ${className}`}>
+      <div className="min-w-0 max-w-prose">
         <p className="mb-3 flex items-center gap-3 text-eyebrow uppercase text-muted-foreground">
           <span data-hero-eyebrow className="text-eyebrow uppercase">{eyebrow}</span>
           {showVersion && <span className="rounded-full border border-border px-2 py-0.5 font-mono text-eyebrow normal-case">v{RENDERCHECK_VERSION}</span>}
@@ -47,7 +47,11 @@ export function PageHero({ eyebrow, title, lead, actions = [], sample, showVersi
           </div>
         )}
       </div>
-      {sample && <div className="mt-8 max-w-container">{sample}</div>}
+      {sample && (
+        <div data-hero-sample className="mt-8 min-w-0 lg:mt-0">
+          {sample}
+        </div>
+      )}
     </div>
   );
 }

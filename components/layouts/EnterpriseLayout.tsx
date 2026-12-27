@@ -17,6 +17,9 @@ export interface EnterpriseLayoutProps {
 
   /** Optional custom className */
   className?: string;
+
+  /** A short page (a notice) ends where its content ends instead of filling the screen. */
+  compact?: boolean;
 }
 
 /**
@@ -32,6 +35,7 @@ export function EnterpriseLayout({
   jsonLd,
   breadcrumb,
   className = '',
+  compact = false,
 }: EnterpriseLayoutProps) {
   const inShell = useInShell();
   return (
@@ -45,7 +49,7 @@ export function EnterpriseLayout({
 
       <div
         id="enterprise-content"
-        className={`relative isolate min-h-screen overflow-x-clip py-16 sm:py-20 lg:py-24 bg-background ${className}`}
+        className={`relative isolate ${compact ? '' : 'min-h-screen'} overflow-x-clip py-16 sm:py-20 lg:py-24 bg-background ${className}`}
         role={inShell ? undefined : 'main'}
       >
         <PageBackdrop />

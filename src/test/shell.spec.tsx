@@ -159,6 +159,21 @@ describe('header', () => {
   });
 });
 
+describe('header badge', () => {
+  it('shows the Developer Beta badge the same way on every route, and hides it below sm so the logo does not wrap', () => {
+    for (const route of ['/', '/provenance', '/about', '/image-to-text']) {
+      const { container, unmount } = renderHeader(route);
+      const badge = container.querySelector('[data-header-badge]') as HTMLElement;
+      expect(badge, route).not.toBeNull();
+      expect(badge.textContent, route).toMatch(/developer beta/i);
+      expect(badge.className, route).toMatch(/\bhidden\b/);
+      expect(badge.className, route).toMatch(/\bsm:inline-flex\b/);
+      expect(badge.className, route).toMatch(/whitespace-nowrap/);
+      unmount();
+    }
+  });
+});
+
 describe('footer', () => {
   /** Column title to the labels of its links. */
   function columns(container: HTMLElement) {
@@ -210,6 +225,17 @@ describe('footer', () => {
     expect(text).not.toMatch(/\b(within|hours?|days?|24|48|sla|guarantee|promise|response time|reply (in|within)|respond (in|within))\b/i);
     const link = support.querySelector('a') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe(`${REPO}/issues`);
+  });
+
+  it('lays the link lists out in two columns on small screens and the claims row on the container edge', () => {
+    const { container } = renderFooter();
+    const grid = container.querySelector('footer [data-footer-column]')!.parentElement as HTMLElement;
+    expect(grid.className).toMatch(/\bgrid-cols-2\b/);
+    expect(grid.className).toMatch(/\blg:grid-cols-4\b/);
+    const claims = container.querySelector('footer [data-footer-claims]') as HTMLElement;
+    expect(claims.className).toMatch(/\bjustify-start\b/);
+    expect(claims.className).not.toMatch(/\bjustify-center\b/);
+    expect(claims.className).toMatch(/\bitems-baseline\b/);
   });
 
   it('keeps the trademark notice and the claims row', () => {

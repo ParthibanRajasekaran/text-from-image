@@ -25,7 +25,7 @@ export default function Access() {
   });
 
   return (
-    <EnterpriseLayout breadcrumb={[{ label: 'Home', href: ROUTES.HOME }, { label: 'Access' }]}>
+    <EnterpriseLayout compact breadcrumb={[{ label: 'Home', href: ROUTES.HOME }, { label: 'Access' }]}>
       <section className="max-w-prose">
         <p className="mb-3 text-eyebrow uppercase text-muted-foreground">Moved</p>
         <h1 className="mb-4 mt-0 text-h1 text-foreground md:text-display">Get RenderCheck</h1>

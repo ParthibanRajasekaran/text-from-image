@@ -43,6 +43,12 @@ describe('page components', () => {
       expect(hero.querySelector('[data-hero-eyebrow]')?.textContent, route).toBeTruthy();
       expect(hero.querySelector('[data-hero-lead]')?.textContent, route).toBeTruthy();
       expect(hero.querySelectorAll('[data-hero-actions] a').length, route).toBeLessThanOrEqual(2);
+      // two columns from lg up: the copy on the left and a code block on the right, then about 64 px of air
+      expect(hero.className, route).toMatch(/\blg:grid-cols-2\b/);
+      expect(hero.className, route).toMatch(/\bmb-16\b/);
+      const right = hero.querySelector('[data-hero-sample]') as HTMLElement;
+      expect(right, route).not.toBeNull();
+      expect(right.querySelector('[data-code-block]'), route).not.toBeNull();
       // the hero is the first thing in the page content
       expect(page.querySelector('h1')?.closest('[data-page-hero]'), route).toBe(hero);
       unmount();
@@ -81,6 +87,18 @@ describe('page components', () => {
     }
   });
 
+  it('lets short notice pages end where their content ends instead of filling the screen', async () => {
+    for (const route of [ROUTES.ACCESS, ROUTES.CASE_STUDIES]) {
+      const { container, unmount } = await renderPage(route);
+      const page = container.querySelector('#enterprise-content') as HTMLElement;
+      expect(page.className, route).not.toMatch(/\bmin-h-screen\b/);
+      unmount();
+    }
+    // long pages keep the full height
+    const dev = await renderPage(ROUTES.DEVELOPERS);
+    expect(dev.container.querySelector('#enterprise-content')!.className).toMatch(/\bmin-h-screen\b/);
+  });
+
   it('site-design-system: No local code blocks', () => {
     expect(files('pages').filter((f) => localCodeBlock(read(f)))).toEqual([]);
   });
@@ -95,6 +113,22 @@ describe('page components', () => {
     ]) expect(localCodeBlock(planted), planted).toBe(true);
     // inline code and the CodeBlock component are fine
     expect(localCodeBlock('<code className="text-foreground">x</code><CodeBlock code="a" />')).toBe(false);
+  });
+});
+
+describe('hero samples come from the docs and the samples file', () => {
+  it('shows only commands and words that exist elsewhere on the page or in the samples file', async () => {
+    const samples = JSON.parse(read('src/content/provenance-samples.json'));
+    const prov = await renderPage(ROUTES.PROVENANCE);
+    const code = (prov.container.querySelector('[data-hero-sample] pre') as HTMLElement).textContent ?? '';
+    expect(code).toContain(samples.diff.command);
+    expect(code).toContain(samples.diff.text.split('\n')[0]);
+    prov.unmount();
+    const dev = await renderPage(ROUTES.DEVELOPERS);
+    const devCode = (dev.container.querySelector('[data-hero-sample] pre') as HTMLElement).textContent ?? '';
+    const body = dev.container.querySelector('#enterprise-content')!.textContent ?? '';
+    for (const line of devCode.split('\n').filter((l) => !l.startsWith('#'))) expect(body.split(line.replace(/^\$ /, '')).length - 1, line).toBeGreaterThanOrEqual(2);
+    dev.unmount();
   });
 });
 
@@ -148,7 +182,7 @@ describe('diagrams', () => {
     'Exit code', '0, 1 or 2', 'JSON', 'for scripts and agents', 'call', 'returns',
     // the trust boundary
     'File metadata text', 'untrusted', 'sanitiser', 'replaces hidden characters, caps length', 'untrusted_data',
-    'labelled data, not instructions', 'summary', 'fixed templates', 'never',
+    'labelled data, not instructions', 'summary', 'fixed templates', 'never reaches', 'the summary',
   ]);
 
   const figures = (c: HTMLElement) => [...c.querySelectorAll('figure[data-diagram]')] as HTMLElement[];
@@ -198,6 +232,14 @@ describe('diagrams', () => {
   it('notices a label that names nothing in the code', () => {
     expect(ALLOWED_LABELS.has('Confidence score')).toBe(false);
     expect(ALLOWED_LABELS.has('Trusted by teams')).toBe(false);
+  });
+
+  it('draws the blocked path in one colour, with an arrowhead to match and a label at the cross', () => {
+    const src = read('components/provenance/ProvenanceDiagrams.tsx');
+    expect(src).toMatch(/arrow-blocked/);
+    expect(src).toMatch(/markerEnd=\{`url\(#\$\{id\}-arrow-blocked\)`\}/);
+    expect(src).toMatch(/never reaches/);
+    expect(src.match(/stroke-destructive-text/g)!.length).toBeGreaterThanOrEqual(2);
   });
 
   it('draws with theme colours and no literal colour values', () => {

@@ -69,7 +69,7 @@ export function Footer() {
       {/* Trust signals: each is a claim the Security page explains and a test checks */}
       <div className="border-b border-border/30 py-4">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground justify-center">
+          <div data-footer-claims className="flex flex-wrap items-baseline justify-start gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <Link to={ROUTES.SECURITY} className="hover:text-foreground transition-colors">
               Images are read in your browser and never uploaded
             </Link>
@@ -82,7 +82,7 @@ export function Footer() {
 
       {/* Navigation grid */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 lg:gap-8">
           {getColumns().map((col) => (
             <div key={col.title} data-footer-column>
               <h3 className="mb-4 mt-0 text-small font-semibold text-foreground">{col.title}</h3>

@@ -10,6 +10,8 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { ROUTES } from '../router';
 
+const HERO_SAMPLE = `# install\nnpm install --save-dev @rendercheck/sdk\n# check a screenshot\nnpx @rendercheck/sdk verify shot.png --expect "Total: $14.00"`;
+
 const MCP_CONFIG = `{
   "mcpServers": {
     "rendercheck": { "command": "npx", "args": ["-y", "@rendercheck/sdk", "mcp"] }
@@ -183,7 +185,8 @@ export default function Developers() {
       <OnThisPage sections={sections} />
       <section id="overview" className="scroll-mt-24">
         <PageHero
-          className="mb-8"
+          className="mb-16"
+          sample={<CodeBlock variant="output" wrap="mobile" code={HERO_SAMPLE} filename="Install and check" ariaLabel="hero example: install and first check" copyLabel="Copy hero example" />}
           eyebrow="Developer documentation"
           showVersion
           title="Developer Documentation"

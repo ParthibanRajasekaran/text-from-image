@@ -92,19 +92,6 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
 
   const isActive = (path: string) => location.pathname === path;
 
-  // The "Developer Beta" tag belongs to the SDK. Consumer tool pages and the home hero already say what
-  // the product is, so the tag only shows on developer-facing routes.
-  const showBeta = [
-    ROUTES.RENDERCHECK,
-    ROUTES.DEVELOPERS,
-    ROUTES.PROVENANCE,
-    ROUTES.ACCESS,
-    ROUTES.LABS,
-    ROUTES.PLAYWRIGHT_OCR_TESTING,
-    ROUTES.CYPRESS_OCR_TESTING,
-    ROUTES.WHAT_IS_VERIFICATION_DEBT,
-  ].includes(location.pathname as never);
-
   const linkClass = (active: boolean) =>
     `inline-flex min-h-6 items-center text-small font-medium transition-colors ${active ? 'text-foreground underline underline-offset-8 decoration-signal' : 'text-foreground/70 hover:text-foreground'}`;
 
@@ -122,7 +109,9 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             <BrandMark className="h-7 w-7" />
             RenderCheck
           </span>
-          {showBeta && <StatusBadge variant="developer-beta" size="sm" />}
+          <span data-header-badge className="hidden whitespace-nowrap sm:inline-flex">
+            <StatusBadge variant="developer-beta" size="sm" />
+          </span>
         </Link>
 
         {/* Desktop nav */}

@@ -104,7 +104,8 @@ export default function Provenance() {
       <OnThisPage sections={sections} />
       <section id="answers" className="scroll-mt-24">
         <PageHero
-          className="mb-12"
+          className="mb-16"
+          sample={<CodeBlock variant="output" wrap="mobile" code={`$ ${samples.diff.command}\n${samples.diff.text.split('\n')[0]}`} filename="Did the AI claim survive?" ariaLabel="hero example: provenance diff and its headline" copyLabel="Copy hero example" />}
           eyebrow="Provenance"
           showVersion
           title="Image provenance for developers"
