@@ -18,6 +18,7 @@ Scoped and ready for someone to take.
 
 - One reproducible screenshot text overflow edge case for the OCR assertions. See [#189](https://github.com/ParthibanRajasekaran/rendercheck/issues/189).
 - Bundle more OCR languages beyond English, one language at a time. See [#113](https://github.com/ParthibanRajasekaran/rendercheck/issues/113).
+- Starter issues for a first contribution: [#204](https://github.com/ParthibanRajasekaran/rendercheck/issues/204), [#206](https://github.com/ParthibanRajasekaran/rendercheck/issues/206), [#207](https://github.com/ParthibanRajasekaran/rendercheck/issues/207), [#208](https://github.com/ParthibanRajasekaran/rendercheck/issues/208), [#209](https://github.com/ParthibanRajasekaran/rendercheck/issues/209), [#210](https://github.com/ParthibanRajasekaran/rendercheck/issues/210), [#211](https://github.com/ParthibanRajasekaran/rendercheck/issues/211) and [#212](https://github.com/ParthibanRajasekaran/rendercheck/issues/212).
 - Triage dependency advisories in build and development tooling. See [#117](https://github.com/ParthibanRajasekaran/rendercheck/issues/117).
 
 ## Later

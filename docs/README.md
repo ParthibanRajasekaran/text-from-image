@@ -5,7 +5,7 @@ Reference material for the RenderCheck repository. The SDK has its own docs in [
 ## Architecture
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md): how the site, the browser OCR tool and the SDK fit together, and which test backs each privacy claim.
-- [adr/](./adr): architecture decision records. Start with [0001-adopt-sdd.md](./adr/0001-adopt-sdd.md).
+- [adr/](./adr): architecture decision records. Start with [0001-adopt-sdd.md](./adr/0001-adopt-sdd.md); the provenance scope is in [0002-metadata-only-provenance.md](./adr/0002-metadata-only-provenance.md).
 
 ## Operations
 
