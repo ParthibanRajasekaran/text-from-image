@@ -148,15 +148,16 @@ describe('changelog', () => {
   const entries = [...file.matchAll(/^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?\n([\s\S]*?)(?=^## \[|(?![\s\S]))/gm)].map((m) => ({ version: m[1], date: m[2], body: m[3] }));
 
   it('site-structure: Changelog matches the package', async () => {
-    const newest = entries.find((e) => e.version !== 'Unreleased' && e.body.trim())!;
-    expect(newest.version).toBe(RENDERCHECK_VERSION_FOR_TEST);
+    // The newest entry of the file, which is Unreleased while it has content, and the newest release is the package version.
+    const newest = entries.find((e) => e.body.trim())!;
+    expect(entries.find((e) => e.version !== 'Unreleased' && e.body.trim())!.version).toBe(RENDERCHECK_VERSION_FOR_TEST);
     const { container } = await renderRoute(ROUTES.CHANGELOG);
     const items = [...container.querySelectorAll('[data-changelog-entry]')] as HTMLElement[];
     expect(items.length).toBeGreaterThanOrEqual(3);
     // the newest entry of the page is the newest entry of the file, with its date and every bullet
     const first = items[0];
     expect(first.getAttribute('data-changelog-entry')).toBe(newest.version);
-    expect(first.textContent).toContain(newest.date!);
+    if (newest.date) expect(first.textContent).toContain(newest.date);
     const bullets = [...newest.body.matchAll(/^- ((?:.|\n(?!- |#|\n))+)/gm)].map((m) => plain(m[1].replace(/\n\s*/g, ' ')));
     expect(bullets.length).toBeGreaterThan(0);
     const shown = plain(first.textContent ?? '');

@@ -179,7 +179,7 @@ describe('diagrams', () => {
     'provenance', 'provenance diff', 'read', 'original', 'processed', 'original vs processed',
     // the three surfaces, the reader and the report
     'CLI', 'Library', 'MCP server', 'One reader', 'checkProvenance', 'One report', 'report_version, conclusive',
-    'Exit code', '0, 1 or 2', 'JSON', 'for scripts and agents', 'call', 'returns',
+    'Exit code', '0, 1 or 2', 'JSON', 'published schema: /schemas', 'for scripts and agents', 'call', 'returns',
     // the trust boundary
     'File metadata text', 'untrusted', 'sanitiser', 'replaces hidden characters, caps length', 'untrusted_data',
     'labelled data, not instructions', 'summary', 'fixed templates', 'never reaches', 'the summary',
@@ -227,6 +227,21 @@ describe('diagrams', () => {
     for (const w of HEADLINES) expect(pkg('src/provenance/compare.ts'), w).toContain(w);
     // the summary is built from fixed templates (what diagram c states)
     expect(report).toMatch(/summary comes only from these fixed templates/);
+  });
+
+  it('ties the schema label to the schemas the site publishes', () => {
+    const dir = path.join(root, 'public', 'schemas');
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
+    expect(files).toContain('provenance-report.v1.schema.json');
+    for (const f of files) {
+      const schema = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      // each schema is served at the path of its $id, under /schemas
+      expect(new URL(schema.$id).pathname).toBe(`/schemas/${f}`);
+    }
+    // the report schema names the fields the diagram shows
+    const report = JSON.parse(fs.readFileSync(path.join(dir, 'provenance-report.v1.schema.json'), 'utf8'));
+    for (const field of ['report_version', 'conclusive']) expect(Object.keys(report.properties), field).toContain(field);
+    expect([...ALLOWED_LABELS].some((l) => l.includes('/schemas'))).toBe(true);
   });
 
   it('notices a label that names nothing in the code', () => {

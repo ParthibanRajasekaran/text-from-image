@@ -141,13 +141,14 @@ export function SurfacesDiagram() {
   return (
     <Figure
       id={id}
-      height={348}
+      height={376}
       title="One core, three surfaces"
-      desc="The command line, the library and the MCP server all call one reader, checkProvenance. It returns one report with report_version and conclusive. The command line sets an exit code, and the report is available as JSON for scripts and agents."
+      desc="The command line, the library and the MCP server all call one reader, checkProvenance. It returns one report with report_version and conclusive, which has a published schema under /schemas. The command line sets an exit code, and the report is available as JSON for scripts and agents."
       caption={
         <>
-          The command line, the library and the MCP server call the same reader and get the same report. The command
-          line also sets an exit code; scripts and agents read the JSON.
+          The command line, the library and the MCP server call the same reader and get the same report, which has a
+          published JSON Schema under <code>/schemas</code>. The command line also sets an exit code; scripts and
+          agents read the JSON.
         </>
       }
     >
