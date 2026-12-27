@@ -43,7 +43,7 @@ describe('structured data', () => {
       expect(ld.author, route).toMatchObject({ '@type': 'Person', name: 'Parthiban Rajasekaran' });
       expect(ld.author.url, route).toMatch(/^https:\/\/getrendercheck\.com\/about$/);
       // the copy rules apply to the structured data too
-      expect(JSON.stringify(ld)).not.toMatch(/—|\b(authentic|verified|only|first|real)\b/i);
+      expect(JSON.stringify(ld)).not.toMatch(/\u2014|\b(authentic|verified|only|first|real)\b/i);
     }
   });
 });
@@ -118,7 +118,7 @@ describe('copy and claims', () => {
     execFileSync('node', ['scripts/check-claims.mjs'], { cwd: root, stdio: 'pipe' });
     // the files this change wrote or rewrote carry no em dash
     for (const f of ['pages/Provenance.tsx', 'pages/Developers.tsx', 'pages/Access.tsx', 'pages/RenderCheck.tsx', 'pages/Changelog.tsx', 'pages/CaseStudies.tsx', 'components/provenance/ProvenanceDiagrams.tsx', 'components/shell/Header.tsx', 'components/shell/Footer.tsx']) {
-      expect(read(f), f).not.toMatch(/—/);
+      expect(read(f), f).not.toMatch(/\u2014/);
     }
   });
 

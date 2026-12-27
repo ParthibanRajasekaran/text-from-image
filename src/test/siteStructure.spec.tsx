@@ -222,7 +222,7 @@ describe('home', () => {
     expect(description).toMatch(/metadata/i);
     expect(description).toMatch(/\bAI\b/);
     expect(description).toMatch(/offline/i);
-    expect(description).not.toMatch(/—/);
+    expect(description).not.toMatch(/\u2014/);
     expect(description.length).toBeLessThanOrEqual(200);
     // the page sets the same title when the script runs
     await waitFor(() => expect(document.title).toBe(title));
