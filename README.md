@@ -39,7 +39,7 @@ metadata only, and never says an image is "not AI". Metadata is unsigned and can
 every report states `conclusive: false`.
 
 ```bash
-npx rendercheck provenance photo.png
+npx @rendercheck/sdk provenance photo.png
 ```
 
 ```
@@ -52,7 +52,7 @@ signals:
 
 `provenance diff original.png processed.png` tells you whether a claim survived a resize or re-encode: the headline
 is `survived`, `changed`, `lost` or `nothing_to_preserve`. The JSON output has published
-[schemas](./packages/rendercheck/STABILITY.md) so you can validate it in your own pipeline. Output shown here was
+[JSON Schemas](./packages/rendercheck/schemas) so you can validate it in your own pipeline. Output shown here (trimmed) was
 produced by running the commands on a test image.
 
 ## What is in this repository
