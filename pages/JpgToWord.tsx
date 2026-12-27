@@ -89,7 +89,7 @@ export default function JpgToWord() {
         description="Transform JPG images into editable Word documents with OCR technology"
       >
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Overview</h2>
+        <h2 className="text-h2 mb-3">Overview</h2>
         <p className="mb-4">
           Converting JPG images to Word documents transforms static visual content into editable, formatted, professional text files. Whether you've scanned a printed letter, photographed meeting notes, or received a document as an image file, our OCR-powered converter extracts the text and prepares it for import into Microsoft Word, Google Docs, or any word processor.
         </p>
@@ -100,7 +100,7 @@ export default function JpgToWord() {
           Our browser-based tool uses Tesseract OCR to recognize text from JPG (and PNG, WEBP, GIF, BMP) images, then outputs plain text that you can paste directly into Word or download as a .txt file for conversion to .docx. All processing happens locally in your browser, no uploads, no account required, and complete privacy.
         </p>
 
-        <h3 className="text-xl font-medium mt-6 mb-3">Who Benefits from JPG to Word Conversion</h3>
+        <h3 className="text-h3 mt-6 mb-3">Who Benefits from JPG to Word Conversion</h3>
         <ul className="space-y-3 ml-2">
           <li>
             <strong className="block mb-1">Office Professionals & Administrators:</strong>
@@ -134,12 +134,12 @@ export default function JpgToWord() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">How JPG to Word Conversion Works</h2>
+        <h2 className="text-h2 mb-3">How JPG to Word Conversion Works</h2>
         <p className="mb-4">
           Converting images to Word-ready documents involves OCR (Optical Character Recognition) to extract text, followed by formatting and export steps. Here's the complete process:
         </p>
 
-        <h3 className="text-xl font-medium mb-2">Stage 1: OCR Text Extraction</h3>
+        <h3 className="text-h3 mb-2">Stage 1: OCR Text Extraction</h3>
         <p className="mb-3">
           The conversion begins with OCR to identify and extract text from the JPG image:
         </p>
@@ -149,7 +149,7 @@ export default function JpgToWord() {
           <li><strong>Character recognition:</strong> Tesseract OCR analyzes each detected character, comparing it against trained models of letter shapes. The engine recognizes letters, numbers, punctuation, and special symbols.</li>
         </ul>
 
-        <h3 className="text-xl font-medium mb-2">Stage 2: Text Structure Preservation</h3>
+        <h3 className="text-h3 mb-2">Stage 2: Text Structure Preservation</h3>
         <p className="mb-3">
           Once text is extracted, the system attempts to preserve document structure:
         </p>
@@ -162,7 +162,7 @@ export default function JpgToWord() {
           <em>Note:</em> Complex formatting (fonts, colors, bold/italic, tables, images) is not preserved in the OCR output. You'll need to reapply these in Word after importing the text.
         </p>
 
-        <h3 className="text-xl font-medium mb-2">Stage 3: Plain Text Output</h3>
+        <h3 className="text-h3 mb-2">Stage 3: Plain Text Output</h3>
         <p className="mb-3">
           The extracted text is delivered as plain text (UTF-8 Unicode):
         </p>
@@ -172,7 +172,7 @@ export default function JpgToWord() {
           <li><strong>Special characters:</strong> Unicode characters (accented letters, symbols, emoji, non-Latin scripts) are fully supported.</li>
         </ul>
 
-        <h3 className="text-xl font-medium mb-2">Stage 4: Importing into Word</h3>
+        <h3 className="text-h3 mb-2">Stage 4: Importing into Word</h3>
         <p className="mb-3">
           Once you have the extracted text, import it into Microsoft Word:
         </p>
@@ -188,14 +188,14 @@ export default function JpgToWord() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Step-by-Step: Converting JPG to Word</h2>
+        <h2 className="text-h2 mb-3">Step-by-Step: Converting JPG to Word</h2>
         <p className="mb-4">
           Follow these detailed instructions to convert a JPG image into an editable Word document:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 1: Prepare Your JPG Image</h3>
+            <h3 className="text-h3 mb-2">Step 1: Prepare Your JPG Image</h3>
             <p className="mb-2">
               Before conversion, optimize your image for best OCR results:
             </p>
@@ -209,28 +209,28 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 2: Upload the JPG Image</h3>
+            <h3 className="text-h3 mb-2">Step 2: Upload the JPG Image</h3>
             <p className="mb-2">
               Navigate to the homepage or the <Link to="/jpg-to-word" className="text-primary hover:text-primary/80">JPG to Word</Link> tool. Upload your image using one of these methods:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Drag and drop:</strong> Drag the JPG file from your desktop or file manager directly into the dropzone.</li>
               <li><strong>File browser:</strong> Click the dropzone or "Choose File" button to open your system's file picker and select the image.</li>
-              <li><strong>Paste from clipboard:</strong> If you've taken a screenshot or copied an image (Ctrl+C / Cmd+C), click the dropzone and press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Ctrl+V</kbd> (Windows/Linux) or <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Cmd+V</kbd> (Mac) to paste it instantly.</li>
+              <li><strong>Paste from clipboard:</strong> If you've taken a screenshot or copied an image (Ctrl+C / Cmd+C), click the dropzone and press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Ctrl+V</kbd> (Windows/Linux) or <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Cmd+V</kbd> (Mac) to paste it instantly.</li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 3: Preview and Verify</h3>
+            <h3 className="text-h3 mb-2">Step 3: Preview and Verify</h3>
             <p>
               After uploading, a preview of your image appears. Inspect it to confirm the text is legible, properly oriented, and in focus. If you notice issues (blur, heavy shadows, incorrect orientation), edit the image and re-upload before proceeding.
             </p>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 4: Extract Text with OCR</h3>
+            <h3 className="text-h3 mb-2">Step 4: Extract Text with OCR</h3>
             <p className="mb-2">
-              Click the <strong>"Extract Text"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Enter</kbd>). The OCR engine processes the image and extracts all text. A progress indicator shows:
+              Click the <strong>"Extract Text"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Enter</kbd>). The OCR engine processes the image and extracts all text. A progress indicator shows:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Analyzing image...</strong> Detecting text regions and optimizing for OCR</li>
@@ -243,7 +243,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 5: Review Extracted Text</h3>
+            <h3 className="text-h3 mb-2">Step 5: Review Extracted Text</h3>
             <p className="mb-2">
               The extracted text appears in an editable text box below the image. Review it carefully:
             </p>
@@ -255,7 +255,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 6: Transfer Text to Word</h3>
+            <h3 className="text-h3 mb-2">Step 6: Transfer Text to Word</h3>
             <p className="mb-2">
               You have two options for importing the text into Microsoft Word:
             </p>
@@ -263,7 +263,7 @@ export default function JpgToWord() {
               <div>
                 <strong className="block mb-1">Option A: Copy and Paste</strong>
                 <ol className="list-decimal ml-6 space-y-1">
-                  <li>Click <strong>"Copy"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">C</kbd>) to copy the text to your clipboard.</li>
+                  <li>Click <strong>"Copy"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">C</kbd>) to copy the text to your clipboard.</li>
                   <li>Open Microsoft Word and create a new document (<strong>File → New</strong>).</li>
                   <li>Paste the text (Ctrl+V / Cmd+V) into the Word document.</li>
                   <li>Word preserves paragraph breaks and basic structure. You can now format, edit, and save as .docx.</li>
@@ -272,7 +272,7 @@ export default function JpgToWord() {
               <div>
                 <strong className="block mb-1">Option B: Download and Import</strong>
                 <ol className="list-decimal ml-6 space-y-1">
-                  <li>Click <strong>"Download"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">D</kbd>) to save the text as a .txt file on your computer.</li>
+                  <li>Click <strong>"Download"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">D</kbd>) to save the text as a .txt file on your computer.</li>
                   <li>Open Microsoft Word.</li>
                   <li>Go to <strong>File → Open</strong> and select the downloaded .txt file.</li>
                   <li>Word converts the plain text to a .docx document automatically. Save it (<strong>File → Save As → Word Document (.docx)</strong>).</li>
@@ -282,7 +282,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 7: Format and Finalize in Word</h3>
+            <h3 className="text-h3 mb-2">Step 7: Format and Finalize in Word</h3>
             <p className="mb-2">
               After importing, apply formatting to match your desired document style:
             </p>
@@ -297,7 +297,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 8: Save and Share</h3>
+            <h3 className="text-h3 mb-2">Step 8: Save and Share</h3>
             <p className="mb-2">
               Once formatting is complete, save your document:
             </p>
@@ -311,21 +311,21 @@ export default function JpgToWord() {
 
         <div className="mt-4 p-4 bg-primary/10 border-l-4 border-primary rounded">
           <p className="font-medium mb-1">Pro Tip: Multi-Page Documents</p>
-          <p className="text-sm">
+          <p className="text-small">
             For multi-page scanned documents, extract each page separately (page-01, page-02, etc.). Then, in Word, open the first page's .docx file and use <strong>Insert → Object → Text from File</strong> to append subsequent pages in order, creating a single cohesive document.
           </p>
         </div>
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Maximizing OCR Accuracy for Word Conversion</h2>
+        <h2 className="text-h2 mb-3">Maximizing OCR Accuracy for Word Conversion</h2>
         <p className="mb-4">
           Document conversion quality depends heavily on OCR accuracy. Follow these best practices for reliable results:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Scanning and Photography Guidelines</h3>
+            <h3 className="text-h3 mb-2">Scanning and Photography Guidelines</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Scan at high DPI:</strong> 300 DPI minimum for printed documents; 600 DPI for documents with small fonts (below 10pt).</li>
               <li><strong>Use flatbed scanners:</strong> Flatbed scanners produce better results than sheet-fed scanners, which may introduce skew or shadow artifacts.</li>
@@ -336,7 +336,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Lighting and Image Quality</h3>
+            <h3 className="text-h3 mb-2">Lighting and Image Quality</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Even illumination:</strong> Use diffused natural light or overhead soft lighting. Avoid direct sunlight or harsh shadows across the page.</li>
               <li><strong>No glare:</strong> For glossy paper or laminated documents, angle the camera or light source to eliminate reflections.</li>
@@ -346,7 +346,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Text and Font Considerations</h3>
+            <h3 className="text-h3 mb-2">Text and Font Considerations</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Printed text preferred:</strong> OCR performs best on typed or printed documents. Handwritten documents have lower accuracy; review the output before relying on it.</li>
               <li><strong>Font size:</strong> Text smaller than 9pt often causes errors. If possible, enlarge the original document or scan at higher DPI.</li>
@@ -356,7 +356,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Handling Complex Document Layouts</h3>
+            <h3 className="text-h3 mb-2">Handling Complex Document Layouts</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Multi-column text:</strong> OCR may merge or scramble column order. For best results, crop each column separately and extract individually, then reassemble in Word.</li>
               <li><strong>Tables and lists:</strong> Simple tables are recognized, but complex tables with merged cells or nested structures may lose formatting. Consider using our <Link to="/jpg-to-excel" className="text-primary hover:text-primary/80">JPG to Excel</Link> tool for table extraction, then paste into Word.</li>
@@ -366,7 +366,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Post-OCR Editing in Word</h3>
+            <h3 className="text-h3 mb-2">Post-OCR Editing in Word</h3>
             <p className="mb-2">
               Even with high-quality images, some OCR errors are inevitable. Budget time for post-processing:
             </p>
@@ -379,7 +379,7 @@ export default function JpgToWord() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">When to Re-Scan or Re-Photograph</h3>
+            <h3 className="text-h3 mb-2">When to Re-Scan or Re-Photograph</h3>
             <p className="mb-2">
               If your OCR results show significant errors (more than 10% of words incorrect or unreadable), it's faster to re-capture the document with better conditions than to manually fix extensive mistakes:
             </p>
@@ -393,7 +393,7 @@ export default function JpgToWord() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Privacy & Security</h2>
+        <h2 className="text-h2 mb-3">Privacy & Security</h2>
         <p className="mb-4">
           Converting business documents, contracts, or personal records requires strong privacy protections. Here's how our tool safeguards your data:
         </p>
@@ -412,7 +412,7 @@ export default function JpgToWord() {
 
 
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">Frequently Asked Questions</h2>
+        <h2 className="text-h2 mb-3">Frequently Asked Questions</h2>
         <ul className="space-y-3">
           {faqs.map((faq, idx) => (
             <li key={idx}>
@@ -424,9 +424,9 @@ export default function JpgToWord() {
       </section>
 
       <section className="mt-8 pt-6 border-t border-border/40">
-        <h2 className="text-xl font-semibold mb-4 text-center">Related Guides</h2>
+        <h2 className="text-h3 mb-4 text-center">Related Guides</h2>
         <nav>
-          <div className="flex flex-wrap gap-4 justify-center text-sm">
+          <div className="flex flex-wrap gap-4 justify-center text-small">
             <Link to="/jpg-to-excel" className="text-primary hover:text-primary/80">JPG to Excel</Link>
             <span className="text-muted-foreground">|</span>
             <Link to="/copy-text-from-image" className="text-primary hover:text-primary/80">Copy Text from Image</Link>

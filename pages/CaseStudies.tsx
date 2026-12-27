@@ -43,7 +43,7 @@ export default function CaseStudies() {
       {/* Hero */}
       <section className="mb-12">
         <div className="flex items-center gap-3 mb-4">
-          <h1 className="text-4xl sm:text-5xl font-bold text-foreground">Beta adoption</h1>
+          <h1 className="text-h1 md:text-display text-foreground">Beta adoption</h1>
           <StatusBadge variant="developer-beta" />
         </div>
         <p className="text-lg text-muted-foreground max-w-2xl">
@@ -62,7 +62,7 @@ export default function CaseStudies() {
       <section className="mb-12 border border-border rounded-lg p-8 bg-surface/50">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Doctor4Africa</h2>
+            <h2 className="text-h2 text-foreground">Doctor4Africa</h2>
             <p className="text-muted-foreground mt-1">Healthcare data pipeline</p>
           </div>
           <StatusBadge variant="evidence-pending" />
@@ -70,7 +70,7 @@ export default function CaseStudies() {
 
         <div className="prose prose-sm dark:prose-invert max-w-none space-y-4">
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">The Context</h3>
+            <h3 className="text-h3 text-foreground mb-2">The Context</h3>
             <p className="text-foreground/90">
               Doctor4Africa runs a healthcare provider data platform on AWS. They needed to extract and verify provider
               records from intake forms, documents, and handwritten applications before processing them through downstream
@@ -79,7 +79,7 @@ export default function CaseStudies() {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">The Solution</h3>
+            <h3 className="text-h3 text-foreground mb-2">The Solution</h3>
             <p className="text-foreground/90">
               Built an AWS Glue-based pipeline with OCR-driven verification of rendered output. The workflow extracts
               provider information from documents, verifies that the extracted text matches the visible page content, and
@@ -88,10 +88,10 @@ export default function CaseStudies() {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">Status</h3>
+            <h3 className="text-h3 text-foreground mb-2">Status</h3>
             <div className="p-4 bg-status-evidence-pending/10 border border-status-evidence-pending/30 rounded text-foreground/90">
               <p className="font-medium mb-2">Case study in preparation.</p>
-              <ul className="text-sm space-y-1">
+              <ul className="text-small space-y-1">
                 <li>✓ Technical context verified</li>
                 <li>✓ Outreach initiated</li>
                 <li>• Metrics collection in progress</li>
@@ -101,7 +101,7 @@ export default function CaseStudies() {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">Expected Impact</h3>
+            <h3 className="text-h3 text-foreground mb-2">Expected Impact</h3>
             <p className="text-foreground/90">
               Once approved: Healthcare provider record processing at scale, automated verification reducing manual QA,
               documented proof of OCR in production workflows.
@@ -112,7 +112,7 @@ export default function CaseStudies() {
 
       {/* Testimonials */}
       <section className="mb-12 border-t pt-12">
-        <h2 className="text-2xl font-bold text-foreground mb-6">Beta Testimonials</h2>
+        <h2 className="text-h2 text-foreground mb-6">Beta Testimonials</h2>
 
         <div className="p-8 bg-muted/30 border border-border rounded-lg text-center">
           <p className="text-foreground/80 text-lg mb-4">
@@ -126,7 +126,7 @@ export default function CaseStudies() {
 
       {/* Become a Beta Tester */}
       <section className="bg-primary/10 border border-primary/20 rounded-lg p-8">
-        <h3 className="text-2xl font-bold text-foreground mb-3">Become a Beta Tester</h3>
+        <h3 className="text-h3 text-foreground mb-3">Become a Beta Tester</h3>
         <p className="text-muted-foreground mb-6">
           If you're using RenderCheck in a real workflow, we'd love to document your success. Request access and tell us
           about your use case.

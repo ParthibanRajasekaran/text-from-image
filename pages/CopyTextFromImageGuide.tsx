@@ -103,7 +103,7 @@ export default function CopyTextFromImageGuide() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Who Should Use This Tool</h2>
+        <h2 className="text-h2 mb-3">Who Should Use This Tool</h2>
         <p className="mb-3">
           This guide is designed for anyone who regularly encounters text locked inside images. Common use cases include:
         </p>
@@ -120,12 +120,12 @@ export default function CopyTextFromImageGuide() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">How Our OCR Technology Works</h2>
+        <h2 className="text-h2 mb-3">How Our OCR Technology Works</h2>
         <p className="mb-3">
           Optical Character Recognition (OCR) technology analyzes the shapes, patterns, and structures within an image to identify individual characters and words. Our implementation runs the open-source Tesseract engine:
         </p>
         <div className="mb-4">
-          <h3 className="text-xl font-medium mb-2">Fast OCR Engine (Tesseract)</h3>
+          <h3 className="text-h3 mb-2">Fast OCR Engine (Tesseract)</h3>
           <p className="mb-2">
             For clean, printed text with standard fonts, our primary engine delivers results in under 2 seconds. This method excels at:
           </p>
@@ -141,14 +141,14 @@ export default function CopyTextFromImageGuide() {
         </p>
       </section>
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Step-by-Step: Copying Text from Images</h2>
+        <h2 className="text-h2 mb-3">Step-by-Step: Copying Text from Images</h2>
         <p className="mb-4">
           Follow these detailed instructions to extract text from any image using our tool. The entire process typically takes less than 10 seconds.
         </p>
         
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 1: Upload Your Image</h3>
+            <h3 className="text-h3 mb-2">Step 1: Upload Your Image</h3>
             <p className="mb-2">
               Navigate to the home page where you'll find the upload area. You have three convenient options:
             </p>
@@ -163,14 +163,14 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 2: Preview and Confirm</h3>
+            <h3 className="text-h3 mb-2">Step 2: Preview and Confirm</h3>
             <p>
               After selecting your image, you'll see a preview thumbnail. This allows you to verify you've chosen the correct file before processing begins. If the wrong image appears, simply click "Clear" or "Remove" and upload the correct one.
             </p>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 3: Automatic OCR Processing</h3>
+            <h3 className="text-h3 mb-2">Step 3: Automatic OCR Processing</h3>
             <p className="mb-2">
               The moment your image loads, our OCR engine begins analyzing it. You'll see:
             </p>
@@ -185,7 +185,7 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 4: Review Extracted Text</h3>
+            <h3 className="text-h3 mb-2">Step 4: Review Extracted Text</h3>
             <p>
               Once processing completes, the extracted text appears in the results panel on the right side of your screen. Scan through it to verify accuracy. The tool displays:
             </p>
@@ -197,7 +197,7 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 5: Copy to Clipboard</h3>
+            <h3 className="text-h3 mb-2">Step 5: Copy to Clipboard</h3>
             <p className="mb-2">
               To copy the extracted text, you have two options:
             </p>
@@ -211,7 +211,7 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 6: Optional - Download as Text File</h3>
+            <h3 className="text-h3 mb-2">Step 6: Optional - Download as Text File</h3>
             <p>
               If you prefer to save the extracted text for later use, click the "Download" button. This generates a .txt file named after your original image (e.g., "receipt-photo.txt") and saves it to your default downloads folder.
             </p>
@@ -223,14 +223,14 @@ export default function CopyTextFromImageGuide() {
         </p>
       </section>
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Maximizing OCR Accuracy: Best Practices</h2>
+        <h2 className="text-h2 mb-3">Maximizing OCR Accuracy: Best Practices</h2>
         <p className="mb-4">
           While our OCR engine handles a wide variety of image conditions, following these guidelines significantly improves extraction accuracy and reduces errors.
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Image Resolution and DPI</h3>
+            <h3 className="text-h3 mb-2">Image Resolution and DPI</h3>
             <p className="mb-2">
               Higher resolution images yield better results. Aim for these minimum specifications:
             </p>
@@ -245,7 +245,7 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Lighting and Contrast</h3>
+            <h3 className="text-h3 mb-2">Lighting and Contrast</h3>
             <p className="mb-2">
               Good contrast between text and background is crucial. Follow these tips:
             </p>
@@ -257,7 +257,7 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Image Orientation and Alignment</h3>
+            <h3 className="text-h3 mb-2">Image Orientation and Alignment</h3>
             <p className="mb-2">
               Properly oriented images dramatically improve recognition rates:
             </p>
@@ -269,7 +269,7 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Font Considerations</h3>
+            <h3 className="text-h3 mb-2">Font Considerations</h3>
             <p className="mb-2">
               OCR performs best with certain text characteristics:
             </p>
@@ -281,7 +281,7 @@ export default function CopyTextFromImageGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Handling Handwritten Text</h3>
+            <h3 className="text-h3 mb-2">Handling Handwritten Text</h3>
             <p className="mb-2">
               Handwriting recognition is inherently more challenging than printed text, but you can improve results:
             </p>
@@ -302,13 +302,13 @@ export default function CopyTextFromImageGuide() {
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">Privacy note</h2>
+        <h2 className="text-h2 mb-3">Privacy note</h2>
         <p>
           All OCR is performed in your browser. No images or text are uploaded, stored, or shared. No account needed.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">Online vs Native OCR</h2>
+        <h2 className="text-h2 mb-3">Online vs Native OCR</h2>
         <TableWrap>
           <thead>
             <tr className="bg-muted/40">
@@ -349,7 +349,7 @@ export default function CopyTextFromImageGuide() {
 
 
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">FAQs</h2>
+        <h2 className="text-h2 mb-3">FAQs</h2>
         <ul className="space-y-3">
           {faqs.map((faq, idx) => (
             <li key={idx}>
@@ -361,9 +361,9 @@ export default function CopyTextFromImageGuide() {
       </section>
       
       <section className="mt-8 pt-6 border-t border-border/40">
-        <h2 className="text-xl font-semibold mb-4 text-center">Related Guides</h2>
+        <h2 className="text-h3 mb-4 text-center">Related Guides</h2>
         <nav>
-          <div className="flex flex-wrap gap-4 justify-center text-sm">
+          <div className="flex flex-wrap gap-4 justify-center text-small">
             <Link to="/extract-text-from-image" className="text-primary hover:text-primary/80">Extract Text from Image Guide</Link>
             <span className="text-muted-foreground">|</span>
             <Link to="/jpg-to-word" className="text-primary hover:text-primary/80">JPG to Word Guide</Link>

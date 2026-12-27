@@ -75,7 +75,7 @@ export function LegibilitySlider() {
           {/* the verdict */}
           <div className="flex flex-col justify-between gap-6 md:col-span-2">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Contrast ratio</p>
+              <p className="font-mono text-eyebrow uppercase tracking-widest text-muted-foreground">Contrast ratio</p>
               <p className="mt-1 font-display text-5xl font-bold tabular-nums tracking-tight">
                 {ratio.toFixed(1)}
                 <span className="text-2xl text-muted-foreground">:1</span>

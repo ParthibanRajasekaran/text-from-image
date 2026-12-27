@@ -90,7 +90,7 @@ export default function Changelog() {
     >
       {/* Hero */}
       <section className="mb-12">
-        <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">Changelog</h1>
+        <h1 className="text-h1 md:text-display text-foreground mb-4">Changelog</h1>
         <p className="text-lg text-muted-foreground max-w-2xl">
           Product updates, feature releases, and development milestones for RenderCheck. Transparency about what's live, in beta, and planned.
         </p>
@@ -103,8 +103,8 @@ export default function Changelog() {
             <div className="space-y-2">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-xl font-semibold text-foreground">{entry.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{entry.date}</p>
+                  <h3 className="text-h3 text-foreground">{entry.title}</h3>
+                  <p className="text-small text-muted-foreground mt-1">{entry.date}</p>
                 </div>
                 <StatusBadge variant={entry.status} size="sm" />
               </div>
@@ -123,10 +123,10 @@ export default function Changelog() {
 
       {/* Roadmap Teaser */}
       <section className="border-t pt-8 mt-12 space-y-4">
-        <h2 className="text-2xl font-bold text-foreground">What's Next?</h2>
+        <h2 className="text-h2 text-foreground">What's Next?</h2>
         <div className="space-y-3 text-foreground/80">
           <p>Coming in development:</p>
-          <ul className="space-y-2 text-sm ml-4">
+          <ul className="space-y-2 text-small ml-4">
             <li className="flex gap-2">
               <span className="text-muted-foreground">•</span>
               <span>Direct HTTP API access (graduating from beta)</span>
@@ -149,7 +149,7 @@ export default function Changelog() {
 
       {/* Get Involved */}
       <section className="border-t pt-8 mt-8 space-y-4">
-        <h3 className="text-xl font-semibold text-foreground">Want to shape what's next?</h3>
+        <h3 className="text-h3 text-foreground">Want to shape what's next?</h3>
         <p className="text-foreground/80">
           Early access users and beta testers directly influence the roadmap. Try the SDK and tell us what breaks. No account or API key needed.
         </p>

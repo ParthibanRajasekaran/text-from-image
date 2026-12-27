@@ -89,7 +89,7 @@ export default function ExtractTextFromImage() {
         description="Unlock text data from images using OCR that runs in your browser"
       >
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Overview</h2>
+        <h2 className="text-h2 mb-3">Overview</h2>
         <p className="mb-4">
           Extracting text from images transforms locked visual content into usable, editable, searchable data. Whether you're digitizing a library of printed materials, pulling quotes from social media screenshots, or archiving handwritten notes, text extraction automates what would otherwise be hours of manual retyping.
         </p>
@@ -100,7 +100,7 @@ export default function ExtractTextFromImage() {
           Our browser-based extraction tool uses Tesseract OCR (Optical Character Recognition) to identify and isolate text from images in seconds, no software installation, no uploads to external servers, and no limits on how many images you can process.
         </p>
 
-        <h3 className="text-xl font-medium mt-6 mb-3">Who Needs Text Extraction from Images</h3>
+        <h3 className="text-h3 mt-6 mb-3">Who Needs Text Extraction from Images</h3>
         <ul className="space-y-3 ml-2">
           <li>
             <strong className="block mb-1">Researchers & Academics:</strong>
@@ -134,12 +134,12 @@ export default function ExtractTextFromImage() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">How Text Extraction Works: OCR Pipeline Explained</h2>
+        <h2 className="text-h2 mb-3">How Text Extraction Works: OCR Pipeline Explained</h2>
         <p className="mb-4">
           Text extraction is a sophisticated process that combines computer vision, machine learning, and linguistic analysis. Our system performs the following steps to isolate and capture text from images:
         </p>
 
-        <h3 className="text-xl font-medium mb-2">Step 1: Image Acquisition and Normalization</h3>
+        <h3 className="text-h3 mb-2">Step 1: Image Acquisition and Normalization</h3>
         <p className="mb-3">
           When you upload an image, the system first standardizes it for optimal recognition:
         </p>
@@ -149,7 +149,7 @@ export default function ExtractTextFromImage() {
           <li><strong>Resolution assessment:</strong> The system checks image resolution. Very low-resolution images (below 720p) trigger a quality warning, while very high-resolution images may be downscaled slightly to balance speed and accuracy.</li>
         </ul>
 
-        <h3 className="text-xl font-medium mb-2">Step 2: Text Region Detection</h3>
+        <h3 className="text-h3 mb-2">Step 2: Text Region Detection</h3>
         <p className="mb-3">
           Before recognizing individual characters, the system identifies where text exists in the image:
         </p>
@@ -162,7 +162,7 @@ export default function ExtractTextFromImage() {
           This stage is crucial for complex images containing multiple text blocks (e.g., newspaper pages, infographics with captions, or screenshots with overlaid text).
         </p>
 
-        <h3 className="text-xl font-medium mb-2">Step 3: Character Recognition (OCR)</h3>
+        <h3 className="text-h3 mb-2">Step 3: Character Recognition (OCR)</h3>
         <p className="mb-3">
           With text regions identified, the OCR engine processes each bounding box:
         </p>
@@ -172,7 +172,7 @@ export default function ExtractTextFromImage() {
           <li><strong>Confidence scoring:</strong> Each recognized character receives a confidence score (0-100%). Low-confidence characters may be flagged for review or alternative processing.</li>
         </ul>
 
-        <h3 className="text-xl font-medium mb-2">Step 4: Text Reconstruction and Formatting</h3>
+        <h3 className="text-h3 mb-2">Step 4: Text Reconstruction and Formatting</h3>
         <p className="mb-3">
           Finally, the system assembles individual character recognitions into coherent text:
         </p>
@@ -189,14 +189,14 @@ export default function ExtractTextFromImage() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Step-by-Step: Extract Text from Any Image</h2>
+        <h2 className="text-h2 mb-3">Step-by-Step: Extract Text from Any Image</h2>
         <p className="mb-4">
           Follow this detailed workflow to extract text from images efficiently:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 1: Prepare Your Image</h3>
+            <h3 className="text-h3 mb-2">Step 1: Prepare Your Image</h3>
             <p className="mb-2">
               Before uploading, optimize your image for best extraction results:
             </p>
@@ -209,19 +209,19 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 2: Upload the Image</h3>
+            <h3 className="text-h3 mb-2">Step 2: Upload the Image</h3>
             <p className="mb-2">
               Navigate to the <Link to="/" className="text-primary hover:text-primary/80">home page</Link> or <Link to="/extract-text-from-image" className="text-primary hover:text-primary/80">Extract Text from Image</Link> tool. Load your image using one of these methods:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Drag and drop:</strong> Drag the image file from your desktop or file manager into the dropzone.</li>
               <li><strong>File browser:</strong> Click the dropzone or "Choose File" button to open your system's file picker.</li>
-              <li><strong>Paste from clipboard:</strong> If you've taken a screenshot or copied an image, click the dropzone and press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Ctrl+V</kbd> (Windows/Linux) or <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Cmd+V</kbd> (Mac) to paste it instantly.</li>
+              <li><strong>Paste from clipboard:</strong> If you've taken a screenshot or copied an image, click the dropzone and press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Ctrl+V</kbd> (Windows/Linux) or <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Cmd+V</kbd> (Mac) to paste it instantly.</li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 3: Preview and Verify</h3>
+            <h3 className="text-h3 mb-2">Step 3: Preview and Verify</h3>
             <p>
               After uploading, the image appears in a preview pane. Inspect it to confirm:
             </p>
@@ -236,9 +236,9 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 4: Start Text Extraction</h3>
+            <h3 className="text-h3 mb-2">Step 4: Start Text Extraction</h3>
             <p className="mb-2">
-              Click the <strong>"Extract Text"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Enter</kbd>). The extraction process begins immediately. You'll see progress indicators:
+              Click the <strong>"Extract Text"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Enter</kbd>). The extraction process begins immediately. You'll see progress indicators:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Analyzing image...</strong> Detecting text regions and preparing for OCR</li>
@@ -251,7 +251,7 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 5: Review Extracted Text</h3>
+            <h3 className="text-h3 mb-2">Step 5: Review Extracted Text</h3>
             <p className="mb-2">
               The extracted text appears in an editable text box below the image. Review it carefully:
             </p>
@@ -266,25 +266,25 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 6: Use the Extracted Text</h3>
+            <h3 className="text-h3 mb-2">Step 6: Use the Extracted Text</h3>
             <p className="mb-2">
               Choose how to export or use the extracted text:
             </p>
             <ul className="list-disc ml-6 space-y-1">
-              <li><strong>Copy to clipboard:</strong> Click <strong>"Copy"</strong> or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">C</kbd>. The text is now in your clipboard, ready to paste (Ctrl+V / Cmd+V) into any application.</li>
-              <li><strong>Download as .txt file:</strong> Click <strong>"Download"</strong> or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">D</kbd> to save the text as a plain text file on your computer.</li>
+              <li><strong>Copy to clipboard:</strong> Click <strong>"Copy"</strong> or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">C</kbd>. The text is now in your clipboard, ready to paste (Ctrl+V / Cmd+V) into any application.</li>
+              <li><strong>Download as .txt file:</strong> Click <strong>"Download"</strong> or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">D</kbd> to save the text as a plain text file on your computer.</li>
               <li><strong>Select partial text:</strong> Use your mouse to select specific portions of the extracted text, then copy or edit just those sections.</li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 7: Process Multiple Images (Optional)</h3>
+            <h3 className="text-h3 mb-2">Step 7: Process Multiple Images (Optional)</h3>
             <p className="mb-2">
               If you have multiple images to extract from:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Sequential processing:</strong> Extract one image, then click "New Image" or simply upload the next file. Your previous extraction is automatically saved to History.</li>
-              <li><strong>Access history:</strong> Press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">H</kbd> or click the <strong>"History"</strong> button to view all past extractions in the current session. You can copy or download any previous result from the history panel.</li>
+              <li><strong>Access history:</strong> Press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">H</kbd> or click the <strong>"History"</strong> button to view all past extractions in the current session. You can copy or download any previous result from the history panel.</li>
               <li><strong>Parallel tabs:</strong> For batch processing, open multiple browser tabs (one per image) and extract simultaneously. Each tab operates independently.</li>
             </ul>
           </div>
@@ -292,21 +292,21 @@ export default function ExtractTextFromImage() {
 
         <div className="mt-4 p-4 bg-primary/10 border-l-4 border-primary rounded">
           <p className="font-medium mb-1">Pro Tip: Organizing Large Extraction Projects</p>
-          <p className="text-sm">
+          <p className="text-small">
             When digitizing a multi-page document or batch of images, create a folder structure on your computer beforehand. Download each extracted text file with a descriptive filename (e.g., "page-01.txt", "page-02.txt"), making it easy to combine or reference them later.
           </p>
         </div>
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Advanced Tips for Reliable Text Extraction</h2>
+        <h2 className="text-h2 mb-3">Advanced Tips for Reliable Text Extraction</h2>
         <p className="mb-4">
           Extraction accuracy depends heavily on image quality and content characteristics. Apply these techniques for optimal results:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Image Quality Standards</h3>
+            <h3 className="text-h3 mb-2">Image Quality Standards</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Resolution threshold:</strong> 1280×720 pixels minimum; 1920×1080 or higher recommended for small text (10pt or smaller).</li>
               <li><strong>Compression artifacts:</strong> Avoid heavily compressed JPEGs (quality settings below 80%). Compression introduces blocky artifacts that confuse OCR. Use PNG for screenshots or scanned documents.</li>
@@ -315,7 +315,7 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Lighting and Exposure</h3>
+            <h3 className="text-h3 mb-2">Lighting and Exposure</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Even illumination:</strong> Avoid dark corners or bright hotspots. Use diffused natural light or soft artificial lighting.</li>
               <li><strong>Eliminate glare:</strong> Glossy or laminated pages can create reflections. Angle your camera or move the light source to minimize shine.</li>
@@ -324,7 +324,7 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Text Orientation and Layout</h3>
+            <h3 className="text-h3 mb-2">Text Orientation and Layout</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Horizontal alignment:</strong> Ensure text lines are horizontal (not tilted). Most OCR engines expect left-to-right, top-to-bottom reading order for Latin scripts.</li>
               <li><strong>Deskewing:</strong> If the image is skewed (perspective distortion from angled photography), use a photo editing app's "perspective correction" or "deskew" tool.</li>
@@ -333,7 +333,7 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Font and Typography Considerations</h3>
+            <h3 className="text-h3 mb-2">Font and Typography Considerations</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Font size:</strong> Text smaller than 9pt (roughly 12px on screen) often causes errors. If your source allows, increase font size before capturing the image.</li>
               <li><strong>Font style:</strong> Plain, sans-serif fonts (Arial, Helvetica, Calibri) and standard serif fonts (Times New Roman, Georgia) work best. Highly decorative, script, or handwritten fonts are more error-prone.</li>
@@ -342,7 +342,7 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Handling Special Content Types</h3>
+            <h3 className="text-h3 mb-2">Handling Special Content Types</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Handwritten text:</strong> OCR accuracy drops significantly for handwriting. For best results, use images of clear, legible print handwriting (not cursive). Review the output before relying on it.</li>
               <li><strong>Text on colored backgrounds:</strong> Text overlaid on photos or colored backgrounds (e.g., infographics, memes) is more challenging. Crop to isolate text regions if possible.</li>
@@ -352,7 +352,7 @@ export default function ExtractTextFromImage() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">When to Re-Extract</h3>
+            <h3 className="text-h3 mb-2">When to Re-Extract</h3>
             <p className="mb-2">
               Consider re-capturing and re-extracting if:
             </p>
@@ -369,7 +369,7 @@ export default function ExtractTextFromImage() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Privacy & Security in Text Extraction</h2>
+        <h2 className="text-h2 mb-3">Privacy & Security in Text Extraction</h2>
         <p className="mb-4">
           Extracting text from sensitive documents requires robust privacy protections. Here's how our tool safeguards your data:
         </p>
@@ -388,7 +388,7 @@ export default function ExtractTextFromImage() {
 
 
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">Frequently Asked Questions</h2>
+        <h2 className="text-h2 mb-3">Frequently Asked Questions</h2>
         <ul className="space-y-3">
           {faqs.map((faq, idx) => (
             <li key={idx}>
@@ -400,9 +400,9 @@ export default function ExtractTextFromImage() {
       </section>
       
       <section className="mt-8 pt-6 border-t border-border/40">
-        <h2 className="text-xl font-semibold mb-4 text-center">Related Guides</h2>
+        <h2 className="text-h3 mb-4 text-center">Related Guides</h2>
         <nav>
-          <div className="flex flex-wrap gap-4 justify-center text-sm">
+          <div className="flex flex-wrap gap-4 justify-center text-small">
             <Link to="/copy-text-from-image" className="text-primary hover:text-primary/80">Copy Text from Image</Link>
             <span className="text-muted-foreground">|</span>
             <Link to="/image-to-text" className="text-primary hover:text-primary/80">Image to Text Converter</Link>

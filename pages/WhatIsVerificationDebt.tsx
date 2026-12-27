@@ -54,7 +54,7 @@ export default function WhatIsVerificationDebt() {
       jsonLd={jsonLd}
     >
       <section id="definition" className="mb-12 scroll-mt-24">
-        <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">What is verification debt?</h1>
+        <h1 className="text-h1 md:text-display text-foreground mb-4">What is verification debt?</h1>
         <p className="text-lg text-muted-foreground max-w-2xl mb-6">
           Verification debt is the gap between what your tests assert and what users actually see on screen.
         </p>
@@ -70,7 +70,7 @@ export default function WhatIsVerificationDebt() {
       </section>
 
       <section id="why-ai" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-4">Why AI-generated UI makes it worse</h2>
+        <h2 className="text-h2 text-foreground mb-4">Why AI-generated UI makes it worse</h2>
         <p className="text-foreground/90 mb-4">
           AI coding tools produce plausible components quickly, and the tests that come with them usually assert on the
           DOM: an element exists, a string is present in the markup. Both can be true while the screen is wrong. When
@@ -83,7 +83,7 @@ export default function WhatIsVerificationDebt() {
       </section>
 
       <section id="five-types" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-4">Five failure types</h2>
+        <h2 className="text-h2 text-foreground mb-4">Five failure types</h2>
         <p className="text-foreground/90 mb-6">
           The{' '}
           <Link className="underline" to={ROUTES.AI_UI_BUG_GALLERY}>
@@ -96,18 +96,18 @@ export default function WhatIsVerificationDebt() {
           {EXAMPLES.map((e) => (
             <div key={e.category} className="border border-border rounded-lg p-4">
               <h3 className="font-semibold text-foreground mb-2">{e.category}</h3>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-small text-muted-foreground">
                 Expected <code className="text-foreground">{e.expected}</code>, screen shows{' '}
                 <code className="text-foreground">{e.shown}</code>.
               </p>
-              <p className="text-sm text-foreground/90 mt-1">{e.why}</p>
+              <p className="text-small text-foreground/90 mt-1">{e.why}</p>
             </div>
           ))}
         </div>
       </section>
 
       <section id="pay-down" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-4">Paying it down</h2>
+        <h2 className="text-h2 text-foreground mb-4">Paying it down</h2>
         <ol className="list-decimal pl-6 space-y-2 text-foreground/90 mb-6">
           <li>List the screens where wrong text is costly: prices, totals, dates, legal copy, confirmations.</li>
           <li>Add one rendered-text assertion per screen, not one per component.</li>
@@ -139,7 +139,7 @@ await expect(page).toShowText('Total: $14.00', { minConfidence: 85 });`}
       </section>
 
       <section id="limits" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-4">What this does not cover</h2>
+        <h2 className="text-h2 text-foreground mb-4">What this does not cover</h2>
         <ul className="list-disc pl-6 space-y-2 text-foreground/90">
           <li>OCR is probabilistic. It can misread unusual fonts or small text, so thresholds need tuning.</li>
           <li>It checks that specific text is visible and legible. It is not a full visual regression tool.</li>
@@ -148,7 +148,7 @@ await expect(page).toShowText('Total: $14.00', { minConfidence: 85 });`}
       </section>
 
       <section id="faq" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-6">FAQ</h2>
+        <h2 className="text-h2 text-foreground mb-6">FAQ</h2>
         <div className="space-y-5">
           {FAQS.map((f) => (
             <div key={f.question}>

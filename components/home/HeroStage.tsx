@@ -34,7 +34,7 @@ function ScanDemo({ progress }: { progress: MotionValue<number> }) {
         <div className="grid gap-0 md:grid-cols-2 lg:grid-cols-[1fr_1.4fr] 2xl:grid-cols-2">
           {/* left: the rendered screen under test */}
           <div className="relative border-b border-border/60 p-6 sm:p-8 lg:p-5 2xl:p-8 tall:p-10 xtall:p-12 md:border-b-0 md:border-r">
-            <p className="mb-4 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <p className="mb-4 font-mono text-eyebrow uppercase tracking-widest text-muted-foreground">
               Rendered screen
             </p>
             <div className="relative overflow-hidden rounded-xl border border-border/60 bg-background/70 p-6 tall:p-8 xtall:p-10">
@@ -69,11 +69,11 @@ function ScanDemo({ progress }: { progress: MotionValue<number> }) {
           {/* right: the assertion and its verdict */}
           <div className="p-6 sm:p-8 lg:p-5 2xl:p-8">
             <div className="mb-4 flex items-center justify-between">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Assertion</p>
+              <p className="font-mono text-eyebrow uppercase tracking-widest text-muted-foreground">Assertion</p>
               <CopyButton text={"await expect(page).toShowText('Payment successful');"} />
             </div>
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll long code */}
-            <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-xl border border-code-border bg-code-bg p-4 font-mono text-[13px] leading-6 text-code-text lg:px-3 lg:text-[11px] 2xl:px-4 2xl:text-[13px]">
+            <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-xl border border-code-border bg-code-bg p-4 font-mono text-code leading-6 text-code-text lg:px-3 lg:text-eyebrow 2xl:px-4 2xl:text-code">
               <code>
                 <span className="text-code-text/70">await</span> expect(page)
                 {'\n'}  .<span className="text-white">toShowText</span>(
@@ -158,7 +158,7 @@ export function HeroStage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12 }}
-            className="font-display text-5xl font-semibold leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-[3.5rem] xl:text-[4.25rem] tall:text-[4.5rem] xtall:text-[5rem] [text-wrap:balance]"
+            className="font-display text-5xl font-semibold leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-display xl:text-[4.25rem] tall:text-[4.5rem] xtall:text-[5rem] [text-wrap:balance]"
           >
             Verify what <span className="whitespace-nowrap">AI-generated</span> UI actually shows
           </motion.h1>
@@ -181,13 +181,13 @@ export function HeroStage() {
           >
             <a
               href={ROUTES.DEVELOPERS}
-              className="inline-flex h-12 tall:h-14 items-center justify-center rounded-full bg-primary px-8 text-[15px] tall:text-base font-medium text-primary-foreground transition duration-150 hover:opacity-85 active:scale-[0.98]"
+              className="inline-flex h-12 tall:h-14 items-center justify-center rounded-full bg-primary px-8 text-body tall:text-base font-medium text-primary-foreground transition duration-150 hover:opacity-85 active:scale-[0.98]"
             >
               Read the docs
             </a>
             <a
               href="#ocr-tool"
-              className="inline-flex h-12 tall:h-14 items-center justify-center rounded-full border border-border px-8 text-[15px] tall:text-base font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
+              className="inline-flex h-12 tall:h-14 items-center justify-center rounded-full border border-border px-8 text-body tall:text-base font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
             >
               Try the browser OCR
             </a>
@@ -203,7 +203,7 @@ export function HeroStage() {
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="ml-3 text-[11px] text-code-text/70">terminal</span>
+              <span className="ml-3 text-eyebrow text-code-text/70">terminal</span>
             </div>
             <div className="flex items-center justify-between gap-3 px-4 py-3.5">
               <span><span className="select-none text-code-text/70">$ </span>npm i -D @rendercheck/sdk</span>

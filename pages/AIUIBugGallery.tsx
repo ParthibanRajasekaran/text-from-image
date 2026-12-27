@@ -112,14 +112,14 @@ export default function AIUIBugGallery() {
       {/* Hero */}
       <section id="overview" className="mb-12">
         <div className="flex items-center gap-3 mb-4">
-          <h1 className="text-4xl sm:text-5xl font-bold text-foreground">AI UI Bug Gallery</h1>
+          <h1 className="text-h1 md:text-display text-foreground">AI UI Bug Gallery</h1>
           <StatusBadge variant="live" />
         </div>
         <p className="text-lg text-muted-foreground max-w-2xl">
           {EXAMPLES.length} worked examples of the UI bugs that pass code tests but fail visible-output verification,
           each with the assertion that catches it.
         </p>
-        <p className="text-sm text-muted-foreground mt-4 max-w-2xl">
+        <p className="text-small text-muted-foreground mt-4 max-w-2xl">
           All examples are synthetic and educational, not real customer incidents. A larger set of 50 is in the{' '}
           <a
             href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/dataset/ai-ui-verification"
@@ -184,7 +184,7 @@ export default function AIUIBugGallery() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-xl font-semibold text-foreground">{example.title}</h3>
+                <h3 className="text-h3 text-foreground">{example.title}</h3>
                 <div className="flex gap-2 mt-2">
                   <span
                     className={`text-xs px-2 py-1 rounded ${
@@ -203,22 +203,22 @@ export default function AIUIBugGallery() {
 
             <div className="space-y-4">
               <div>
-                <h4 className="font-semibold text-foreground text-sm">What went wrong</h4>
-                <p className="text-sm text-foreground/80 mt-1">{example.whatWentWrong}</p>
+                <h4 className="font-semibold text-foreground text-small">What went wrong</h4>
+                <p className="text-small text-foreground/80 mt-1">{example.whatWentWrong}</p>
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground text-sm">Why DOM tests miss it</h4>
-                <p className="text-sm text-foreground/80 mt-1">{example.whyDOMTestsMiss}</p>
+                <h4 className="font-semibold text-foreground text-small">Why DOM tests miss it</h4>
+                <p className="text-small text-foreground/80 mt-1">{example.whyDOMTestsMiss}</p>
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground text-sm">How RenderCheck catches it</h4>
-                <p className="text-sm text-foreground/80 mt-1">{example.howRenderCheckCatches}</p>
+                <h4 className="font-semibold text-foreground text-small">How RenderCheck catches it</h4>
+                <p className="text-small text-foreground/80 mt-1">{example.howRenderCheckCatches}</p>
               </div>
 
               <div>
-                <h4 className="font-semibold text-foreground text-sm mb-2">Playwright pattern</h4>
+                <h4 className="font-semibold text-foreground text-small mb-2">Playwright pattern</h4>
                 <CodeBlock
                   code={example.playwrightPattern}
                   language="typescript"
@@ -232,7 +232,7 @@ export default function AIUIBugGallery() {
 
       {/* CTA */}
       <section className="border-t pt-8 mt-12 space-y-4">
-        <h3 className="text-xl font-semibold text-foreground">Want to contribute?</h3>
+        <h3 className="text-h3 text-foreground">Want to contribute?</h3>
         <p className="text-foreground/80">
           Have a real-world AI UI verification gap? Share it as a GitHub issue to help build this gallery.
         </p>
@@ -248,7 +248,7 @@ export default function AIUIBugGallery() {
 
       {/* Next Steps */}
       <section className="border-t pt-8 mt-8 space-y-4">
-        <h3 className="text-xl font-semibold text-foreground">Ready to catch these bugs?</h3>
+        <h3 className="text-h3 text-foreground">Ready to catch these bugs?</h3>
         <div className="flex flex-col sm:flex-row gap-3">
           <a
             href={ROUTES.RENDERCHECK}
