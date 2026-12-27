@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-27
+
 ### Added
 
 - **JSON Schemas for the provenance reports.** Three hand-written schemas (draft 2020-12) describe the JSON of the
@@ -20,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   input fields, library exports), what is not (text output, the wording of `summary`, `notice` and `prohibited_uses`),
   how `report_version` relates to the package version, and how a removal is announced (a Breaking heading in this file).
   `ajv` is a development dependency only; nothing is added at runtime.
+
+### Changed
+
+- Repository renamed to `ParthibanRajasekaran/rendercheck`; SDK repository and issue links now point to the canonical repository. The npm package name and existing import paths are unchanged. GitHub Actions consumers should update action references to the new repository path.
+- Maintainer CI includes Cypress 16.7.0 alongside Cypress 13; this is compatibility coverage, not a change to the supported peer dependency range.
 
 ## [0.8.0] - 2026-12-26
 
