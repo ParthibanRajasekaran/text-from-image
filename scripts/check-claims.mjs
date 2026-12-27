@@ -18,6 +18,9 @@ const banned = [
   [/\b\d{2}(-\d{2})?%\+?\s+accura/i, 'accuracy percentage without a published benchmark'],
   [/accura\w*[^.\n]{0,20}\b9\d(-\d{2})?%/i, 'accuracy percentage without a published benchmark'],
   [/\b(SOC ?2|ISO ?27001|HIPAA|GDPR)[- ](compliant|certified)\b/i, 'compliance/certification claim'],
+  [/\btrusted by\b/i, 'trusted-by claim (no customers are named)'],
+  [/\b\d+(\.\d+)?\s?%\s+uptime\b|\buptime (guarantee|of|SLA)\b|\b(99\.\d+)%/i, 'uptime figure'],
+  [/\b(an? |our |the )SLA\b/, 'SLA claim'],
 ];
 const hits = [];
 function walk(p) {

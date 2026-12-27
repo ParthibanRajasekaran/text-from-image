@@ -45,20 +45,20 @@ export default function ExtractTextFromImageGuide() {
         canonical="/extract-text-from-image"
       />
       <FAQSchema faqs={faqs} />
-  <h2 className="text-3xl font-bold mb-4">Extract Text from Image</h2>
+  <h2 className="text-h2 mb-4">Extract Text from Image</h2>
       <section className="mb-6">
         <p>
           Extracting text from images is a powerful way to digitize printed or handwritten content. Whether you’re converting scanned documents, photos of notes, or screenshots, our online tool makes it fast, private, and easy, no signup required.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">How it works</h2>
+        <h2 className="text-h3 mb-2">How it works</h2>
         <p>
           Our app uses advanced client-side OCR (Optical Character Recognition) technology. When you drop, paste, or upload an image, the text is detected and extracted directly in your browser. No data leaves your device, ensuring privacy and speed.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Step-by-step: Extracting text</h2>
+        <h2 className="text-h3 mb-2">Step-by-step: Extracting text</h2>
         <ol className="list-decimal ml-6 space-y-2">
           <li>Open the <Link to="/extract-text-from-image" className="text-link">Extract Text from Image</Link> page.</li>
           <li>Drop, paste, or upload your image file.</li>
@@ -71,7 +71,7 @@ export default function ExtractTextFromImageGuide() {
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Tips for best accuracy</h2>
+        <h2 className="text-h3 mb-2">Tips for best accuracy</h2>
         <ul className="list-disc ml-6 space-y-1">
           <li>Use high-resolution images for clearer text detection.</li>
           <li>Ensure good lighting and minimal shadows.</li>
@@ -81,14 +81,14 @@ export default function ExtractTextFromImageGuide() {
         </ul>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Privacy note</h2>
+        <h2 className="text-h3 mb-2">Privacy note</h2>
         <p>
           All OCR processing is performed client-side in your browser. Your images and extracted text are never uploaded, stored, or shared. No account or signup is required.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Online vs Native OCR</h2>
-        <table className="w-full border border-border text-sm mb-4">
+        <h2 className="text-h3 mb-2">Online vs Native OCR</h2>
+        <table className="w-full border border-border text-small mb-4">
           <thead>
             <tr className="bg-muted">
               <th className="border border-border px-2 py-1">Feature</th>
@@ -126,7 +126,7 @@ export default function ExtractTextFromImageGuide() {
         </table>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">FAQs</h2>
+        <h2 className="text-h3 mb-2">FAQs</h2>
         {/* Render FAQ list visually if needed, but JSON-LD is handled above */}
         <ul className="list-disc ml-6 space-y-2">
           {faqs.map((faq, idx) => (

@@ -14,6 +14,7 @@ import { BentoGrid, FactsStrip, SectionHeading, TrustBadges, WorkflowSteps } fro
 import { useOCRProcessor } from '../../hooks/useOCRProcessor';
 import { useLocalHistory, type HistoryItem } from '../../hooks/useLocalHistory';
 import { useLiveRegion } from '../../hooks/useLiveRegion';
+import { useInShell } from '../shell/ShellContext';
 
 /**
  * RenderCheck homepage.
@@ -29,13 +30,14 @@ const CI_YAML = `steps:
     if: always()`;
 
 export function HomepageMinimalPremium() {
+  const inShell = useInShell();
   const SITE_URL = import.meta.env.VITE_SITE_URL ?? 'https://getrendercheck.com';
   const canonicalAbsolute = new URL('/', SITE_URL).toString();
 
   useSEO({
-    title: 'RenderCheck: Verify AI-Generated UI Output',
+    title: 'RenderCheck: verify what AI-generated UI shows',
     description:
-      'RenderCheck uses privacy-first OCR to test screenshots, documents, and rendered interfaces, helping teams catch visible text failures that DOM checks and code reviews can miss.',
+      'Local OCR checks what users see in Playwright and Cypress tests, with a free browser tool. It also reads AI claims in image metadata, offline. Nothing is uploaded.',
     canonical: canonicalAbsolute,
   });
 
@@ -87,7 +89,7 @@ export function HomepageMinimalPremium() {
         onRemoveItem={removeFromHistory}
       />
 
-      <div id="main-content" role="main" className="bg-background">
+      <div id={inShell ? undefined : 'main-content'} role={inShell ? undefined : 'main'} className="bg-background">
         <ScrollScanLine />
         <HeroStage />
         <FactsStrip />
@@ -213,22 +215,25 @@ export function HomepageMinimalPremium() {
                 The npm package is published and the browser tool is live. The next milestone is the first public
                 write-up from a team running it in CI. This site claims only what the repository can prove.
               </p>
+              <p className="mx-auto max-w-2xl text-muted-foreground">
+                It also reads what an image&apos;s metadata claims about AI, offline: <a href="/provenance" className="text-signal underline underline-offset-2">image provenance</a>.
+              </p>
               <div className="flex flex-col justify-center gap-4 sm:flex-row">
                 <a
                   href="/developers"
-                  className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-8 text-[15px] font-medium text-primary-foreground transition duration-150 hover:opacity-85 active:scale-[0.98]"
+                  className="inline-flex h-12 items-center justify-center rounded-full bg-signal px-8 text-body font-medium text-signal-foreground transition duration-150 hover:opacity-85 active:scale-[0.98]"
                 >
                   Read the docs
                 </a>
                 <a
                   href="/provenance"
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-border px-8 text-[15px] font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-border px-8 text-body font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
                 >
                   Image provenance
                 </a>
                 <a
                   href="https://github.com/ParthibanRajasekaran/rendercheck"
-                  className="inline-flex h-12 items-center justify-center rounded-full border border-border px-8 text-[15px] font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
+                  className="inline-flex h-12 items-center justify-center rounded-full border border-border px-8 text-body font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
                 >
                   Star on GitHub
                 </a>

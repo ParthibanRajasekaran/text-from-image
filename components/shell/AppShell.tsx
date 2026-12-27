@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { useTheme } from '../../hooks/useTheme';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { ShellContext } from './ShellContext';
+import { RouteFallback } from '../ui/RouteFallback';
 
 /**
  * AppShell: Global layout wrapper for all routes
@@ -36,9 +38,12 @@ export function AppShell() {
         id="main-content"
         className="flex-1"
         tabIndex={-1}
-        role="main"
       >
-        <Outlet />
+        <ShellContext.Provider value={true}>
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
+        </ShellContext.Provider>
       </main>
 
       {/* Global footer */}

@@ -47,7 +47,7 @@ export default function OcrChallengeLab() {
     >
       <section className="mb-12">
         <div className="mb-4 flex items-center gap-3">
-          <h1 className="text-4xl font-bold text-foreground sm:text-5xl">OCR Challenge Lab</h1>
+          <h1 className="text-h1 md:text-display text-foreground">OCR Challenge Lab</h1>
           <StatusBadge variant="live" />
         </div>
         <p className="max-w-2xl text-lg text-muted-foreground">
@@ -59,8 +59,8 @@ export default function OcrChallengeLab() {
         <div className="space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold text-foreground">{isThisWeek ? 'Challenge of the Week' : 'Practice challenge'}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <h2 className="text-h2 text-foreground">{isThisWeek ? 'Challenge of the Week' : 'Practice challenge'}</h2>
+              <p className="mt-1 text-small text-muted-foreground">
                 {isThisWeek ? `Week of ${started}` : 'An earlier challenge'}
               </p>
             </div>
@@ -69,8 +69,8 @@ export default function OcrChallengeLab() {
             </span>
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-foreground">{selected.title}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">You will practise: {selected.teaches}</p>
+            <h3 className="text-h3 text-foreground">{selected.title}</h3>
+            <p className="mt-1 text-small text-muted-foreground">You will practise: {selected.teaches}</p>
           </div>
           <React.Fragment key={selected.id}>
             <ChallengePlayer challenge={selected} siteUrl={SITE_URL} />
@@ -79,7 +79,7 @@ export default function OcrChallengeLab() {
       </section>
 
       <section id="how-it-works" className="mb-12 border-t pt-8">
-        <h2 className="mb-6 text-2xl font-bold text-foreground">How It Works</h2>
+        <h2 className="text-h2 mb-6 text-foreground">How It Works</h2>
         <ol className="space-y-4">
           {[
             ['Look at the screenshot', 'Read it the way a customer would. Add up the numbers. Check the dates against the country.'],
@@ -92,18 +92,18 @@ export default function OcrChallengeLab() {
               </div>
               <div>
                 <h3 className="font-semibold text-foreground">{title}</h3>
-                <p className="mt-1 text-sm text-foreground/80">{text}</p>
+                <p className="mt-1 text-small text-foreground/80">{text}</p>
               </div>
             </li>
           ))}
         </ol>
-        <p className="mt-6 max-w-2xl text-sm text-muted-foreground">
+        <p className="mt-6 max-w-2xl text-small text-muted-foreground">
           Grading runs in your browser and the answers are in the page, so this is practice, not a contest. Nothing you type is sent anywhere.
         </p>
       </section>
 
       <section id="past-challenges" className="border-t pt-8">
-        <h2 className="mb-6 text-2xl font-bold text-foreground">Practice</h2>
+        <h2 className="text-h2 mb-6 text-foreground">Practice</h2>
         <ul className="space-y-3">
           {CHALLENGES.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4">
@@ -112,7 +112,7 @@ export default function OcrChallengeLab() {
                   {c.title}
                   {c.id === thisWeek.id && <span className="ml-2 text-xs font-medium text-primary">This week</span>}
                 </h3>
-                <p className="mt-1 text-sm text-foreground/80">{c.teaches}</p>
+                <p className="mt-1 text-small text-foreground/80">{c.teaches}</p>
               </div>
               <span className={`rounded px-2 py-1 text-xs ${DIFFICULTY_STYLE[c.difficulty]}`}>{c.difficulty}</span>
               <button
@@ -122,7 +122,7 @@ export default function OcrChallengeLab() {
                   setSelectedId(c.id);
                   document.getElementById('challenge-of-week')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-border bg-muted/60 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-border bg-muted/60 px-4 py-2 text-small font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {c.id === selected.id ? 'Playing' : 'Play'}
               </button>
@@ -132,7 +132,7 @@ export default function OcrChallengeLab() {
       </section>
 
       <section className="mt-8 space-y-4 border-t pt-8">
-        <h3 className="text-xl font-semibold text-foreground">Use RenderCheck in your tests</h3>
+        <h3 className="text-h3 text-foreground">Use RenderCheck in your tests</h3>
         <p className="text-foreground/80">
           These challenges are practice. In production, RenderCheck runs the same checks in Playwright and Cypress, on your machine, with no upload.
         </p>

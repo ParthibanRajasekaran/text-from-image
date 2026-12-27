@@ -65,7 +65,7 @@ export default function Labs() {
     >
       {/* Hero */}
       <section id="overview" className="mb-12">
-        <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">RenderCheck Labs</h1>
+        <h1 className="text-h1 md:text-display text-foreground mb-4">RenderCheck Labs</h1>
         <p className="text-lg text-muted-foreground max-w-2xl">
           Public experiments and educational tools for AI-era verification debt. Learn, self-assess, and practice visual verification with real-world examples.
         </p>
@@ -73,7 +73,7 @@ export default function Labs() {
 
       {/* Tools Grid */}
       <section id="tools" className="space-y-6">
-        <h2 className="text-2xl font-bold text-foreground">Tools & Experiments</h2>
+        <h2 className="text-h2 text-foreground">Tools & Experiments</h2>
         <div className="grid gap-6">
           {tools.map((tool) => (
             <a
@@ -83,7 +83,7 @@ export default function Labs() {
             >
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div>
-                  <h3 className="text-xl font-semibold text-foreground group-hover:text-accent transition-colors">
+                  <h3 className="text-h3 text-foreground group-hover:text-accent transition-colors">
                     {tool.title}
                   </h3>
                 </div>
@@ -93,8 +93,8 @@ export default function Labs() {
               <p className="text-foreground/80 mb-4">{tool.description}</p>
 
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Teaches:</span>
-                <span className="text-sm text-foreground">{tool.teaches}</span>
+                <span className="text-small text-muted-foreground">Teaches:</span>
+                <span className="text-small text-foreground">{tool.teaches}</span>
               </div>
             </a>
           ))}
@@ -103,29 +103,29 @@ export default function Labs() {
 
       {/* Why Labs */}
       <section className="border-t pt-8 mt-12 space-y-6">
-        <h2 className="text-2xl font-bold text-foreground">Why Labs?</h2>
+        <h2 className="text-h2 text-foreground">Why Labs?</h2>
         <div className="grid sm:grid-cols-2 gap-6">
           <div className="space-y-3">
             <h3 className="font-semibold text-foreground">Self-Assessment</h3>
-            <p className="text-sm text-foreground/80">
+            <p className="text-small text-foreground/80">
               Understand your verification maturity without jargon. Get actionable recommendations specific to your team's score.
             </p>
           </div>
           <div className="space-y-3">
             <h3 className="font-semibold text-foreground">Learning by Example</h3>
-            <p className="text-sm text-foreground/80">
+            <p className="text-small text-foreground/80">
               See real-world patterns: how AI-generated code fails verification in practice, and what RenderCheck catches.
             </p>
           </div>
           <div className="space-y-3">
             <h3 className="font-semibold text-foreground">Hands-On Practice</h3>
-            <p className="text-sm text-foreground/80">
+            <p className="text-small text-foreground/80">
               Weekly challenges keep verification skills sharp. Challenge results are shareable for team discussion.
             </p>
           </div>
           <div className="space-y-3">
             <h3 className="font-semibold text-foreground">Transparent Development</h3>
-            <p className="text-sm text-foreground/80">
+            <p className="text-small text-foreground/80">
               Labs experiments show RenderCheck is actively developed and responsive to real developer needs.
             </p>
           </div>
@@ -134,7 +134,7 @@ export default function Labs() {
 
       {/* Getting Started */}
       <section className="border-t pt-8 mt-8 space-y-4">
-        <h3 className="text-xl font-semibold text-foreground">Ready to reduce verification debt?</h3>
+        <h3 className="text-h3 text-foreground">Ready to reduce verification debt?</h3>
         <div className="flex flex-col sm:flex-row gap-3">
           <a
             href={ROUTES.RENDERCHECK}

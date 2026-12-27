@@ -48,7 +48,7 @@ function Ledger({ progress }: { progress: MotionValue<number> }) {
   return (
     <div className="mx-auto grid max-w-5xl items-stretch gap-6 md:grid-cols-5 2xl:max-w-6xl">
       <div className="flex flex-col rounded-2xl border border-border/70 bg-surface/70 p-6 backdrop-blur tall:p-8 xtall:p-10 md:col-span-2">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">Browser</p>
+        <p className="font-mono text-eyebrow uppercase tracking-widest text-muted-foreground">Browser</p>
         <p className="mt-2 font-display text-xl font-semibold tall:text-2xl">screenshot.png</p>
         <p className="mt-1 text-sm text-muted-foreground tall:text-base">Read by a WASM worker inside this tab.</p>
         <div className="mt-auto h-2 overflow-hidden rounded-full bg-border/70 tall:h-3" aria-hidden="true">
@@ -56,7 +56,7 @@ function Ledger({ progress }: { progress: MotionValue<number> }) {
         </div>
       </div>
       <div className="flex flex-col overflow-hidden rounded-2xl border border-code-border bg-code-bg md:col-span-3">
-        <div className="flex items-center justify-between border-b border-code-border px-4 py-2.5 font-mono text-[11px] uppercase tracking-widest text-code-text/70 tall:py-4">
+        <div className="flex items-center justify-between border-b border-code-border px-4 py-2.5 font-mono text-eyebrow uppercase tracking-widest text-code-text/70 tall:py-4">
           <span>Network (simulated)</span>
           <span>{ROWS.length} requests</span>
         </div>

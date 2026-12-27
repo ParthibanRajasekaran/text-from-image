@@ -142,7 +142,7 @@ export function BentoGrid() {
           </p>
           <div className="mb-2 flex justify-end"><CopyButton text={PLAYWRIGHT_SNIPPET} /></div>
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll long code */}
-          <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-xl border border-code-border bg-code-bg p-4 font-mono text-[13px] leading-6 text-code-text">
+          <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto rounded-xl border border-code-border bg-code-bg p-4 font-mono text-code leading-6 text-code-text">
             <code>{PLAYWRIGHT_SNIPPET}</code>
           </pre>
         </SpotlightCard>
@@ -152,11 +152,11 @@ export function BentoGrid() {
           <p className="mt-2 text-sm text-muted-foreground">
             A strict CSP limits network calls to your own origin. The engine, worker and language data are self-hosted.
           </p>
-          <div aria-hidden="true" className="mt-6 flex items-center gap-2 font-mono text-[11px]">
+          <div aria-hidden="true" className="mt-6 flex items-center gap-2 font-mono text-eyebrow">
             <span className="rounded-md border border-border px-2 py-1">image</span>
             <span className="h-px flex-1 bg-foreground/30" />
             <span className="rounded-md border border-foreground/60 px-2 py-1">WASM worker</span>
-            <span className="text-destructive">&#x2715;</span>
+            <span aria-hidden="true" className="text-destructive-text">&#x2715;</span>
             <span className="rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground">network</span>
           </div>
           <p className="mt-6 text-sm font-medium text-foreground">See the architecture &rarr;</p>

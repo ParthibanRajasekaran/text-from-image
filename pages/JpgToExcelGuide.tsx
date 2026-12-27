@@ -92,7 +92,7 @@ export default function JpgToExcelGuide() {
         description="Convert JPG images to editable Excel spreadsheets using secure, browser-based OCR"
       >
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Overview</h2>
+        <h2 className="text-h2 mb-3">Overview</h2>
         <p className="mb-4">
           Converting JPG images to Excel spreadsheets transforms static tabular data into editable, analyzable formats. Whether you've photographed a printed report, received a screenshot of financial data, or scanned an invoice, our browser-based OCR tool extracts table structures and cell contents so you can manipulate the data in Excel, Google Sheets, or any spreadsheet application.
         </p>
@@ -103,7 +103,7 @@ export default function JpgToExcelGuide() {
           Everything runs in your browser, no uploads, no accounts, no waiting. Simply drag in your image, extract the data, and export an .xlsx file or copy cells directly into your existing spreadsheet.
         </p>
 
-        <h3 className="text-xl font-medium mt-6 mb-3">Who Should Use This Tool</h3>
+        <h3 className="text-h3 mt-6 mb-3">Who Should Use This Tool</h3>
         <ul className="space-y-3 ml-2">
           <li>
             <strong className="block mb-1">Data Analysts & Researchers:</strong>
@@ -128,12 +128,12 @@ export default function JpgToExcelGuide() {
         </ul>
       </section>
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">How Our Table OCR Technology Works</h2>
+        <h2 className="text-h2 mb-3">How Our Table OCR Technology Works</h2>
         <p className="mb-4">
           Extracting structured tables from images requires more than simple character recognition, it must understand row and column boundaries, cell relationships, and data types. Our system employs a two-stage approach optimized for table extraction:
         </p>
 
-        <h3 className="text-xl font-medium mb-2">1. Table Structure Detection</h3>
+        <h3 className="text-h3 mb-2">1. Table Structure Detection</h3>
         <p className="mb-3">
           Before performing OCR, our engine analyzes the image layout to identify table boundaries, grid lines (when present), and cell regions. This pre-processing step uses computer vision techniques to detect:
         </p>
@@ -147,7 +147,7 @@ export default function JpgToExcelGuide() {
           This structural analysis creates a cell grid map that guides the OCR engine, ensuring text is assigned to the correct row and column position.
         </p>
 
-        <h3 className="text-xl font-medium mb-2">2. Cell-by-Cell OCR Processing</h3>
+        <h3 className="text-h3 mb-2">2. Cell-by-Cell OCR Processing</h3>
         <p className="mb-3">
           Once the table structure is mapped, each cell is processed individually:
         </p>
@@ -156,7 +156,7 @@ export default function JpgToExcelGuide() {
           <li><strong>Data Type Inference:</strong> The system identifies numeric cells, date formats, and text labels, preserving these distinctions in the Excel export (e.g., numbers align right, text aligns left).</li>
         </ul>
 
-        <h3 className="text-xl font-medium mb-2">3. Excel Export Generation</h3>
+        <h3 className="text-h3 mb-2">3. Excel Export Generation</h3>
         <p className="mb-3">
           Extracted data is formatted into an .xlsx file with preserved structure:
         </p>
@@ -171,14 +171,14 @@ export default function JpgToExcelGuide() {
         </p>
       </section>
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Step-by-Step: Converting JPG to Excel</h2>
+        <h2 className="text-h2 mb-3">Step-by-Step: Converting JPG to Excel</h2>
         <p className="mb-4">
           Follow these detailed steps to extract table data from your JPG image and export it to an editable Excel spreadsheet:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 1: Upload Your Table Image</h3>
+            <h3 className="text-h3 mb-2">Step 1: Upload Your Table Image</h3>
             <p className="mb-2">
               Navigate to the <Link to="/jpg-to-excel" className="text-primary hover:text-primary/80">JPG to Excel</Link> page. You have three convenient ways to load your image:
             </p>
@@ -190,16 +190,16 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 2: Preview and Confirm</h3>
+            <h3 className="text-h3 mb-2">Step 2: Preview and Confirm</h3>
             <p>
               Once uploaded, a preview of your image appears. Review it to ensure the table is visible, properly oriented, and in focus. If the image is upside down or sideways, use your device's photo editor to rotate it before uploading. You can also crop out any non-table content (like headers, footers, or surrounding text) to improve accuracy and speed.
             </p>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 3: Extract Table Data</h3>
+            <h3 className="text-h3 mb-2">Step 3: Extract Table Data</h3>
             <p className="mb-2">
-              Click the <strong>"Extract"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Enter</kbd>). The OCR engine analyzes the image, detects the table structure, and performs cell-by-cell text recognition. A progress indicator shows:
+              Click the <strong>"Extract"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Enter</kbd>). The OCR engine analyzes the image, detects the table structure, and performs cell-by-cell text recognition. A progress indicator shows:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Analyzing layout...</strong> The system identifies rows, columns, and cell boundaries</li>
@@ -212,7 +212,7 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 4: Review Extracted Data</h3>
+            <h3 className="text-h3 mb-2">Step 4: Review Extracted Data</h3>
             <p>
               The extracted table appears in a preview grid below the image. Scroll through the cells to verify accuracy. Common issues to check:
             </p>
@@ -227,18 +227,18 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 5: Export to Excel or Copy Data</h3>
+            <h3 className="text-h3 mb-2">Step 5: Export to Excel or Copy Data</h3>
             <p className="mb-2">
               Choose your preferred method to use the extracted data:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Download Excel file:</strong> Click <strong>"Export to Excel"</strong> to generate and download a .xlsx file. The file preserves row/column structure, numeric formatting, and empty cells. Open it in Microsoft Excel, Google Sheets, LibreOffice Calc, or any spreadsheet application.</li>
-              <li><strong>Copy to clipboard:</strong> Click <strong>"Copy"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Ctrl+C</kbd> / <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Cmd+C</kbd>) to copy tab-delimited text. Then paste (Ctrl+V / Cmd+V) into an open Excel sheet, and Excel will automatically place each cell in the correct position.</li>
+              <li><strong>Copy to clipboard:</strong> Click <strong>"Copy"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Ctrl+C</kbd> / <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Cmd+C</kbd>) to copy tab-delimited text. Then paste (Ctrl+V / Cmd+V) into an open Excel sheet, and Excel will automatically place each cell in the correct position.</li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 6: Edit and Analyze in Excel</h3>
+            <h3 className="text-h3 mb-2">Step 6: Edit and Analyze in Excel</h3>
             <p>
               Open the .xlsx file or paste the data into your existing spreadsheet. You can now:
             </p>
@@ -253,7 +253,7 @@ export default function JpgToExcelGuide() {
 
         <div className="mt-4 p-4 bg-primary/10 border-l-4 border-primary rounded">
           <p className="font-medium mb-1">Pro Tip: Batch Processing</p>
-          <p className="text-sm">
+          <p className="text-small">
             Need to convert multiple images? Process them one at a time in separate browser tabs. Each tab runs independently, so you can work on one file while another is processing. For large-scale batch jobs (100+ images), consider desktop OCR software with folder-watching features.
           </p>
         </div>
@@ -263,14 +263,14 @@ export default function JpgToExcelGuide() {
         </p>
       </section>
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Maximizing Table OCR Accuracy</h2>
+        <h2 className="text-h2 mb-3">Maximizing Table OCR Accuracy</h2>
         <p className="mb-4">
           Table extraction is more sensitive to image quality and layout than simple text OCR. Follow these best practices to ensure reliable results:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Image Resolution for Tables</h3>
+            <h3 className="text-h3 mb-2">Image Resolution for Tables</h3>
             <p className="mb-2">
               Tables contain dense information in small cells, so resolution is critical:
             </p>
@@ -282,7 +282,7 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Table Borders and Grid Lines</h3>
+            <h3 className="text-h3 mb-2">Table Borders and Grid Lines</h3>
             <p className="mb-2">
               Visible borders dramatically improve detection accuracy:
             </p>
@@ -294,7 +294,7 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Alignment and Orientation</h3>
+            <h3 className="text-h3 mb-2">Alignment and Orientation</h3>
             <p className="mb-2">
               Proper alignment is essential for maintaining row/column relationships:
             </p>
@@ -306,7 +306,7 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Lighting and Contrast for Tables</h3>
+            <h3 className="text-h3 mb-2">Lighting and Contrast for Tables</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Even illumination:</strong> Ensure all parts of the table are equally lit. Shadows can obscure cell boundaries and make text unreadable.</li>
               <li><strong>Avoid glare on grid lines:</strong> Glossy paper or laminated tables can create reflections that hide cell borders. Adjust your angle or lighting to eliminate glare.</li>
@@ -315,7 +315,7 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Cell Content Considerations</h3>
+            <h3 className="text-h3 mb-2">Cell Content Considerations</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Font size:</strong> Text smaller than 9pt may cause errors. If your table has tiny text, scale up the image or increase the font size in the source spreadsheet before capturing.</li>
               <li><strong>Numeric formatting:</strong> The OCR handles numbers, currency symbols ($, €, £), percentages (%), and decimal points. However, thousands separators (commas) may be misread as periods if the image is blurry, verify these after extraction.</li>
@@ -325,7 +325,7 @@ export default function JpgToExcelGuide() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Handling Complex Tables</h3>
+            <h3 className="text-h3 mb-2">Handling Complex Tables</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Multi-line cells:</strong> Cells containing line breaks or paragraphs are supported, but the line breaks may not be preserved in the Excel export. Consider simplifying multi-line content before conversion if possible.</li>
               <li><strong>Nested tables:</strong> If your image contains multiple separate tables, the OCR may attempt to merge them. Process each table individually by cropping separate images.</li>
@@ -339,13 +339,13 @@ export default function JpgToExcelGuide() {
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">Privacy note</h2>
+        <h2 className="text-h2 mb-3">Privacy note</h2>
         <p>
           All OCR is performed in your browser. No images or text are uploaded, stored, or shared. No account needed.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">Online vs Native OCR</h2>
+        <h2 className="text-h2 mb-3">Online vs Native OCR</h2>
         <TableWrap>
           <thead>
             <tr className="bg-muted/40">
@@ -386,7 +386,7 @@ export default function JpgToExcelGuide() {
 
 
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">FAQs</h2>
+        <h2 className="text-h2 mb-3">FAQs</h2>
         <ul className="space-y-3">
           {faqs.map((faq, idx) => (
             <li key={idx}>
@@ -398,9 +398,9 @@ export default function JpgToExcelGuide() {
       </section>
       
       <section className="mt-8 pt-6 border-t border-border/40">
-        <h2 className="text-xl font-semibold mb-4 text-center">Related Guides</h2>
+        <h2 className="text-h3 mb-4 text-center">Related Guides</h2>
         <nav>
-          <div className="flex flex-wrap gap-4 justify-center text-sm">
+          <div className="flex flex-wrap gap-4 justify-center text-small">
             <Link to="/extract-text-from-image" className="text-primary hover:text-primary/80">Extract Text from Image Guide</Link>
             <span className="text-muted-foreground">|</span>
             <Link to="/copy-text-from-image" className="text-primary hover:text-primary/80">Copy Text from Image Guide</Link>

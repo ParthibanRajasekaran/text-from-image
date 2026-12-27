@@ -95,7 +95,7 @@ export default function ImageToText() {
       </Suspense>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Overview</h2>
+        <h2 className="text-h2 mb-3">Overview</h2>
         <p className="mb-4">
           An image to text converter uses Optical Character Recognition (OCR) technology to automatically identify and extract text from images. Whether you have a photograph of a document, a screenshot of an article, a scanned receipt, or any other image containing text, our converter transforms it into editable, searchable, and copy-paste-ready text in seconds.
         </p>
@@ -106,7 +106,7 @@ export default function ImageToText() {
           Our browser-based OCR tool supports all major image formats (JPG, PNG, WEBP, GIF, BMP) and works entirely in your web browser, no software installation, no account creation, and no uploads to external servers. Your images remain private and secure on your device.
         </p>
 
-        <h3 className="text-xl font-medium mt-6 mb-3">Who Benefits from Image to Text Conversion</h3>
+        <h3 className="text-h3 mt-6 mb-3">Who Benefits from Image to Text Conversion</h3>
         <ul className="space-y-3 ml-2">
           <li>
             <strong className="block mb-1">Content Creators & Writers:</strong>
@@ -136,12 +136,12 @@ export default function ImageToText() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">How OCR Technology Converts Images to Text</h2>
+        <h2 className="text-h2 mb-3">How OCR Technology Converts Images to Text</h2>
         <p className="mb-4">
           Optical Character Recognition is a multi-stage process that combines image processing, pattern recognition, and machine learning to "read" text from images. Here's how our system works:
         </p>
 
-        <h3 className="text-xl font-medium mb-2">Stage 1: Image Pre-Processing</h3>
+        <h3 className="text-h3 mb-2">Stage 1: Image Pre-Processing</h3>
         <p className="mb-3">
           Before any text recognition occurs, the image undergoes several enhancements to improve OCR accuracy:
         </p>
@@ -153,7 +153,7 @@ export default function ImageToText() {
           <li><strong>Layout analysis:</strong> The system identifies regions of interest (blocks of text, headings, captions, page numbers) and determines reading order.</li>
         </ul>
 
-        <h3 className="text-xl font-medium mb-2">Stage 2: Character Recognition</h3>
+        <h3 className="text-h3 mb-2">Stage 2: Character Recognition</h3>
         <p className="mb-3">
           Once the image is optimized, the OCR engine analyzes each character:
         </p>
@@ -163,7 +163,7 @@ export default function ImageToText() {
           <li><strong>Language models:</strong> Tesseract leverages language-specific dictionaries and grammar rules to improve accuracy. For example, it knows "the" is more likely than "tbe" in English text.</li>
         </ul>
 
-        <h3 className="text-xl font-medium mb-2">Stage 3: Post-Processing and Output</h3>
+        <h3 className="text-h3 mb-2">Stage 3: Post-Processing and Output</h3>
         <p className="mb-3">
           After recognition, the extracted text undergoes final refinements:
         </p>
@@ -179,28 +179,28 @@ export default function ImageToText() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Step-by-Step: Converting Images to Text</h2>
+        <h2 className="text-h2 mb-3">Step-by-Step: Converting Images to Text</h2>
         <p className="mb-4">
           Follow these detailed instructions to extract text from any image:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 1: Access the OCR Tool</h3>
+            <h3 className="text-h3 mb-2">Step 1: Access the OCR Tool</h3>
             <p>
               Navigate to the homepage of <strong>Free Text From Image</strong>. The OCR tool is immediately available, no login or registration required. The interface displays a large dropzone labeled "Drag & drop or click to upload image."
             </p>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 2: Upload Your Image</h3>
+            <h3 className="text-h3 mb-2">Step 2: Upload Your Image</h3>
             <p className="mb-2">
               You have three convenient methods to load your image:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Drag and drop:</strong> Drag an image file from your desktop or file manager directly into the dropzone. Supported formats: JPG, PNG, WEBP, GIF, BMP, and others.</li>
               <li><strong>Click to browse:</strong> Click anywhere on the dropzone to open your system's file picker. Select the image you want to convert.</li>
-              <li><strong>Paste from clipboard:</strong> If you've taken a screenshot (Ctrl+Shift+S on Windows/Linux, Cmd+Shift+4 on Mac) or copied an image (Ctrl+C / Cmd+C), click the dropzone and press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Ctrl+V</kbd> (or <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Cmd+V</kbd>) to paste it instantly.</li>
+              <li><strong>Paste from clipboard:</strong> If you've taken a screenshot (Ctrl+Shift+S on Windows/Linux, Cmd+Shift+4 on Mac) or copied an image (Ctrl+C / Cmd+C), click the dropzone and press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Ctrl+V</kbd> (or <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Cmd+V</kbd>) to paste it instantly.</li>
             </ul>
             <p className="mt-2">
               For best results, use images with resolution of at least 1280×720 pixels. Smaller images may produce less accurate results.
@@ -208,16 +208,16 @@ export default function ImageToText() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 3: Preview and Confirm</h3>
+            <h3 className="text-h3 mb-2">Step 3: Preview and Confirm</h3>
             <p>
               After uploading, a preview of your image appears on the screen. Review it to ensure the text is legible and properly oriented. If the image is upside down or sideways, rotate it using your device's photo editor before uploading. You can also crop out irrelevant areas (borders, backgrounds) to focus the OCR on the text you need.
             </p>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 4: Extract Text</h3>
+            <h3 className="text-h3 mb-2">Step 4: Extract Text</h3>
             <p className="mb-2">
-              Click the <strong>"Extract Text"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Enter</kbd> / <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Return</kbd>). The OCR engine immediately begins processing. A progress indicator shows:
+              Click the <strong>"Extract Text"</strong> button (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Enter</kbd> / <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Return</kbd>). The OCR engine immediately begins processing. A progress indicator shows:
             </p>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Analyzing image...</strong> Pre-processing (noise reduction, binarization, deskewing)</li>
@@ -230,7 +230,7 @@ export default function ImageToText() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 5: Review Extracted Text</h3>
+            <h3 className="text-h3 mb-2">Step 5: Review Extracted Text</h3>
             <p className="mb-2">
               The extracted text appears in a text box below the image. Scroll through to verify accuracy. Common OCR quirks to watch for:
             </p>
@@ -245,42 +245,42 @@ export default function ImageToText() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 6: Copy or Download Text</h3>
+            <h3 className="text-h3 mb-2">Step 6: Copy or Download Text</h3>
             <p className="mb-2">
               Once you're satisfied with the extraction, choose how to use the text:
             </p>
             <ul className="list-disc ml-6 space-y-1">
-              <li><strong>Copy to clipboard:</strong> Click <strong>"Copy"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Ctrl+C</kbd> / <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">Cmd+C</kbd> with the text selected). Then paste (Ctrl+V / Cmd+V) into your document, email, notes app, or translation tool.</li>
+              <li><strong>Copy to clipboard:</strong> Click <strong>"Copy"</strong> (or press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Ctrl+C</kbd> / <kbd className="px-2 py-1 bg-muted/60 rounded text-small">Cmd+C</kbd> with the text selected). Then paste (Ctrl+V / Cmd+V) into your document, email, notes app, or translation tool.</li>
               <li><strong>Download as .txt file:</strong> Click <strong>"Download"</strong> to save the extracted text as a plain text file on your computer.</li>
               <li><strong>Edit before copying:</strong> The text box is editable, you can correct any OCR errors directly before copying or downloading.</li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Step 7: Access History (Optional)</h3>
+            <h3 className="text-h3 mb-2">Step 7: Access History (Optional)</h3>
             <p>
-              Your recent extractions are automatically saved in local browser history. Press <kbd className="px-2 py-1 bg-muted/60 rounded text-sm">H</kbd> or click the <strong>"History"</strong> button to view past results. This feature is useful if you're processing multiple images and need to reference earlier extractions.
+              Your recent extractions are automatically saved in local browser history. Press <kbd className="px-2 py-1 bg-muted/60 rounded text-small">H</kbd> or click the <strong>"History"</strong> button to view past results. This feature is useful if you're processing multiple images and need to reference earlier extractions.
             </p>
           </div>
         </div>
 
         <div className="mt-4 p-4 bg-primary/10 border-l-4 border-primary rounded">
           <p className="font-medium mb-1">Pro Tip: Batch Processing Workflow</p>
-          <p className="text-sm">
+          <p className="text-small">
             Need to convert dozens of images? Open multiple browser tabs (one per image) and start all extractions simultaneously. Each tab processes independently, maximizing throughput. Alternatively, use the History feature to extract one image at a time, knowing past results remain accessible.
           </p>
         </div>
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Tips for Maximum OCR Accuracy</h2>
+        <h2 className="text-h2 mb-3">Tips for Maximum OCR Accuracy</h2>
         <p className="mb-4">
           Image quality directly impacts OCR success. Follow these guidelines for reliable text extraction:
         </p>
 
         <div className="space-y-4">
           <div>
-            <h3 className="text-xl font-medium mb-2">Optimize Image Resolution</h3>
+            <h3 className="text-h3 mb-2">Optimize Image Resolution</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Minimum resolution:</strong> 1280×720 pixels (720p). Lower resolutions cause character confusion.</li>
               <li><strong>Recommended resolution:</strong> 1920×1080 pixels (1080p) or higher for small text (less than 12pt font).</li>
@@ -289,7 +289,7 @@ export default function ImageToText() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Ensure Good Lighting and Contrast</h3>
+            <h3 className="text-h3 mb-2">Ensure Good Lighting and Contrast</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Even illumination:</strong> Avoid shadows across text. Use natural light or soft, diffused artificial light.</li>
               <li><strong>High contrast:</strong> Dark text on light backgrounds (or vice versa) works best. Avoid low-contrast combinations like light gray on white.</li>
@@ -298,7 +298,7 @@ export default function ImageToText() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Align and Straighten Text</h3>
+            <h3 className="text-h3 mb-2">Align and Straighten Text</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Horizontal orientation:</strong> Ensure text lines run left-to-right (for Latin scripts). Rotated or tilted text reduces accuracy.</li>
               <li><strong>Deskew if needed:</strong> If your photo is angled, use a photo editor's straighten or rotate tool before uploading.</li>
@@ -307,7 +307,7 @@ export default function ImageToText() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Choose Clear Fonts and Text</h3>
+            <h3 className="text-h3 mb-2">Choose Clear Fonts and Text</h3>
             <ul className="list-disc ml-6 space-y-1">
               <li><strong>Printed text preferred:</strong> OCR performs best on typed, printed, or digitally rendered text. Handwriting accuracy varies, so expect to review and correct the output.</li>
               <li><strong>Font size:</strong> Text smaller than 10pt (approximately 13px) may cause errors. Zoom in or use higher-resolution images for tiny text.</li>
@@ -316,7 +316,7 @@ export default function ImageToText() {
           </div>
 
           <div>
-            <h3 className="text-xl font-medium mb-2">Language</h3>
+            <h3 className="text-h3 mb-2">Language</h3>
             <p className="mb-2">
               This tool loads the English model. Text in other languages and scripts will be misread. The RenderCheck SDK can load other Tesseract language files you supply.
             </p>
@@ -329,7 +329,7 @@ export default function ImageToText() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-3">Privacy & Security</h2>
+        <h2 className="text-h2 mb-3">Privacy & Security</h2>
         <p className="mb-4">
           Your privacy is our top priority. Here's how we protect your data:
         </p>
@@ -347,7 +347,7 @@ export default function ImageToText() {
 
 
       <section className="mb-6">
-        <h2 className="text-2xl font-semibold mb-3">Frequently Asked Questions</h2>
+        <h2 className="text-h2 mb-3">Frequently Asked Questions</h2>
         <ul className="space-y-3">
           {faqs.map((faq, idx) => (
             <li key={idx}>
@@ -359,9 +359,9 @@ export default function ImageToText() {
       </section>
 
       <section className="mt-8 pt-6 border-t border-border/40">
-        <h2 className="text-xl font-semibold mb-4 text-center">Related Guides</h2>
+        <h2 className="text-h3 mb-4 text-center">Related Guides</h2>
         <nav>
-          <div className="flex flex-wrap gap-4 justify-center text-sm">
+          <div className="flex flex-wrap gap-4 justify-center text-small">
             <Link to="/extract-text-from-image" className="text-primary hover:text-primary/80">Extract Text from Image</Link>
             <span className="text-muted-foreground">|</span>
             <Link to="/copy-text-from-image" className="text-primary hover:text-primary/80">Copy Text from Image</Link>

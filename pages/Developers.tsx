@@ -4,8 +4,13 @@ import { EnterpriseLayout } from '../components/layouts/EnterpriseLayout';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { CodeBlock } from '../components/ui/CodeBlock';
 import { ScrollNav } from '../components/ui/ScrollNav';
-import { CopyButton } from '../components/home/ScrollKit';
+import { OnThisPage } from '../components/ui/OnThisPage';
+import { PageHero } from '../components/ui/PageHero';
+import { Card } from '../components/ui/Card';
+import { Button } from '../components/ui/Button';
 import { ROUTES } from '../router';
+
+const HERO_SAMPLE = `# install\nnpm install --save-dev @rendercheck/sdk\n# check a screenshot\nnpx @rendercheck/sdk verify shot.png --expect "Total: $14.00"`;
 
 const MCP_CONFIG = `{
   "mcpServers": {
@@ -27,23 +32,23 @@ npx @rendercheck/sdk init`;
 /** Command line, MCP server and `init`: released in 0.6.0. The provenance command and tool arrived in 0.7.0. */
 function AgentsSection() {
   return (
-    <section id="agents" className="mb-12 scroll-mt-24 border-t pt-8">
-      <h2 className="text-2xl font-bold text-foreground mb-4">For AI agents</h2>
-      <p className="text-foreground/90 mb-2 max-w-2xl">
+    <section id="agents" className="mt-section scroll-mt-24 border-t border-border pt-12">
+      <h2 className="mb-4 mt-0 text-h2 text-foreground">For AI agents</h2>
+      <p className="mb-2 max-w-prose text-body text-foreground/90">
         Let a coding agent check the pixels after it changes UI. The command line and an MCP server run the same local
         OCR as the SDK: no API key, no upload.
       </p>
-      <p className="text-sm text-muted-foreground mb-6 max-w-2xl">
+      <p className="text-small text-muted-foreground mb-6 max-w-prose">
         Available from 0.6.0 (released 11 October 2026). Run the commands below with npx, no install step needed. The
         server is also listed in the MCP Registry as io.github.ParthibanRajasekaran/rendercheck.
       </p>
-      <p className="text-sm text-muted-foreground mb-6 max-w-2xl">
+      <p className="text-small text-muted-foreground mb-6 max-w-prose">
         Since 0.7.0, <code>provenance</code> and the MCP tool <code>check_provenance</code> read what an image's own
         metadata claims (C2PA manifests, XMP and IPTC source types, and ComfyUI or Automatic1111 PNG text). Signatures
         are not validated, and the report never says an image is not AI: metadata can be removed or added by anyone.
         It runs offline on PNG and JPEG files.
       </p>
-      <p className="text-sm text-muted-foreground mb-6 max-w-2xl">
+      <p className="text-small text-muted-foreground mb-6 max-w-prose">
         Since 0.8.0, <code>provenance diff</code> and the MCP tool <code>compare_provenance</code> compare an original
         with a processed copy and say whether the original's AI claim survived (<code>survived</code>,{' '}
         <code>changed</code>, <code>lost</code> or <code>nothing_to_preserve</code>), listing each signal as kept,
@@ -51,26 +56,18 @@ function AgentsSection() {
         says nothing about how either image was made.
       </p>
 
-      <CodeBlock code={AGENT_COMMANDS} language="bash" filename="Terminal" className="mb-6" />
+      <CodeBlock variant="output" wrap="mobile" code={AGENT_COMMANDS} language="bash" filename="Terminal" className="mb-6" />
 
-      <div className="mb-6 overflow-hidden rounded-lg border border-border">
-        <div className="flex items-center justify-between border-b border-border px-4 py-2">
-          <span className="text-sm text-muted-foreground">MCP config (Claude Code, Cursor and other MCP clients)</span>
-          <div className="[&_button]:min-h-11 [&_button]:min-w-11 [&_button]:justify-center">
-            <CopyButton text={MCP_CONFIG} label="Copy MCP config" />
-          </div>
-        </div>
-        <pre
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll long code
-          tabIndex={0}
-          aria-label="MCP server configuration JSON"
-          className="overflow-x-auto bg-muted/50 p-4 text-xs leading-relaxed text-foreground"
-        >
-          <code>{MCP_CONFIG}</code>
-        </pre>
-      </div>
+      <CodeBlock
+        code={MCP_CONFIG}
+        language="json"
+        filename="MCP config (Claude Code, Cursor and other MCP clients)"
+        ariaLabel="MCP server configuration JSON"
+        copyLabel="Copy MCP config"
+        className="mb-6"
+      />
 
-      <ul className="mb-6 max-w-2xl list-disc space-y-2 pl-5 text-sm text-foreground/90">
+      <ul className="mb-6 max-w-prose list-disc space-y-2 pl-5 text-body text-foreground/90">
         <li>
           <code>init</code> adds a short instruction and the MCP entry for Claude Code, Codex (<code>AGENTS.md</code>),
           Cursor and Copilot. Re-running only updates its own marked block.
@@ -82,21 +79,18 @@ function AgentsSection() {
       </ul>
 
       <div className="flex flex-wrap gap-3">
-        <a
-          href={ROUTES.PROVENANCE}
-          className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted"
-        >
+        <Button href={ROUTES.PROVENANCE} variant="outline" size="md" className="min-h-11">
           Provenance: read and compare
-        </a>
-        <a
+        </Button>
+        <Button
           href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck#command-line-and-ai-agents"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-medium text-foreground hover:bg-muted"
+          external
+          variant="outline"
+          size="md"
+          className="min-h-11"
         >
           CLI and MCP reference
-        </a>
-        
+        </Button>
       </div>
     </section>
   );
@@ -125,6 +119,8 @@ export default function Developers() {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     name: 'RenderCheck Developer Documentation',
+    headline: 'RenderCheck developer documentation: install, quick start and reference',
+    author: { '@type': 'Person', name: 'Parthiban Rajasekaran', url: new URL('/about', SITE_URL).toString() },
     url: canonicalAbsolute,
     description: 'Developer docs and SDK reference for RenderCheck',
   };
@@ -144,11 +140,12 @@ export default function Developers() {
     <EnterpriseLayout
       sidebar={
         <div className="space-y-4">
-          <ScrollNav sections={sections} />
+          <div className="hidden lg:block">
+            <ScrollNav sections={sections} />
+          </div>
 
-          <div className="border border-border rounded-lg p-4 bg-surface/50 space-y-3">
-            <h3 className="font-semibold text-foreground text-sm">Quick Info</h3>
-            <div className="text-xs text-muted-foreground space-y-2">
+          <Card title="Quick info" className="p-4">
+            <div className="space-y-2 text-small">
               <p>
                 <strong>Package:</strong>
                 <br />
@@ -169,13 +166,13 @@ export default function Developers() {
                   href="https://github.com/ParthibanRajasekaran/rendercheck"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center min-h-11 text-primary hover:text-primary/80"
+                  className="inline-flex min-h-11 items-center text-signal underline underline-offset-2"
                 >
                   GitHub Repository →
                 </a>
               </p>
             </div>
-          </div>
+          </Card>
         </div>
       }
       breadcrumb={[
@@ -185,69 +182,78 @@ export default function Developers() {
       jsonLd={jsonLd}
     >
       {/* Overview */}
-      <section id="overview" className="mb-12 scroll-mt-24">
-        <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">Developer Documentation</h1>
-        <p className="text-lg text-muted-foreground max-w-2xl mb-6">
-          RenderCheck is an SDK for verifying rendered UI text in Playwright, Cypress, and any E2E testing framework.
-        </p>
-        <p className="text-foreground/90">
+      <OnThisPage sections={sections} />
+      <section id="overview" className="scroll-mt-24">
+        <PageHero
+          className="mb-16"
+          sample={<CodeBlock variant="output" wrap="mobile" code={HERO_SAMPLE} filename="Install and check" ariaLabel="hero example: install and first check" copyLabel="Copy hero example" />}
+          eyebrow="Developer documentation"
+          showVersion
+          title="Developer Documentation"
+          lead="RenderCheck is an SDK for verifying rendered UI text in Playwright, Cypress, and any E2E testing framework."
+          actions={[
+            { label: 'Install', href: '#install' },
+            { label: 'Reference', href: '#reference' },
+          ]}
+        />
+        <p className="max-w-prose text-body text-foreground/90">
           Use it to catch bugs where DOM tests pass but visible text is wrong, currency symbols, truncated confirmations,
           locale formatting, missing copy, and invisible text.
         </p>
       </section>
 
       {/* Product State */}
-      <section id="product-state" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-6">Product State</h2>
+      <section id="product-state" className="mt-section scroll-mt-24 border-t border-border pt-12">
+        <h2 className="mb-6 mt-0 text-h2 text-foreground">Product State</h2>
 
         <div className="space-y-3">
-          <div className="border border-border rounded-lg p-4">
+          <Card className="p-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-foreground">Browser OCR</h3>
+              <h3 className="m-0 text-h3 text-foreground">Browser OCR</h3>
               <StatusBadge variant="live" />
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="m-0 text-small text-muted-foreground">
               Free tool at getrendercheck.com. Extract text from images in your browser. No signup required.
             </p>
-          </div>
+          </Card>
 
-          <div className="border border-status-beta/30 rounded-lg p-4 bg-status-beta/5">
+          <Card className="border-status-beta/30 p-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-foreground">RenderCheck SDK</h3>
+              <h3 className="m-0 text-h3 text-foreground">RenderCheck SDK</h3>
               <StatusBadge variant="developer-beta" />
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="m-0 text-small text-muted-foreground">
               npm package for Playwright and Cypress. OCR runs on your machine: no API key, no upload, no network
               calls. The Cypress integration has been run in Cypress 13 only (Electron, Linux).
             </p>
-          </div>
+          </Card>
 
-          <div className="border border-border rounded-lg p-4">
+          <Card className="p-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-foreground">Hosted API</h3>
+              <h3 className="m-0 text-h3 text-foreground">Hosted API</h3>
               <StatusBadge variant="planned" label="Retired" />
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="m-0 text-small text-muted-foreground">
               The hosted API has been retired. There is nothing to sign up for and nothing is sent to our servers.
             </p>
-          </div>
+          </Card>
 
-          <div className="border border-border rounded-lg p-4">
+          <Card className="p-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold text-foreground">CLI and MCP server</h3>
+              <h3 className="m-0 text-h3 text-foreground">CLI and MCP server</h3>
               <StatusBadge variant="live" label="Available in 0.6.0" />
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="m-0 text-small text-muted-foreground">
               Command line (<code>verify</code>, <code>read</code>), an MCP server and <code>init</code> for coding
               agents. Published to npm in 0.6.0.
             </p>
-          </div>
+          </Card>
         </div>
       </section>
 
       {/* Install */}
-      <section id="install" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-6">Install</h2>
+      <section id="install" className="mt-section scroll-mt-24 border-t border-border pt-12">
+        <h2 className="mb-6 mt-0 text-h2 text-foreground">Install</h2>
 
         <CodeBlock
           code="npm install --save-dev @rendercheck/sdk"
@@ -256,8 +262,8 @@ export default function Developers() {
           className="mb-4"
         />
 
-        <div className="p-4 bg-muted/50 border border-border rounded-lg">
-          <p className="text-sm text-foreground/90">
+        <div className="rounded-control border border-border bg-muted/50 p-4">
+          <p className="m-0 text-small text-foreground/90">
             Requires Node 18+ and <code>@playwright/test</code> 1.40+ or <code>cypress</code> 12+. The English language
             data ships in the package.
           </p>
@@ -265,10 +271,10 @@ export default function Developers() {
       </section>
 
       {/* Quick Start */}
-      <section id="quick-start" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-6">Quick Start</h2>
+      <section id="quick-start" className="mt-section scroll-mt-24 border-t border-border pt-12">
+        <h2 className="mb-6 mt-0 text-h2 text-foreground">Quick Start</h2>
 
-        <p className="text-foreground/90 mb-4">
+        <p className="max-w-prose text-body text-foreground/90 mb-4">
           In Playwright, import <code>expect</code> from RenderCheck. It is Playwright&apos;s own <code>expect</code> with{' '}
           <code>toShowText</code> added:
         </p>
@@ -290,7 +296,7 @@ test('checkout shows the right total', async ({ page }) => {
           className="mb-6"
         />
 
-        <p className="text-foreground/90 mb-4">When the screen disagrees with what you expect, the test fails with:</p>
+        <p className="max-w-prose text-body text-foreground/90 mb-4">When the screen disagrees with what you expect, the test fails with:</p>
 
         <CodeBlock
           code={`Expected to find text "[Total: $14.00]" but OCR read "[Total: €14.00]" (Confidence: 96%)
@@ -301,11 +307,11 @@ test('checkout shows the right total', async ({ page }) => {
       </section>
 
       {/* Reference */}
-      <section id="reference" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-6">Reference</h2>
+      <section id="reference" className="mt-section scroll-mt-24 border-t border-border pt-12">
+        <h2 className="mb-6 mt-0 text-h2 text-foreground">Reference</h2>
 
-        <h3 className="text-lg font-semibold text-foreground mb-3">Options</h3>
-        <p className="text-foreground/90 mb-4">
+        <h3 className="mb-3 mt-8 text-h3 text-foreground">Options</h3>
+        <p className="max-w-prose text-body text-foreground/90 mb-4">
           Shared by <code>toShowText</code>, <code>cy.matchText</code> and <code>verifyText</code>.
         </p>
 
@@ -327,8 +333,8 @@ test('checkout shows the right total', async ({ page }) => {
           className="mb-6"
         />
 
-        <h3 className="text-lg font-semibold text-foreground mb-3">verifyText (core)</h3>
-        <p className="text-foreground/90 mb-4">
+        <h3 className="mb-3 mt-8 text-h3 text-foreground">verifyText (core)</h3>
+        <p className="max-w-prose text-body text-foreground/90 mb-4">
           The framework-free function behind the matchers. Takes a PNG or JPEG buffer and returns a report.
         </p>
 
@@ -348,7 +354,7 @@ if (!report.pass) console.error(report.message);
           className="mb-6"
         />
 
-        <h3 className="text-lg font-semibold text-foreground mb-3">Failure kinds</h3>
+        <h3 className="mb-3 mt-8 text-h3 text-foreground">Failure kinds</h3>
         <ul className="space-y-2 text-foreground/90 mb-6">
           <li>
             <strong>NOT_FOUND:</strong> the expected text is not in the rendered pixels (also when the DOM has it but the
@@ -367,10 +373,10 @@ if (!report.pass) console.error(report.message);
       </section>
 
       {/* Examples */}
-      <section id="examples" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-6">Examples</h2>
+      <section id="examples" className="mt-section scroll-mt-24 border-t border-border pt-12">
+        <h2 className="mb-6 mt-0 text-h2 text-foreground">Examples</h2>
 
-        <h3 className="text-lg font-semibold text-foreground mb-3">Playwright: one element and a region</h3>
+        <h3 className="mb-3 mt-8 text-h3 text-foreground">Playwright: one element and a region</h3>
         <CodeBlock
           code={`import { test } from '@playwright/test';
 import { expect } from '@rendercheck/sdk/playwright';
@@ -391,7 +397,7 @@ test('order confirmation displays the order number', async ({ page }) => {
           className="mb-6"
         />
 
-        <h3 className="text-lg font-semibold text-foreground mb-3">Cypress</h3>
+        <h3 className="mb-3 mt-8 text-h3 text-foreground">Cypress</h3>
         <CodeBlock
           code={`// cypress.config.ts
 import { defineConfig } from 'cypress';
@@ -411,7 +417,7 @@ cy.get('#total').matchText('Total: $14.00');`}
           language="typescript"
           className="mb-4"
         />
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="mb-6 text-small text-muted-foreground">
           Tested in Cypress 13.17 (Electron, Linux) with 5 specs, including the failing cases. Other Cypress versions
           and browsers are untested.
         </p>
@@ -420,24 +426,24 @@ cy.get('#total').matchText('Total: $14.00');`}
       <AgentsSection />
 
       {/* FAQ */}
-      <section id="faq" className="mb-12 scroll-mt-24 border-t pt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-6">Frequently Asked</h2>
+      <section id="faq" className="mt-section scroll-mt-24 border-t border-border pt-12">
+        <h2 className="mb-6 mt-0 text-h2 text-foreground">Frequently Asked</h2>
 
         <div className="space-y-3">
-          <details className="border border-border rounded-lg p-4 cursor-pointer group">
-            <summary className="font-medium text-foreground group-open:text-primary">
+          <details className="group cursor-pointer rounded-card border border-border p-4">
+            <summary className="text-body font-medium text-foreground">
               Do I need an API key?
             </summary>
-            <div className="mt-3 text-sm text-muted-foreground">
+            <div className="mt-3 text-small text-muted-foreground">
               <p>No. There is no hosted API. OCR runs in your test process with Tesseract.js (WebAssembly).</p>
             </div>
           </details>
 
-          <details className="border border-border rounded-lg p-4 cursor-pointer group">
-            <summary className="font-medium text-foreground group-open:text-primary">
+          <details className="group cursor-pointer rounded-card border border-border p-4">
+            <summary className="text-body font-medium text-foreground">
               What happens to my screenshots?
             </summary>
-            <div className="mt-3 text-sm text-muted-foreground">
+            <div className="mt-3 text-small text-muted-foreground">
               <p>
                 They never leave your machine. The package makes no network requests, and Tesseract&apos;s cache is
                 switched off, so nothing is written to your project either.
@@ -445,11 +451,11 @@ cy.get('#total').matchText('Total: $14.00');`}
             </div>
           </details>
 
-          <details className="border border-border rounded-lg p-4 cursor-pointer group">
-            <summary className="font-medium text-foreground group-open:text-primary">
+          <details className="group cursor-pointer rounded-card border border-border p-4">
+            <summary className="text-body font-medium text-foreground">
               Does the CLI or MCP server keep a usage log?
             </summary>
-            <div className="mt-3 text-sm text-muted-foreground space-y-2">
+            <div className="mt-3 text-small text-muted-foreground space-y-2">
               <p>
                 Yes, a local one. Each run of the CLI or the MCP server appends one line to{' '}
                 <code>~/.rendercheck/usage.jsonl</code> on your own machine. A line holds the time, the surface (CLI or
@@ -460,11 +466,11 @@ cy.get('#total').matchText('Total: $14.00');`}
             </div>
           </details>
 
-          <details className="border border-border rounded-lg p-4 cursor-pointer group">
-            <summary className="font-medium text-foreground group-open:text-primary">
+          <details className="group cursor-pointer rounded-card border border-border p-4">
+            <summary className="text-body font-medium text-foreground">
               How do I view, disable or move the usage log?
             </summary>
-            <div className="mt-3 text-sm text-muted-foreground space-y-2">
+            <div className="mt-3 text-small text-muted-foreground space-y-2">
               <p>
                 View a summary with <code>rendercheck stats</code>. Turn logging off by setting{' '}
                 <code>RENDERCHECK_NO_USAGE_LOG=1</code>. Write the file somewhere else by setting{' '}
@@ -474,11 +480,11 @@ cy.get('#total').matchText('Total: $14.00');`}
             </div>
           </details>
 
-          <details className="border border-border rounded-lg p-4 cursor-pointer group">
-            <summary className="font-medium text-foreground group-open:text-primary">
+          <details className="group cursor-pointer rounded-card border border-border p-4">
+            <summary className="text-body font-medium text-foreground">
               Is OCR accuracy guaranteed?
             </summary>
-            <div className="mt-3 text-sm text-muted-foreground">
+            <div className="mt-3 text-small text-muted-foreground">
               <p>
                 No. OCR can misread <code>l</code>/<code>I</code>/<code>1</code> and <code>O</code>/<code>0</code>, and it
                 can skip very faint text or light text on a busy coloured background. Scope the assertion to an element
@@ -487,11 +493,11 @@ cy.get('#total').matchText('Total: $14.00');`}
             </div>
           </details>
 
-          <details className="border border-border rounded-lg p-4 cursor-pointer group">
-            <summary className="font-medium text-foreground group-open:text-primary">
+          <details className="group cursor-pointer rounded-card border border-border p-4">
+            <summary className="text-body font-medium text-foreground">
               Which languages are supported?
             </summary>
-            <div className="mt-3 text-sm text-muted-foreground">
+            <div className="mt-3 text-small text-muted-foreground">
               <p>
                 English out of the box. For other languages, point <code>langPath</code> at a folder with the matching{' '}
                 <code>.traineddata.gz</code> file and set <code>lang</code>.
@@ -502,29 +508,18 @@ cy.get('#total').matchText('Total: $14.00');`}
       </section>
 
       {/* CTA */}
-      <section className="border-t pt-8 mt-12">
-        <div className="bg-primary/10 border border-primary/20 rounded-lg p-8 text-center">
-          <h3 className="text-2xl font-bold text-foreground mb-3">Ready to get started?</h3>
-          <p className="text-muted-foreground mb-6">
-            Install the package and run your first assertion. No account and no key.
-          </p>
-          <div className="flex gap-3 justify-center flex-wrap">
-            <a
-              href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-[hsl(220_89%_35%)] transition-colors"
-            >
+      <section className="mt-section border-t border-border pt-12">
+        <Card title="Ready to get started?" className="p-8 text-center">
+          <p className="mb-6 mt-0">Install the package and run your first assertion. No account and no key.</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck" external variant="solid" size="md" className="min-h-11">
               View on GitHub
-            </a>
-            <a
-              href={ROUTES.HOME}
-              className="inline-flex px-6 py-3 border border-primary bg-background text-primary rounded-lg font-medium hover:bg-primary/5 transition-colors"
-            >
+            </Button>
+            <Button href={ROUTES.HOME} variant="outline" size="md" className="min-h-11">
               Try Browser OCR
-            </a>
+            </Button>
           </div>
-        </div>
+        </Card>
       </section>
     </EnterpriseLayout>
   );

@@ -15,7 +15,7 @@ interface ButtonProps
 
 const variantClasses: Record<ButtonVariant, string> = {
   solid:
-    'bg-primary text-primary-foreground hover:opacity-85 active:scale-[0.98] transition duration-150',
+    'bg-signal text-signal-foreground hover:opacity-90 active:scale-[0.98] transition duration-150',
   outline:
     'border border-border text-foreground hover:bg-foreground/[0.04] active:scale-[0.98] transition duration-150',
   ghost:
@@ -23,9 +23,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3.5 py-1.5 text-sm rounded-full',
-  md: 'px-5 py-2.5 text-[15px] rounded-full',
-  lg: 'px-7 py-3 text-base rounded-full',
+  sm: 'px-3.5 py-1.5 text-small rounded-full',
+  md: 'px-5 py-2.5 text-body rounded-full',
+  lg: 'px-7 py-3 text-body rounded-full',
 };
 
 /**

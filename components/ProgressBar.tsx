@@ -95,7 +95,7 @@ export const ProgressBar = forwardRef<ProgressBarHandle, ProgressBarProps>(
         aria-label="Loading"
         aria-busy="true"
       >
-        <div className="h-full w-full bg-primary animate-progress origin-left-right" />
+        <div className="h-full w-1/3 bg-primary" />
       </div>
     );
   }

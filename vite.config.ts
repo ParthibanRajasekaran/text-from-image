@@ -2,6 +2,7 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { execSync } from 'child_process';
+import { readFileSync } from 'fs';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 // Get git commit SHA for version display
@@ -12,6 +13,9 @@ function getCommitSHA() {
     return 'unknown';
   }
 }
+
+// The published package version, shown on pages through src/version.ts.
+const rendercheckVersion: string = JSON.parse(readFileSync(path.resolve(__dirname, 'packages/rendercheck/package.json'), 'utf-8')).version;
 
 export default defineConfig(({ mode }) => {
     const commitSHA = getCommitSHA();
@@ -57,6 +61,7 @@ export default defineConfig(({ mode }) => {
         }
       },
       define: {
+        __RENDERCHECK_VERSION__: JSON.stringify(rendercheckVersion),
         // Production builds always use the real origin, so a wrong VITE_SITE_URL in a dashboard
         // can never point canonicals or og:url at another host. Tests keep stubbing the env.
         ...(mode === 'production'

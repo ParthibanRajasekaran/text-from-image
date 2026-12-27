@@ -153,7 +153,7 @@ export default function VerificationDebtScore() {
           transition={{ duration: 0.6 }}
           className="py-16 sm:py-24 max-w-2xl mx-auto text-center space-y-6"
         >
-          <h1 className="text-4xl sm:text-5xl font-bold">
+          <h1 className="text-h1 md:text-display">
             <span className="">
               Verification Debt Score
             </span>
@@ -174,7 +174,7 @@ export default function VerificationDebtScore() {
             >
               {/* Progress Bar */}
               <div className="space-y-2">
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-small">
                   <span className="text-muted-foreground">Question {currentQuestion + 1} of {QUESTIONS.length}</span>
                   <span className="text-accent">{Math.round(progress)}%</span>
                 </div>
@@ -193,7 +193,7 @@ export default function VerificationDebtScore() {
               {/* Question */}
               <Glass>
                 <div className="p-8 space-y-6">
-                  <h2 className="text-xl font-semibold">{QUESTIONS[currentQuestion].text}</h2>
+                  <h2 className="text-h3">{QUESTIONS[currentQuestion].text}</h2>
                   <div className="space-y-3">
                     {QUESTIONS[currentQuestion].options.map((option, idx) => (
                       <motion.button
@@ -223,7 +223,7 @@ export default function VerificationDebtScore() {
                 <div className={`p-8 space-y-4 border-l-4 ${getScoreBandColor(band)}`}>
                   <div className="text-5xl font-bold">{score}<span className="text-2xl text-muted-foreground"> / 100</span></div>
                   <div className="text-2xl font-semibold">{getScoreBandLabel(band)}</div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-small text-muted-foreground">
                     {getScoreBandAdvice(band)}
                   </p>
                 </div>
@@ -232,8 +232,8 @@ export default function VerificationDebtScore() {
               {/* Recommendations */}
               <Glass>
                 <div className="p-8 space-y-4">
-                  <h3 className="font-semibold text-white text-lg">What to do next</h3>
-                  <ul className="text-sm text-muted-foreground space-y-3">
+                  <h3 className="text-h3 text-white">What to do next</h3>
+                  <ul className="text-small text-muted-foreground space-y-3">
                     <li className="flex gap-3">
                       <span className="text-accent">→</span>
                       <span>Start verifying visible text with <code className="text-xs bg-muted text-foreground px-2 py-1 rounded">OCR assertions</code></span>
@@ -265,7 +265,7 @@ export default function VerificationDebtScore() {
               <Glass>
                 <div className="p-8 space-y-4">
                   <h3 className="font-semibold text-white">Share your score</h3>
-                  <div className="bg-muted/60 p-4 rounded border border-border/50 text-sm text-foreground">
+                  <div className="bg-muted/60 p-4 rounded border border-border/50 text-small text-foreground">
                     <p>My Verification Debt Score: {BAND_LABEL[band].toLowerCase()} ({score}/100)</p>
                     <p className="text-xs mt-2">Biggest gap: {riskText}</p>
                     <p className="text-xs mt-2 break-all">{shareLink}</p>
@@ -287,7 +287,7 @@ export default function VerificationDebtScore() {
                       Copy result
                     </button>
                   </div>
-                  <p role="status" aria-live="polite" className="text-sm text-muted-foreground min-h-[1.25rem]">{notice}</p>
+                  <p role="status" aria-live="polite" className="text-small text-muted-foreground min-h-[1.25rem]">{notice}</p>
                 </div>
               </Glass>
 
@@ -295,7 +295,7 @@ export default function VerificationDebtScore() {
               <Glass>
                 <a href="/rendercheck" className="p-8 block hover:bg-white/5 transition-colors">
                   <h3 className="font-semibold text-white mb-2">Ready to reduce verification debt?</h3>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-small text-muted-foreground">
                     RenderCheck helps teams catch AI-generated UI bugs in their test suite. Try it with your Playwright or Cypress tests.
                   </p>
                 </a>
@@ -313,7 +313,7 @@ export default function VerificationDebtScore() {
                     /* ignore */
                   }
                 }}
-                className="w-full min-h-[44px] px-4 py-2 text-sm text-muted-foreground hover:text-white border border-border/50 rounded transition-all"
+                className="w-full min-h-[44px] px-4 py-2 text-small text-muted-foreground hover:text-white border border-border/50 rounded transition-all"
               >
                 Take again
               </button>

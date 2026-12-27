@@ -10,7 +10,8 @@ describe('For AI agents section', () => {
     (globalThis as any).IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };
   });
 
-  [ROUTES.RENDERCHECK, ROUTES.DEVELOPERS].forEach((path) => {
+  // /rendercheck is an overview and no longer repeats the reference (site-structure: Overview does not duplicate reference).
+  [ROUTES.DEVELOPERS].forEach((path) => {
     it(`${path} documents the commands, MCP config and the 0.6.0 release`, async () => {
       const r = createMemoryRouter(router.routes, { initialEntries: [path] });
       const { container } = render(<RouterProvider router={r} />);

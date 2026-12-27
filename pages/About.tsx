@@ -150,7 +150,7 @@ export default function About() {
 
       {/* Author */}
       <section id="author" className="mb-8">
-        <h2 className="text-2xl font-semibold text-foreground mb-4">The author</h2>
+        <h2 className="text-h2 text-foreground mb-4">The author</h2>
         <Glass className="space-y-4 text-foreground/90 leading-relaxed">
           <p>
             I am Parthiban Rajasekaran, a Principal Dev Engineer at Capital One in the UK, working on
@@ -173,7 +173,7 @@ export default function About() {
             five failure types and states what it does not cover.
           </p>
           <div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">What you can check</h3>
+            <h3 className="text-h3 text-foreground mb-2">What you can check</h3>
             <ul className="list-disc space-y-1 pl-5">
               <li>
                 Published on npm with a provenance attestation, so the package is tied to the build that made it:{' '}
@@ -210,7 +210,7 @@ export default function About() {
 
       {/* Value Pillars */}
       <section id="pillars" className="mb-8">
-        <h2 className="text-2xl font-semibold text-foreground mb-4">Why RenderCheck</h2>
+        <h2 className="text-h2 text-foreground mb-4">Why RenderCheck</h2>
         <div className="grid sm:grid-cols-3 gap-4">
           <PillarCard
             icon={<svg viewBox="0 0 24 24" className="h-8 w-8 text-primary dark:text-accent" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 100 6 3 3 0 000-6z" /></svg>}
@@ -232,7 +232,7 @@ export default function About() {
 
       {/* How It Works */}
       <section id="how-it-works" className="mb-8">
-        <h2 className="text-2xl font-semibold text-foreground mb-4">How It Works</h2>
+        <h2 className="text-h2 text-foreground mb-4">How It Works</h2>
         <Glass>
           <ol className="space-y-3">
             <li className="flex gap-3">
@@ -257,12 +257,12 @@ export default function About() {
 
       {/* Track record */}
       <section id="record" className="mb-8">
-        <h2 className="text-2xl font-semibold text-foreground mb-4">Track record</h2>
+        <h2 className="text-h2 text-foreground mb-4">Track record</h2>
         <Glass>
-          <p className="text-sm text-muted-foreground mb-4">
+          <p className="text-small text-muted-foreground mb-4">
             Each item links to a page I do not control, so you can check it.
           </p>
-          <ul className="space-y-3 text-sm text-foreground/90">
+          <ul className="space-y-3 text-small text-foreground/90">
             <li>
               <strong>Writing.</strong> Author of a LeadDev article on why AI-assisted coding sped up delivery while
               incidents rose, listed on my{' '}
@@ -290,9 +290,9 @@ export default function About() {
 
       {/* Quality & Trust */}
       <section id="quality" className="mb-8">
-        <h2 className="text-2xl font-semibold text-foreground mb-4">Quality & Trust</h2>
+        <h2 className="text-h2 text-foreground mb-4">Quality & Trust</h2>
         <Glass>
-          <ul className="space-y-3 text-sm text-foreground/90">
+          <ul className="space-y-3 text-small text-foreground/90">
             <li className="flex gap-2">
               <span className="text-accent">✓</span>
               <span>
@@ -334,9 +334,9 @@ export default function About() {
 
       {/* Roadmap */}
       <section id="roadmap" className="mb-8">
-        <h2 className="text-2xl font-semibold text-foreground mb-4">Roadmap and sustainability</h2>
+        <h2 className="text-h2 text-foreground mb-4">Roadmap and sustainability</h2>
         <Glass>
-          <div className="space-y-4 text-sm text-foreground/90">
+          <div className="space-y-4 text-small text-foreground/90">
             <p>
               These are plans, not products. Nothing below is for sale or open for sign-up today.
             </p>
@@ -365,7 +365,7 @@ export default function About() {
 
       {/* Contact */}
       <section id="contact" className="mb-8">
-        <h2 className="text-2xl font-semibold text-foreground mb-4">Have Questions?</h2>
+        <h2 className="text-h2 text-foreground mb-4">Have Questions?</h2>
         <Glass className="space-y-3">
           <p className="text-foreground/90">
             Found a bug, have a feature request, or want to write up how you use RenderCheck in CI?{' '}
@@ -381,7 +381,7 @@ export default function About() {
             Or email:{' '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="text-accent hover:text-accent-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 rounded px-1"
+              className="inline-flex min-h-11 items-center rounded-control px-1 text-signal underline underline-offset-2"
             >
               {CONTACT_EMAIL}
             </a>

@@ -24,13 +24,16 @@ describe('footer', () => {
         <Footer />
       </MemoryRouter>
     );
-    for (const t of ['Product', 'Developers', 'Trust', 'About']) {
+    // The columns are Product, Docs, Trust and Project (site-structure: Footer columns replaced Developers and About).
+    for (const t of ['Product', 'Docs', 'Trust', 'Project']) {
       expect(screen.getByRole('heading', { name: t })).toBeTruthy();
     }
     const known = paths();
     const internal = [...container.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')!);
     expect(internal.length).toBeGreaterThan(10);
-    for (const href of internal) expect(known.has(href), href).toBe(true);
+    // a link with a #fragment must point at a route; the fragment is stripped for the lookup
+    expect(internal).toContain('/security#report');
+    for (const href of internal) expect(known.has(href.split('#')[0]), href).toBe(true);
   });
 
   it('no longer lists a feature claim or a personal profile as a link', () => {

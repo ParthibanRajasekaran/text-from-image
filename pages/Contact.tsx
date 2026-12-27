@@ -8,8 +8,10 @@ import { ScrollNav, type ScrollNavSection } from '../components/ui/ScrollNav';
 import { AnchorSection } from '../components/a11y/AnchorSection';
 import { CONTACT_EMAIL } from '../src/config';
 import { CopyButton } from '../components/home/ScrollKit';
+import { useInShell } from '../components/shell/ShellContext';
 
 export default function Contact() {
+  const inShell = useInShell();
   const { theme, toggleTheme } = useTheme();
   const SITE_URL = import.meta.env.VITE_SITE_URL ?? 'https://getrendercheck.com';
   const canonicalAbsolute = new URL('/contact', SITE_URL).toString();
@@ -71,13 +73,13 @@ export default function Contact() {
           <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
         </header>
 
-        <div id="main-content" className="relative min-h-screen py-12 sm:py-16" role="main">
+        <div id={inShell ? undefined : 'main-content'} className="relative min-h-screen py-12 sm:py-16" role={inShell ? undefined : 'main'}>
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-5xl mx-auto">
               <div className="rounded-2xl border border-border/50 backdrop-blur-xl bg-surface/40  overflow-hidden">
                 <div className="px-6 sm:px-10 py-8 sm:py-12">
                   <nav aria-label="Breadcrumb" className="mb-6">
-                    <ol className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <ol className="flex items-center gap-2 text-small text-muted-foreground">
                       <li>
                         <Link to="/" className="hover:text-foreground transition-colors">
                           Home
@@ -95,7 +97,7 @@ export default function Contact() {
                     <div className="lg:col-span-3 max-w-3xl mx-auto space-y-8">
                     {/* Hero */}
                     <section>
-                      <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4 tracking-tight">
+                      <h1 className="text-h1 md:text-display text-foreground mb-4">
                         Contact Us
                       </h1>
                       <p className="text-lg text-muted-foreground max-w-2xl">
@@ -105,7 +107,7 @@ export default function Contact() {
 
                     {/* Privacy notice */}
                     <section className="p-4 rounded-lg bg-accent/5 border border-accent/20">
-                      <p className="text-sm text-foreground/90">
+                      <p className="text-small text-foreground/90">
                         <strong>Privacy note:</strong> TextFromImage processes images entirely in your browser, we never store or access them on our servers. When you contact us, we only receive the information you explicitly send.
                       </p>
                     </section>
@@ -113,7 +115,7 @@ export default function Contact() {
                     {/* Contact methods */}
                     <AnchorSection id="reach-us" title="Ways to Reach Us">
                       <section className="space-y-6">
-                        <h2 className="text-2xl font-semibold text-foreground">Ways to Reach Us</h2>
+                        <h2 className="text-h2 text-foreground">Ways to Reach Us</h2>
 
                       {/* Email */}
                       <div className="p-6 rounded-lg border border-border/50 bg-surface/50">
@@ -125,7 +127,7 @@ export default function Contact() {
                           </div>
                           <div className="flex-1">
                             <h3 className="font-semibold text-foreground mb-2">Email</h3>
-                            <p className="text-sm text-foreground/90 mb-4">
+                            <p className="text-small text-foreground/90 mb-4">
                               For general inquiries, bug reports, and feature requests:
                             </p>
                             <a
@@ -153,7 +155,7 @@ export default function Contact() {
                           </div>
                           <div className="flex-1">
                             <h3 className="font-semibold text-foreground mb-2">GitHub Issues</h3>
-                            <p className="text-sm text-foreground/90 mb-4">
+                            <p className="text-small text-foreground/90 mb-4">
                               Found a technical bug? Open an issue on our GitHub repository. Public discussions help the whole community.
                             </p>
                             <a
@@ -179,7 +181,7 @@ export default function Contact() {
                           </div>
                           <div className="flex-1">
                             <h3 className="font-semibold text-foreground mb-2">LinkedIn</h3>
-                            <p className="text-sm text-foreground/90 mb-4">
+                            <p className="text-small text-foreground/90 mb-4">
                               Reach out to Parthiban Rajasekaran directly on LinkedIn for business inquiries or just to connect.
                             </p>
                             <a
@@ -200,8 +202,8 @@ export default function Contact() {
                     {/* What to include */}
                     <AnchorSection id="what-to-include" title="When Reporting Bugs">
                       <section className="space-y-4">
-                        <h2 className="text-2xl font-semibold text-foreground">When Reporting Bugs</h2>
-                      <div className="p-4 rounded-lg bg-surface/50 border border-border/50 space-y-3 text-sm text-foreground/90">
+                        <h2 className="text-h2 text-foreground">When Reporting Bugs</h2>
+                      <div className="p-4 rounded-lg bg-surface/50 border border-border/50 space-y-3 text-small text-foreground/90">
                         <p className="font-medium text-foreground">Help us help you faster by including:</p>
                         <ul className="space-y-2 list-disc list-inside">
                           <li>
@@ -227,17 +229,17 @@ export default function Contact() {
                     {/* Priority topics */}
                     <AnchorSection id="priority-topics" title="Priority Topics">
                       <section className="space-y-4">
-                        <h2 className="text-2xl font-semibold text-foreground">Priority Topics</h2>
+                        <h2 className="text-h2 text-foreground">Priority Topics</h2>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div className="p-4 rounded-lg bg-accent/5 border border-accent/20">
                           <h3 className="font-semibold text-foreground mb-2">Security Issues</h3>
-                          <p className="text-sm text-foreground/80 mb-3">
+                          <p className="text-small text-foreground/80 mb-3">
                             Found a security vulnerability? Email us directly at {CONTACT_EMAIL}. Please don't open a public issue.
                           </p>
                         </div>
                         <div className="p-4 rounded-lg bg-accent/5 border border-accent/20">
                           <h3 className="font-semibold text-foreground mb-2">Privacy & DMCA</h3>
-                          <p className="text-sm text-foreground/80 mb-3">
+                          <p className="text-small text-foreground/80 mb-3">
                             Have privacy concerns or DMCA requests? Email {CONTACT_EMAIL}. We prioritize these within 24 hours.
                           </p>
                         </div>
@@ -248,7 +250,7 @@ export default function Contact() {
                     {/* CTA */}
                     <AnchorSection id="ready" title="Ready?">
                       <section className="border-t border-border/50 pt-8">
-                        <h2 className="text-2xl font-semibold text-foreground mb-4">Ready?</h2>
+                        <h2 className="text-h2 text-foreground mb-4">Ready?</h2>
                       <div className="flex flex-col sm:flex-row gap-4">
                         <a
                           href={`mailto:${CONTACT_EMAIL}`}
@@ -268,7 +270,7 @@ export default function Contact() {
 
                     {/* Link to About */}
                     <AnchorSection id="more-info" title="More Info">
-                      <section className="text-center text-sm text-muted-foreground">
+                      <section className="text-center text-small text-muted-foreground">
                         <p>
                           Want to learn more about us?{' '}
                           <Link
@@ -292,7 +294,7 @@ export default function Contact() {
               <div className="mt-8 text-center">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded px-2 py-1"
+                  className="inline-flex items-center gap-2 text-small text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded px-2 py-1"
                 >
                   <span aria-hidden="true">←</span>
                   <span>Back to OCR Tool</span>

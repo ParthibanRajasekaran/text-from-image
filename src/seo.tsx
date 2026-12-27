@@ -6,6 +6,8 @@ export type SEOProps = {
   canonical?: string;
   ogImage?: string;
   ogImageAlt?: string;
+  /** Ask search engines not to index the page. The robots tag is restored when the page unmounts. */
+  noindex?: boolean;
 };
 
 const ORIGIN = import.meta.env.VITE_SITE_URL ?? 'https://getrendercheck.com';
@@ -14,11 +16,12 @@ const abs = (p?: string) => {
   return p.startsWith('http') ? p : new URL(p, ORIGIN).toString();
 };
 
-export function useSEO({ title, description, canonical, ogImage, ogImageAlt }: SEOProps) {
+export function useSEO({ title, description, canonical, ogImage, ogImageAlt, noindex = false }: SEOProps) {
   useEffect(() => {
     // Title
     if (title) {
-      let t = document.querySelector('title');
+      // head only: an inline SVG <title> in the page body must never be taken for the document title
+      let t = document.head.querySelector('title');
       if (!t) {
         t = document.createElement('title');
         document.head.appendChild(t);
@@ -87,4 +90,21 @@ export function useSEO({ title, description, canonical, ogImage, ogImageAlt }: S
       tag.setAttribute('content', content);
     });
   }, [title, description, canonical, ogImage, ogImageAlt]);
+
+  useEffect(() => {
+    if (!noindex) return;
+    let meta = document.head.querySelector('meta[name="robots"]');
+    const created = !meta;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      document.head.appendChild(meta);
+    }
+    const before = meta.getAttribute('content');
+    meta.setAttribute('content', 'noindex, follow');
+    return () => {
+      if (created) meta?.remove();
+      else if (before !== null) meta?.setAttribute('content', before);
+    };
+  }, [noindex]);
 }

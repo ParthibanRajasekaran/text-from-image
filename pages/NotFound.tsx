@@ -54,7 +54,7 @@ export default function NotFound() {
           transition={{ delay: 0.3, duration: 0.5 }}
           className="bg-surface rounded-2xl p-8 border border-border"
         >
-          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-foreground mb-4">
+          <h2 className="text-h2 text-foreground mb-4">
             Page Not Found
           </h2>
           <p className="text-lg text-muted-foreground mb-8">
@@ -106,25 +106,25 @@ export default function NotFound() {
 
           {/* Additional helpful info */}
           <div className="mt-8 pt-6 border-t border-border">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-small text-muted-foreground">
               Looking for something specific? Try these popular pages:
             </p>
             <div className="flex flex-wrap gap-2 justify-center mt-4">
               <Link
                 to={ROUTES.JPG_TO_WORD}
-                className="text-sm px-4 py-2 rounded-full border border-border text-foreground hover:bg-foreground/[0.04] transition-colors"
+                className="text-small px-4 py-2 rounded-full border border-border text-foreground hover:bg-foreground/[0.04] transition-colors"
               >
                 JPG to Word
               </Link>
               <Link
                 to={ROUTES.IMAGE_TO_EXCEL}
-                className="text-sm px-4 py-2 rounded-full border border-border text-foreground hover:bg-foreground/[0.04] transition-colors"
+                className="text-small px-4 py-2 rounded-full border border-border text-foreground hover:bg-foreground/[0.04] transition-colors"
               >
                 Image to Excel
               </Link>
               <Link
                 to={ROUTES.EXTRACT_TEXT_FROM_IMAGE}
-                className="text-sm px-4 py-2 rounded-full border border-border text-foreground hover:bg-foreground/[0.04] transition-colors"
+                className="text-small px-4 py-2 rounded-full border border-border text-foreground hover:bg-foreground/[0.04] transition-colors"
               >
                 Extract Text
               </Link>

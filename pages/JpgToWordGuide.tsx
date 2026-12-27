@@ -45,20 +45,20 @@ export default function JpgToWordGuide() {
         canonical="/jpg-to-word"
       />
       <FAQSchema faqs={faqs} />
-  <h2 className="text-3xl font-bold mb-4">JPG to Word</h2>
+  <h2 className="text-h2 mb-4">JPG to Word</h2>
       <section className="mb-6">
         <p>
           Converting JPG images to Word documents lets you edit, share, and repurpose text from photos, scans, or screenshots. Our tool makes it easy, private, and fast, no registration required.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">How it works</h2>
+        <h2 className="text-h3 mb-2">How it works</h2>
         <p>
           The app uses browser-based OCR to detect and extract text from JPG images. You can then copy the text or export it as a Word (.docx) file. All operations are performed locally for maximum privacy.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Step-by-step: JPG to Word</h2>
+        <h2 className="text-h3 mb-2">Step-by-step: JPG to Word</h2>
         <ol className="list-decimal ml-6 space-y-2">
           <li>Go to the <Link to="/jpg-to-word" className="text-link">JPG to Word</Link> page.</li>
           <li>Drop, paste, or upload your JPG image.</li>
@@ -71,7 +71,7 @@ export default function JpgToWordGuide() {
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Tips for best accuracy</h2>
+        <h2 className="text-h3 mb-2">Tips for best accuracy</h2>
         <ul className="list-disc ml-6 space-y-1">
           <li>Use clear, high-resolution images.</li>
           <li>Good lighting and minimal glare help.</li>
@@ -81,14 +81,14 @@ export default function JpgToWordGuide() {
         </ul>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Privacy note</h2>
+        <h2 className="text-h3 mb-2">Privacy note</h2>
         <p>
           All OCR is performed in your browser. No images or text are uploaded, stored, or shared. No account needed.
         </p>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">Online vs Native OCR</h2>
-        <table className="w-full border border-border text-sm mb-4">
+        <h2 className="text-h3 mb-2">Online vs Native OCR</h2>
+        <table className="w-full border border-border text-small mb-4">
           <thead>
             <tr className="bg-muted">
               <th className="border border-border px-2 py-1">Feature</th>
@@ -126,7 +126,7 @@ export default function JpgToWordGuide() {
         </table>
       </section>
       <section className="mb-6">
-        <h2 className="text-xl font-semibold mb-2">FAQs</h2>
+        <h2 className="text-h3 mb-2">FAQs</h2>
         <ul className="list-disc ml-6 space-y-2">
           {faqs.map((faq, idx) => (
             <li key={idx}>

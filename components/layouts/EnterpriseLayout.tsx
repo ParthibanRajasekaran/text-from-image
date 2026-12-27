@@ -1,5 +1,6 @@
 import React from 'react';
 import { PageBackdrop } from '../PageBackdrop';
+import { useInShell } from '../shell/ShellContext';
 
 export interface EnterpriseLayoutProps {
   /** Main page content */
@@ -16,13 +17,16 @@ export interface EnterpriseLayoutProps {
 
   /** Optional custom className */
   className?: string;
+
+  /** A short page (a notice) ends where its content ends instead of filling the screen. */
+  compact?: boolean;
 }
 
 /**
  * EnterpriseLayout: Content page layout for professional SaaS pages
  * - Shared page backdrop (faint grid, glows, scan hairline)
  * - 12-column grid with optional sidebar
- * - Single <div> landmark (AppShell provides root <main>)
+ * - A plain <div>: AppShell provides the one <main>. Rendered outside the shell it adds the main role itself.
  * - Used for: /developers, /rendercheck, /case-studies, /access, /labs, /changelog
  */
 export function EnterpriseLayout({
@@ -31,7 +35,9 @@ export function EnterpriseLayout({
   jsonLd,
   breadcrumb,
   className = '',
+  compact = false,
 }: EnterpriseLayoutProps) {
+  const inShell = useInShell();
   return (
     <>
       {jsonLd && (
@@ -43,8 +49,8 @@ export function EnterpriseLayout({
 
       <div
         id="enterprise-content"
-        className={`relative isolate min-h-screen overflow-x-clip py-16 sm:py-20 lg:py-24 bg-background ${className}`}
-        role="main"
+        className={`relative isolate ${compact ? '' : 'min-h-screen'} overflow-x-clip py-16 sm:py-20 lg:py-24 bg-background ${className}`}
+        role={inShell ? undefined : 'main'}
       >
         <PageBackdrop />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">

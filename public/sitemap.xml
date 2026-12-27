@@ -86,16 +86,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://getrendercheck.com/access</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://getrendercheck.com/case-studies</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://getrendercheck.com/labs</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

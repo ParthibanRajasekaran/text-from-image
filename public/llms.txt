@@ -24,7 +24,7 @@ Key facts:
 - [Stability policy](https://github.com/ParthibanRajasekaran/rendercheck/blob/main/packages/rendercheck/STABILITY.md): `STABILITY.md` lists what is stable in the provenance JSON, exit codes, flags, MCP tools and exports, what is not promised, and how a removal is announced
 - [Playwright OCR testing](https://getrendercheck.com/playwright-ocr-testing): the `toShowText` matcher in Playwright
 - [Cypress OCR testing](https://getrendercheck.com/cypress-ocr-testing): `cy.matchText` in Cypress
-- [Changelog](https://getrendercheck.com/changelog): release history
+- [Changelog](https://getrendercheck.com/changelog): the newest releases, read from the package changelog, which is the source of truth
 - [npm package](https://www.npmjs.com/package/@rendercheck/sdk)
 - [Source code](https://github.com/ParthibanRajasekaran/rendercheck)
 
@@ -45,8 +45,3 @@ Key facts:
 
 - [About](https://getrendercheck.com/about): who builds RenderCheck
 - [Contact](https://getrendercheck.com/contact)
-- [Early access](https://getrendercheck.com/access)
-
-## Optional
-
-- [Case studies](https://getrendercheck.com/case-studies): none published yet; the page says so

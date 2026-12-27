@@ -110,7 +110,8 @@ describe('provenance-site-page: page', () => {
 
   it('provenance-site-page: Lazy route', () => {
     const src = read('router.tsx');
-    expect(src).toMatch(/const Provenance = lazy\(\(\) => import\('\.\/pages\/Provenance'\)\)/);
+    // lazyRoute is React.lazy plus preload(), so a prerendered page can hydrate without suspending (utils/lazyRoute.tsx).
+    expect(src).toMatch(/const Provenance = lazyRoute\(\(\) => import\('\.\/pages\/Provenance'\)\)/);
     expect(src).toMatch(/path: 'provenance'/);
     expect(ROUTES.PROVENANCE).toBe('/provenance');
   });

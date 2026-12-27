@@ -24,9 +24,23 @@
 
 /* Global focus-visible enhancement */
 @layer base {
+  /* The focus ring is the signal colour: 3 to 1 or more on the page and cards in both themes
+     (src/test/focusRing.spec.ts). The code block is always dark, so it uses the lighter verdict tone. */
   *:focus-visible {
-    outline: 2px solid hsl(var(--accent));
+    outline: 2px solid hsl(var(--signal));
     outline-offset: 2px;
+  }
+
+  [data-code-block] *:focus-visible {
+    outline-color: hsl(var(--code-verdict));
+  }
+
+  /* Links inside running text carry the signal colour and an underline. Links that have a class of their
+     own (buttons, cards, navigation) keep their own styling. */
+  :where(#enterprise-content p, #enterprise-content li, #enterprise-content dd) > a:not([class]) {
+    color: hsl(var(--signal));
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   
   /* Remove outline for mouse users, keep for keyboard users */
@@ -34,17 +48,16 @@
     outline: none;
   }
   
-  /* Smooth scrolling with reduced-motion support */
+  /* Smooth scrolling only when the visitor has not asked for reduced motion. */
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
     }
   }
-  
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
+
+  /* Keyboard focus and in-page links stop below the sticky header instead of under it (WCAG 2.4.11). */
+  html {
+    scroll-padding-top: calc(var(--header-h) + 16px);
   }
   
   /* Custom scrollbar styling */
@@ -69,6 +82,17 @@
   
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--border) / 0.8);
+  }
+
+  /* A code block is always dark, so its scrollbar uses the code tones and stays visible in both themes. */
+  [data-code-block] .scrollbar-thin {
+    scrollbar-color: hsl(var(--code-comment)) hsl(var(--code-border));
+  }
+  [data-code-block] .scrollbar-thin::-webkit-scrollbar-track {
+    background: hsl(var(--code-border));
+  }
+  [data-code-block] .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--code-comment));
   }
 }
 
@@ -105,17 +129,43 @@
   --muted-foreground: 240 2% 36%; /* #5E5E63: 6.4:1 on white, 5.8:1 on #F5F5F7, 4.9:1 on the 10% tint (AA) */
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
+  --destructive-text: 0 72% 40%; /* text-safe variant: the fill above is 3.4:1 on the page background */
 
-  /* Status badges */
+  /* Signal: the one accent hue (221). Links, focus and verdict chips only. */
+  --signal: 221 83% 40%;
+  --signal-foreground: 0 0% 100%;
+
+  /* Status badges. The fill colour is for borders and tints; the -text variants are for text. */
   --status-live: 142 72% 22%;
   --status-beta: 240 3% 25%;
   --status-planned: 240 2% 40%;
   --status-evidence-pending: 25 95% 53%;
+  --status-evidence-pending-text: 25 90% 30%;
 
-  /* Code block (always dark) */
+  /* Code block (always dark, same in both themes) */
   --code-bg: 215 28% 9%;
   --code-border: 215 14% 18%;
   --code-text: 210 17% 82%;
+  --code-comment: 215 14% 62%;
+  --code-prompt: 215 10% 56%;
+  --code-verdict: 221 91% 72%;
+  --code-good: 142 62% 62%;
+  --code-bad: 0 90% 72%;
+  --code-change: 38 92% 62%;
+  --code-flag: 190 45% 72%;
+
+  /* Radius: three only. 8 for inputs, chips and code, 12 for cards, full for buttons and badges. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  /* Spacing: 8 px base. Section gap is 64 on mobile and 96 from 768 px. */
+  --space-section: 64px;
+
+  /* Motion: three durations and one easing curve. Nothing loops. */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 400ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Borders & UI */
   --border: 240 6% 88%; /* hairline, about rgba(0,0,0,.08) on #F5F5F7 */
@@ -157,17 +207,29 @@
   --muted-foreground: 240 2% 62%;
   --destructive: 0 63% 31%;
   --destructive-foreground: 210 40% 98%;
+  --destructive-text: 0 90% 72%;
+
+  --signal: 221 91% 72%;
+  --signal-foreground: 0 0% 4%;
 
   /* Status badges (same across themes) */
   --status-live: 142 76% 40%;
   --status-beta: 240 2% 72%;
   --status-planned: 240 2% 62%;
   --status-evidence-pending: 25 95% 53%;
+  --status-evidence-pending-text: 25 95% 53%;
 
   /* Code block (same dark across themes) */
   --code-bg: 215 28% 9%;
   --code-border: 215 14% 18%;
   --code-text: 210 17% 82%;
+  --code-comment: 215 14% 62%;
+  --code-prompt: 215 10% 56%;
+  --code-verdict: 221 91% 72%;
+  --code-good: 142 62% 62%;
+  --code-bad: 0 90% 72%;
+  --code-change: 38 92% 62%;
+  --code-flag: 190 45% 72%;
 
   /* Borders & UI */
   --border: 240 3% 19%;
@@ -182,13 +244,13 @@
 html, body {
   background: hsl(var(--bg));
   color: hsl(var(--text));
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Inter', 'Helvetica Neue', system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable', 'Inter', 'Helvetica Neue', system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.12;
@@ -204,40 +266,21 @@ p {
   margin-bottom: 1rem;
 }
 
-section {
-  margin-bottom: 4rem;
-}
-
-section:last-child {
-  margin-bottom: 0;
-}
-
-/* Custom animations */
-@keyframes progress {
-  0% { transform: translateX(-100%) scaleX(0.1); }
-  50% { transform: translateX(0) scaleX(1); }
-  100% { transform: translateX(100%) scaleX(0.1); }
-}
-
-.animate-progress {
-  animation: progress 2s infinite ease-in-out;
-}
-
-@keyframes slide-in {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
+@media (min-width: 768px) {
+  :root {
+    --space-section: 96px;
   }
 }
 
-.animate-slide-in {
-  animation: slide-in 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+/* Reduced motion: every transition and animation is cut to a single instant frame, and smooth scrolling is off. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
-
 
 /* Links inside running text are ink-coloured like the text, so underline them (WCAG 1.4.1). */
 p a,
@@ -267,6 +310,15 @@ td a {
   footer a {
     display: inline-flex;
     align-items: center;
+  }
+}
+
+/* Footer links are at least 24 px high on every viewport (WCAG 2.5.8). Under 768 px or on touch the rule above makes them 44. */
+@media (min-width: 768px) and (pointer: fine) {
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
   }
 }
 
