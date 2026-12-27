@@ -78,3 +78,13 @@ describe('code font preload', () => {
     expect(read('scripts/prerender.mjs')).toMatch(/injectFontPreload\(cleanHtml\(/);
   });
 });
+
+describe('font packages', () => {
+  it('lists only the font packages that the entry file imports', () => {
+    const declared = Object.keys(JSON.parse(read('package.json')).dependencies).filter((d) => d.startsWith('@fontsource'));
+    const entry = read('index.tsx');
+    expect(declared).toEqual(['@fontsource-variable/jetbrains-mono']);
+    for (const d of declared) expect(entry).toContain(d);
+    expect(read('package-lock.json')).not.toMatch(/fontsource-variable\/(inter|space-grotesk)/);
+  });
+});
