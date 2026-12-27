@@ -1,74 +1,29 @@
-# 📚 Documentation
+# Documentation
 
-Additional documentation for the Extract Text From Image project.
+Reference material for the RenderCheck repository. The SDK has its own docs in [`packages/rendercheck`](../packages/rendercheck/README.md), and the public documentation is at [getrendercheck.com/developers](https://getrendercheck.com/developers).
 
-## 📖 Essential Guides
+## Architecture
 
-### [GUARDRAILS.md](./GUARDRAILS.md) 🛡️ **NEW**
-**Environment variable guardrails** - Prevent production drift!
-- Build-time validation (fails if critical vars missing)
-- CI/CD checks in GitHub Actions
-- Pre-deploy and post-deploy verification
-- Clear error messages and fix instructions
+- [ARCHITECTURE.md](./ARCHITECTURE.md): how the site, the browser OCR tool and the SDK fit together, and which test backs each privacy claim.
+- [adr/](./adr): architecture decision records. Start with [0001-adopt-sdd.md](./adr/0001-adopt-sdd.md).
 
-### [NO_DRIFT.md](./NO_DRIFT.md) 🔥
-**Production drift prevention system** - Read this first!
-- Environment variable management
-- Deploy and verify workflows
-- Troubleshooting production issues
-- One-command verification
+## Operations
 
-### [FEATURE_FLAGS_ANALYSIS.md](./FEATURE_FLAGS_ANALYSIS.md)
-Complete analysis of all feature flags and environment variables:
-- All 8 feature flags documented
-- 100+ usage locations mapped
-- Root cause analysis of drift issues
-- Refactoring recommendations
+- [DEPLOYMENT.md](./DEPLOYMENT.md): how the site is built and deployed.
+- [NO_DRIFT.md](./NO_DRIFT.md): keeping production and local builds aligned.
+- [GUARDRAILS.md](./GUARDRAILS.md): the environment variable checks that run before a build.
+- [ERROR_HANDLING_GUIDE.md](./ERROR_HANDLING_GUIDE.md): error types in the browser tool and how they are shown.
 
-### [IMPLEMENTATION_SUMMARY.md](./IMPLEMENTATION_SUMMARY.md)
-Summary of drift prevention implementation:
-- What was built and why
-- Before/after comparison
-- Success criteria verification
+## Migration
 
-### [ERROR_HANDLING_GUIDE.md](./ERROR_HANDLING_GUIDE.md)
-Comprehensive error handling system:
-- 13 error types and their meanings
-- Testing error scenarios
-- Recovery strategies
-- User-friendly error messages
+- [MIGRATION.md](./MIGRATION.md): moving from the older page structure to the current one.
+- [DEPRECATED.md](./DEPRECATED.md): the deprecation policy and the list of deprecated modules.
 
-### [DEPLOYMENT.md](./DEPLOYMENT.md)
-Complete deployment guide (archived from root):
-- One-time setup instructions
-- GitHub Actions configuration
-- Environment variable setup
-- Troubleshooting deployment issues
+## Releases
 
----
+- [release-notes/](./release-notes): notes for each SDK release. The changelog of record is [`packages/rendercheck/CHANGELOG.md`](../packages/rendercheck/CHANGELOG.md).
 
-## 📂 Quick Links
+## Evidence
 
-**Main Documentation:** [../README.md](../README.md)  
-**Environment Template:** [../.env.example](../.env.example)  
-**License:** [../LICENSE](../LICENSE)  
-**Source Code:** [GitHub Repository](https://github.com/ParthibanRajasekaran/rendercheck)
-
-## 🚀 Quick Start
-
-```bash
-# Setup environment
-cp ../.env.example ../.env.local
-# Edit .env.local and set VITE_UX_V2=1
-
-# Deploy to production
-npm run deploy:prod
-
-# Verify deployment
-npm run verify:full
-
-# Compare environments
-npm run env:diff
-```
-
-See **NO_DRIFT.md** for complete workflows.
+- [evidence/](./evidence): how public signals about the project are recorded, with the script that takes dated snapshots (`scripts/evidence-snapshot.mjs`).
+- [build/](./build): an audit of site claims used by `scripts/claims-audit.mjs`.
