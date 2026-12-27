@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **JSON Schemas for the provenance reports.** Three hand-written schemas (draft 2020-12) describe the JSON of the
+  provenance report, the single comparison and the folder comparison: `provenance-report.v1.schema.json`,
+  `provenance-comparison.v1.schema.json` and `provenance-folder-comparison.v1.schema.json`. They ship in the package
+  (`@rendercheck/sdk/schemas/<file name>`) and are served from `https://getrendercheck.com/schemas/`. Closed lists and
+  `conclusive: false` are fixed in the schemas; objects allow fields they do not declare, so a later optional field does
+  not break a validator. Tests validate the output of the library, the CLI `--json` and the MCP tools against them, and
+  fail when the code and a schema drift apart. Nothing the tools print has changed.
+- **`STABILITY.md`.** Lists what is stable (JSON field names and enum values, exit codes, CLI flags, MCP tool names and
+  input fields, library exports), what is not (text output, the wording of `summary`, `notice` and `prohibited_uses`),
+  how `report_version` relates to the package version, and how a removal is announced (a Breaking heading in this file).
+  `ajv` is a development dependency only; nothing is added at runtime.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added
