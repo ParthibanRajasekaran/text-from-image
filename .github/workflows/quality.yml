@@ -158,3 +158,6 @@ jobs:
 
       - name: Cypress example suite
         run: npx --yes cypress@13 run --project examples/cypress --browser electron
+
+      - name: Cypress 16 compatibility
+        run: npx --yes cypress@16.7.0 run --project examples/cypress --browser electron

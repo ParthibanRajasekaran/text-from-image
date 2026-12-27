@@ -108,7 +108,7 @@ If you use this dataset in research or tools, cite as:
   title={AI UI Verification Dataset: 50 Real-World Rendering Failures},
   author={Rajasekaran, Parthiban},
   year={2026},
-  url={https://github.com/ParthibanRajasekaran/text-from-image/tree/main/dataset/ai-ui-verification}
+  url={https://github.com/ParthibanRajasekaran/rendercheck/tree/main/dataset/ai-ui-verification}
 }
 ```
 

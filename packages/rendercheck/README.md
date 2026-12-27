@@ -98,9 +98,10 @@ cy.matchText('Total: $14.00', { minConfidence: 85, minContrastRatio: 4.5 });
 cy.get('#total').matchText('Total: $14.00');
 ```
 
-> Tested in a real Cypress (13.17, Electron, Linux): `examples/cypress` runs 5 specs against the mock
+> Tested on Cypress 13 and 16.7.0 (Electron, Linux): `examples/cypress` runs 5 specs against the mock
 > checkout page, including the failing cases. Other Cypress versions and browsers are untested.
-> Run it with `npm run build && npx cypress@13 run --project examples/cypress` (add `--browser electron`).
+> Run it with `npm run build && npx cypress@16.7.0 run --project examples/cypress --browser electron`.
+> CI also retains the Cypress 13 example suite.
 
 ## Command line and AI agents
 
@@ -448,7 +449,7 @@ env:
   RENDERCHECK_REPORT_DIR: rendercheck-report      # on GitHub Actions this is already the default
 steps:
   - run: npx playwright test                       # or cypress run
-  - uses: ParthibanRajasekaran/text-from-image/packages/rendercheck/action@<ref>
+  - uses: ParthibanRajasekaran/rendercheck/packages/rendercheck/action@<ref>
     if: always()
 ```
 
@@ -496,5 +497,5 @@ MIT
 
 - Documentation: https://getrendercheck.com/developers
 - How it stays local (architecture and threat model): https://getrendercheck.com/security
-- Issues and feature requests: https://github.com/ParthibanRajasekaran/text-from-image/issues
-- Security reports: see [SECURITY.md](https://github.com/ParthibanRajasekaran/text-from-image/blob/main/SECURITY.md)
+- Issues and feature requests: https://github.com/ParthibanRajasekaran/rendercheck/issues
+- Security reports: see [SECURITY.md](https://github.com/ParthibanRajasekaran/rendercheck/blob/main/SECURITY.md)

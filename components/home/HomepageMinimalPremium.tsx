@@ -25,7 +25,7 @@ const CI_YAML = `steps:
   - run: npm ci
   - run: npx playwright install --with-deps chromium
   - run: npx playwright test
-  - uses: ParthibanRajasekaran/text-from-image/packages/rendercheck/action@<ref>
+  - uses: ParthibanRajasekaran/rendercheck/packages/rendercheck/action@<ref>
     if: always()`;
 
 export function HomepageMinimalPremium() {
@@ -227,7 +227,7 @@ export function HomepageMinimalPremium() {
                   Image provenance
                 </a>
                 <a
-                  href="https://github.com/ParthibanRajasekaran/text-from-image"
+                  href="https://github.com/ParthibanRajasekaran/rendercheck"
                   className="inline-flex h-12 items-center justify-center rounded-full border border-border px-8 text-[15px] font-medium transition duration-150 hover:bg-foreground/[0.04] active:scale-[0.98]"
                 >
                   Star on GitHub

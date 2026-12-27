@@ -8,7 +8,7 @@ import { ROUTES } from '../../router';
  * - 4-column link grid (Product, Developers, Trust, About), driven by getColumns()
  * - Copyright + commit SHA + Developer Beta disclaimer
  */
-const REPO = 'https://github.com/ParthibanRajasekaran/text-from-image';
+const REPO = 'https://github.com/ParthibanRajasekaran/rendercheck';
 
 type FooterLink = { label: string; to: string } | { label: string; href: string };
 
@@ -107,7 +107,7 @@ export function Footer() {
             © {currentYear} RenderCheck • <span className="text-muted-foreground">Developer Beta</span>
           </div>
           <div className="flex items-center gap-4 text-muted-foreground">
-            <a href="https://github.com/ParthibanRajasekaran/text-from-image" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+            <a href="https://github.com/ParthibanRajasekaran/rendercheck" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
               GitHub
             </a>
             <a href="https://www.linkedin.com/in/parthiban-rajasekaran/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">

@@ -24,7 +24,7 @@ Key facts:
 - [Cypress OCR testing](https://getrendercheck.com/cypress-ocr-testing): `cy.matchText` in Cypress
 - [Changelog](https://getrendercheck.com/changelog): release history
 - [npm package](https://www.npmjs.com/package/@rendercheck/sdk)
-- [Source code](https://github.com/ParthibanRajasekaran/text-from-image)
+- [Source code](https://github.com/ParthibanRajasekaran/rendercheck)
 
 ## Concepts and research
 

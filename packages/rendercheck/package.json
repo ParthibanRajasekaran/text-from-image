@@ -29,11 +29,11 @@
   "homepage": "https://getrendercheck.com/rendercheck",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ParthibanRajasekaran/text-from-image",
+    "url": "https://github.com/ParthibanRajasekaran/rendercheck",
     "directory": "packages/rendercheck"
   },
   "bugs": {
-    "url": "https://github.com/ParthibanRajasekaran/text-from-image/issues"
+    "url": "https://github.com/ParthibanRajasekaran/rendercheck/issues"
   },
   "engines": {
     "node": ">=18"

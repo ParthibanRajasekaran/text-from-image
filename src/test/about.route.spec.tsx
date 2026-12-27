@@ -57,7 +57,7 @@ describe('About Page', () => {
     const githubLinks = screen.getAllByRole('link', { name: /github/i });
     const smallGithubLink = githubLinks.find(link => 
       link.getAttribute('rel')?.includes('nofollow') && 
-      link.getAttribute('href')?.includes('text-from-image')
+      link.getAttribute('href')?.includes('rendercheck')
     );
     expect(smallGithubLink).toBeInTheDocument();
     expect(smallGithubLink).toHaveAttribute('rel', expect.stringContaining('nofollow'));

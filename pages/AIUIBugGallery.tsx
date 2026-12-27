@@ -122,7 +122,7 @@ export default function AIUIBugGallery() {
         <p className="text-sm text-muted-foreground mt-4 max-w-2xl">
           All examples are synthetic and educational, not real customer incidents. A larger set of 50 is in the{' '}
           <a
-            href="https://github.com/ParthibanRajasekaran/text-from-image/tree/main/dataset/ai-ui-verification"
+            href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/dataset/ai-ui-verification"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:text-primary/80 underline"
@@ -237,7 +237,7 @@ export default function AIUIBugGallery() {
           Have a real-world AI UI verification gap? Share it as a GitHub issue to help build this gallery.
         </p>
         <a
-          href="https://github.com/ParthibanRajasekaran/text-from-image/issues/new?labels=gallery-submission"
+          href="https://github.com/ParthibanRajasekaran/rendercheck/issues/new?labels=gallery-submission"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-[hsl(220_89%_35%)] transition-colors"

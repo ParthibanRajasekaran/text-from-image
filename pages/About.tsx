@@ -186,17 +186,17 @@ export default function About() {
               </li>
               <li>
                 Tagged{' '}
-                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/text-from-image/releases" target="_blank" rel="noopener noreferrer">GitHub releases</a>{' '}
+                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/rendercheck/releases" target="_blank" rel="noopener noreferrer">GitHub releases</a>{' '}
                 with notes for each version.
               </li>
               <li>
                 A{' '}
-                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/text-from-image/tree/main/packages/rendercheck/benchmarks" target="_blank" rel="noopener noreferrer">re-runnable benchmark</a>{' '}
+                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck/benchmarks" target="_blank" rel="noopener noreferrer">re-runnable benchmark</a>{' '}
                 of 21 fixtures that publishes its misses and false positives.
               </li>
               <li>
                 A{' '}
-                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/text-from-image/tree/main/docs/evidence" target="_blank" rel="noopener noreferrer">dated evidence folder</a>{' '}
+                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/docs/evidence" target="_blank" rel="noopener noreferrer">dated evidence folder</a>{' '}
                 with the method for every public figure.
               </li>
             </ul>
@@ -280,7 +280,7 @@ export default function About() {
             </li>
             <li>
               <strong>Open source.</strong> RenderCheck is MIT licensed and developed in the open at{' '}
-              <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/text-from-image" target="_blank" rel="noopener noreferrer">github.com/ParthibanRajasekaran/text-from-image</a>.
+              <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/rendercheck" target="_blank" rel="noopener noreferrer">github.com/ParthibanRajasekaran/rendercheck</a>.
               Releases are published to npm from GitHub Actions with provenance, so each version can be traced to its
               source commit.
             </li>
@@ -407,7 +407,7 @@ export default function About() {
             Terms
           </a>
           <a
-            href="https://github.com/ParthibanRajasekaran/text-from-image"
+            href="https://github.com/ParthibanRajasekaran/rendercheck"
             rel="nofollow noopener noreferrer"
             target="_blank"
             className="text-xs opacity-80 hover:opacity-100 text-accent transition-opacity"

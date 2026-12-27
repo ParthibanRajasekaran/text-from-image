@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PKG = '@rendercheck/sdk';
-export const REPO = 'ParthibanRajasekaran/text-from-image';
+export const REPO = 'ParthibanRajasekaran/rendercheck';
 export const OWNER = REPO.split('/')[0];
 const DEPENDENTS_URL = 'https://www.npmjs.com/package/@rendercheck/sdk?activeTab=dependents';
 const DASH = String.fromCharCode(0x2014);

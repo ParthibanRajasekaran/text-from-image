@@ -46,7 +46,7 @@ export default function Contact() {
         email: CONTACT_EMAIL,
       },
       sameAs: [
-        'https://github.com/ParthibanRajasekaran/text-from-image',
+        'https://github.com/ParthibanRajasekaran/rendercheck',
         'https://www.linkedin.com/in/parthiban-rajasekaran/',
       ],
     },
@@ -157,7 +157,7 @@ export default function Contact() {
                               Found a technical bug? Open an issue on our GitHub repository. Public discussions help the whole community.
                             </p>
                             <a
-                              href="https://github.com/ParthibanRajasekaran/text-from-image/issues"
+                              href="https://github.com/ParthibanRajasekaran/rendercheck/issues"
                               rel="nofollow noopener noreferrer"
                               target="_blank"
                               className="inline-flex items-center gap-2 text-accent hover:text-accent-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background rounded px-2 py-1 font-medium"

@@ -9,7 +9,7 @@
 set -euo pipefail
 
 APPLY=0
-REPO="ParthibanRajasekaran/text-from-image"
+REPO="ParthibanRajasekaran/rendercheck"
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) APPLY=0 ;;

@@ -52,7 +52,7 @@ Complete deployment guide (archived from root):
 **Main Documentation:** [../README.md](../README.md)  
 **Environment Template:** [../.env.example](../.env.example)  
 **License:** [../LICENSE](../LICENSE)  
-**Source Code:** [GitHub Repository](https://github.com/ParthibanRajasekaran/text-from-image)
+**Source Code:** [GitHub Repository](https://github.com/ParthibanRajasekaran/rendercheck)
 
 ## 🚀 Quick Start
 

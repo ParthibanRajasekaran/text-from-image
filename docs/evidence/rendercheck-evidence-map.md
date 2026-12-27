@@ -45,7 +45,7 @@ This document maps all public claims about RenderCheck to their supporting evide
 ### "Open source"
 
 **Evidence:**
-- GitHub repo: `github.com/ParthibanRajasekaran/text-from-image`
+- GitHub repo: `github.com/ParthibanRajasekaran/rendercheck`
 - MIT license in LICENSE file
 - Source code publicly readable
 - npm package publishes built artifacts only (security)

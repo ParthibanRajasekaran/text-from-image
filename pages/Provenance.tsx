@@ -27,7 +27,7 @@ import { checkProvenance } from '@rendercheck/sdk/provenance';
 const report = checkProvenance(readFileSync('photo.png'));
 console.log(report.outcome, report.conclusive);`;
 
-const REPO_README = 'https://github.com/ParthibanRajasekaran/text-from-image/tree/main/packages/rendercheck#readme';
+const REPO_README = 'https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck#readme';
 
 interface BlockProps {
   title: string;

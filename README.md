@@ -26,7 +26,23 @@ test('checkout shows the right total', async ({ page }) => {
 - Site and docs: [getrendercheck.com](https://getrendercheck.com) ([Playwright](https://getrendercheck.com/playwright-ocr-testing), [Cypress](https://getrendercheck.com/cypress-ocr-testing), [developer reference](https://getrendercheck.com/developers))
 - SDK source and full options: [`packages/rendercheck`](./packages/rendercheck)
 - MCP server: [Serverdex listing](https://serverdex.io/server/io-github-parthibanrajasekaran-rendercheck)
-- Status: developer beta. Cypress support has been run in Cypress 13 (Electron, Linux) only.
+- Status: developer beta. The Cypress example suite has passed on Cypress 13 and 16.7.0 (Electron, Linux). Other versions and browsers have not been verified.
+
+> **Repository moved:** RenderCheck was previously hosted at `ParthibanRajasekaran/text-from-image`. GitHub redirects repository links, but existing GitHub Actions callers must change their `uses:` reference to `ParthibanRajasekaran/rendercheck/packages/rendercheck/action@<ref>` and retain their intended ref. The npm package remains `@rendercheck/sdk`.
+
+## Try the screenshot check with an agent
+
+[Free skill on Agensi](https://www.agensi.io/skills/rendercheck-screenshot-text-verification) · [Inspect the skill and examples](./skills/rendercheck-visibility)
+
+To install only this skill with the Skills CLI, run the following from your project directory.
+
+```sh
+npx skills add ParthibanRajasekaran/rendercheck --skill rendercheck-visibility
+```
+
+Compare `examples/correct.png` and `examples/clipped.png` in the skill folder against `Total: $14.00`. The first should pass and the second should fail. Try a different font or scale. If you find a false result, include the SDK version, expected text, OCR reading and a synthetic example.
+
+[Report an issue](https://github.com/ParthibanRajasekaran/rendercheck/issues/new/choose). Please exclude private reports, credentials and customer data.
 
 This repository also contains the free browser tool at getrendercheck.com, which extracts text from images
 entirely in your browser (Tesseract.js, WebAssembly). The rest of this README describes that tool.
@@ -141,8 +157,8 @@ This repo uses Spec-Driven Development for reliability and accessibility. All fe
 
 ```bash
 # Clone and setup
-git clone https://github.com/ParthibanRajasekaran/text-from-image.git
-cd text-from-image
+git clone https://github.com/ParthibanRajasekaran/rendercheck.git
+cd rendercheck
 npm install
 
 # Start dev server
@@ -497,8 +513,8 @@ All dependencies are compatible with commercial use.
 
 ## 📮 Contact
 
-- Repository: [github.com/ParthibanRajasekaran/text-from-image](https://github.com/ParthibanRajasekaran/text-from-image)
-- Issues: [github.com/ParthibanRajasekaran/text-from-image/issues](https://github.com/ParthibanRajasekaran/text-from-image/issues)
+- Repository: [github.com/ParthibanRajasekaran/rendercheck](https://github.com/ParthibanRajasekaran/rendercheck)
+- Issues: [github.com/ParthibanRajasekaran/rendercheck/issues](https://github.com/ParthibanRajasekaran/rendercheck/issues)
 
 ## 🌟 Show Your Support
 
