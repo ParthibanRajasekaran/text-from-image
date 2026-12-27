@@ -8,7 +8,6 @@ stops, and the reasoning stays in the linked issue or change.
 
 Work that is open today.
 
-- Site redesign: final review of the merged redesign, then archive the change. See [redesign-site-enterprise](./openspec/changes/redesign-site-enterprise).
 - Turn on and document GitHub private vulnerability reporting. See [#116](https://github.com/ParthibanRajasekaran/rendercheck/issues/116).
 
 ## Next
