@@ -63,7 +63,7 @@ export function CopyButton({ text, label = 'Copy code', tone = 'theme' }: { text
       onClick={copy}
       whileTap={{ scale: 0.88 }}
       animate={{ scale: done ? [1, 1.12, 1] : 1 }}
-      transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+      transition={done ? { duration: 0.24, ease: 'easeOut' } : { type: 'spring', stiffness: 500, damping: 18 }}
       aria-label={label}
       className={`inline-flex min-h-6 min-w-6 items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${
         done

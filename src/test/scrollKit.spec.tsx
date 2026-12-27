@@ -33,6 +33,17 @@ describe('CopyButton', () => {
     expect(document.querySelectorAll('[role="status"]').length).toBe(1);
   });
 
+  it('keeps animating after the copy confirmation without throwing in the animation frame loop', async () => {
+    // A spring cannot take three keyframes, and the error surfaces a few frames after the click,
+    // outside any assertion. Waiting past the pulse makes the run fail if it comes back.
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    render(<CopyButton text="x" />);
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Copied to clipboard'));
+    await new Promise((r) => setTimeout(r, 600));
+    expect(screen.getByRole('button')).toBeTruthy();
+  });
+
   it('stays quiet when the clipboard is unavailable', async () => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
     render(<CopyButton text="x" />);
