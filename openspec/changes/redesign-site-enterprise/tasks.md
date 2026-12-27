@@ -10,7 +10,7 @@ Paths are under the repository root. In every group, write the failing test for 
 ## 2. Tokens and shared components
 
 - [x] 2.1 Add the type, spacing, radius, signal, status, code and motion tokens to `index.css` and `tailwind.config.js`; remove the global `section` margin, the looping animations and unused font declarations. Scenarios: Type scale defined, Radii limited, No looping animation, Reduced motion respected, No unused fonts. Verify: token tests read the files; a planted looping animation fails the scan.
-- [ ] 2.2 Contrast tests for token pairs in both themes; darken the pending-status text colour. Scenarios: Token pairs meet contrast, Pending text colour is dark enough. Verify: a planted low-contrast pair fails.
+- [x] 2.2 Contrast tests for token pairs in both themes; darken the pending-status text colour. Scenarios: Token pairs meet contrast, Pending text colour is dark enough. Verify: a planted low-contrast pair fails.
 - [ ] 2.3 Rebuild `CodeBlock` (output variant, scroll cue, 44 px copy control, stable name, live region outside the button) and add the output tokenizer. Scenarios: Scroll cue present, Copy control size, Stable name, Live region outside the button, Verdict words coloured, Untrusted text left plain. Verify: unit tests; the tokenizer test proves the joined text equals the input for every sample in `src/content/provenance-samples.json`.
 - [ ] 2.4 Add `PageHero`, `Card`, `RouteFallback` and the build-time version module. Scenarios: Hero on docs pages (component level), Fallback keeps layout, Version from the build. Verify: render tests; the version test equals `packages/rendercheck/package.json`.
 
