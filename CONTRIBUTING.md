@@ -1,16 +1,33 @@
 # Contributing Guide
 
-Welcome! We appreciate contributions to the RenderCheck project. This guide will help you get started and maintain code quality.
+Thank you for helping with RenderCheck. This guide covers how to get a change merged and the standards the code is held to.
+
+---
+
+## Your first pull request in 15 minutes
+
+1. **Pick something small.** Open the issues labelled [`good first issue`](https://github.com/ParthibanRajasekaran/rendercheck/labels/good%20first%20issue) or [`help wanted`](https://github.com/ParthibanRajasekaran/rendercheck/labels/help%20wanted), and comment that you are taking it so nobody duplicates the work. A typo or a broken link needs no issue.
+2. **Fork, clone and install.**
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/rendercheck.git
+   cd rendercheck
+   npm install
+   ```
+3. **Run one test file** to see the loop work. For the SDK: `cd packages/rendercheck && npm install && npx vitest run __tests__/text.spec.ts`. For the site: `npx vitest run src/test/designTokens.spec.ts`.
+4. **Write the failing test first, then the change.** Test files sit next to the code they cover (`packages/rendercheck/__tests__` for the SDK, `src/test` for the site).
+5. **Check everything.** Run `npm test` and `npm run check:copy` at the root. For SDK changes also run `npm test` inside `packages/rendercheck`.
+6. **Commit and open the pull request.** Use a conventional, lowercase message such as `fix(cli): print usage for provenance diff with no files`, push your branch, and fill in the pull request template. It is short.
+
+A change that alters behaviour (a new flag, a new field in a report, different wording of a verdict) starts as an
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) change under `openspec/changes/` so it can be agreed before code is
+written. Fixes and small improvements do not need one. If you are unsure, open an issue and ask. Decisions are described in
+[GOVERNANCE.md](./GOVERNANCE.md), and the direction is in [ROADMAP.md](./ROADMAP.md).
 
 ---
 
 ## Before You Start
 
-1. **Fork** the repository
-2. **Clone** your fork: `git clone https://github.com/YOUR_USERNAME/rendercheck.git`
-3. **Create a branch:** `git checkout -b feat/your-feature` or `fix/your-fix`
-4. **Read** [docs/MIGRATION.md](./docs/MIGRATION.md) to understand the current architecture
-5. **Ask questions** if unsure: Open an issue or discussion
+Read [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for how the pieces fit together, and [docs/MIGRATION.md](./docs/MIGRATION.md) if you touch older pages. If you are unsure whether a change is wanted, open an issue and ask first.
 
 ---
 
@@ -18,9 +35,9 @@ Welcome! We appreciate contributions to the RenderCheck project. This guide will
 
 ### Prerequisites
 
-- **Node.js 20+**
-- **npm 10+** (or yarn 4+)
-- **Git 2.30+**
+- **Node.js 20+** for the site and its tests (CI runs Node 20). The SDK itself supports Node 18 or later.
+- **npm** (the repository uses npm lockfiles)
+- **Git**
 
 ### Quick Start
 
@@ -32,8 +49,11 @@ npm install
 npm run dev
 # Open http://localhost:5173
 
-# Run tests (watch mode)
-npm run test
+# Run tests once
+npm test
+
+# Run tests in watch mode
+npm run test:watch
 
 # Build for production
 npm run build
@@ -116,17 +136,17 @@ export default function ImageUpload({
 
 **Example:**
 ```tsx
-// ✅ Good
+// Good
 <div className="flex gap-4 rounded-lg border border-border bg-card p-4">
   <button className="btn btn-primary">Upload</button>
 </div>
 
-// ✅ Good (custom CSS with custom properties)
+// Good (custom CSS with custom properties)
 <div className="custom-dropzone" style={{ '--color': theme.primary }}>
   Drop here
 </div>
 
-// ❌ Bad (inline styles)
+// Bad (inline styles)
 <div style={{ display: 'flex', gap: '16px' }}>
   Drop here
 </div>
@@ -158,37 +178,37 @@ import { helper } from './utils';
 
 All components must support:
 
-- ✅ **Keyboard navigation** — Tab through all interactive elements
-- ✅ **Screen readers** — Proper ARIA labels and semantic HTML
-- ✅ **Color contrast** — Minimum 4.5:1 for text, 3:1 for graphics
-- ✅ **Focus visible** — Clear focus indicator (not removed)
-- ✅ **Motion reduced** — Respect `prefers-reduced-motion`
-- ✅ **Form labels** — All inputs have associated labels
+- **Keyboard navigation**: Tab through all interactive elements
+- **Screen readers**: Proper ARIA labels and semantic HTML
+- **Color contrast**: Minimum 4.5:1 for text, 3:1 for graphics
+- **Focus visible**: Clear focus indicator (not removed)
+- **Motion reduced**: Respect `prefers-reduced-motion`
+- **Form labels**: All inputs have associated labels
 
 ### Checklist for Components
 
 Before submitting PR, verify:
 
 ```html
-<!-- ✅ Use semantic HTML -->
+<!-- Use semantic HTML -->
 <button>Click me</button>  <!-- Not <div onClick={...}> -->
 <nav>...</nav>             <!-- Not <div role="navigation"> -->
 <main>...</main>           <!-- Not <div id="main-content"> -->
 
-<!-- ✅ Provide ARIA labels -->
+<!-- Provide ARIA labels -->
 <button aria-label="Upload file">📤</button>
 <div role="region" aria-label="Processing results">...</div>
 
-<!-- ✅ Link labels to inputs -->
+<!-- Link labels to inputs -->
 <label htmlFor="file-input">Select image:</label>
 <input id="file-input" type="file" />
 
-<!-- ✅ Indicate loading state -->
+<!-- Indicate loading state -->
 <button disabled aria-busy={isLoading}>
   {isLoading ? 'Processing...' : 'Process'}
 </button>
 
-<!-- ✅ Announce changes to screen readers -->
+<!-- Announce changes to screen readers -->
 <div role="status" aria-live="polite">
   {resultMessage}
 </div>
@@ -198,7 +218,7 @@ Before submitting PR, verify:
 
 ```bash
 # Run accessibility tests
-npm run test -- a11y
+npm run test:a11y
 
 # Or use browser tools
 # 1. Install: Axe DevTools Chrome extension
@@ -242,14 +262,14 @@ npm run test -- a11y
 ### Examples
 
 ```bash
-# ✅ Good commits
+# Good commits
 git commit -m "feat(ocr): add preprocessing options"
 git commit -m "fix(a11y): improve focus trap in modals"
 git commit -m "docs(contributing): update code standards"
 git commit -m "refactor(services): simplify hybrid OCR flow"
 git commit -m "test(routes): add guide page rendering tests"
 
-# ❌ Avoid
+# Avoid
 git commit -m "fixed stuff"
 git commit -m "WIP: trying something"
 git commit -m "asjkdhaksjdhaksd"
@@ -279,14 +299,11 @@ Filters out words below the configured minimum confidence.
 # Run all tests once
 npm run test
 
-# Run with coverage
-npm run test -- --coverage
-
 # Run specific test file
 npm run test -- routes.spec.tsx
 
 # Watch mode (auto-rerun on file change)
-npm run test -- --watch
+npm run test:watch
 ```
 
 ### Test Structure
@@ -335,10 +352,6 @@ describe('MyComponent', () => {
 - **Branch coverage:** ≥75%
 - **Function coverage:** ≥80%
 
-Check coverage:
-```bash
-npm run test -- --coverage
-```
 
 ---
 
@@ -381,9 +394,9 @@ feat(ocr): add image preprocessing options
 - Update SEO guides with preprocessing tip
 
 ## Testing
-- ✅ Unit tests for each filter
-- ✅ E2E test on slow connection
-- ✅ A11y audit passed
+- Unit tests for each filter
+- E2E test on slow connection
+- A11y audit passed
 
 ## Checklist
 - [x] Tests passing
@@ -392,15 +405,9 @@ feat(ocr): add image preprocessing options
 - [x] Updated docs/README.md
 ```
 
-### Labeling
+### Labels
 
-Add labels to your PR:
-- `type: feature` — New feature
-- `type: bug` — Bug fix
-- `type: docs` — Docs only
-- `area: a11y` — Accessibility
-- `area: seo` — SEO/guides
-- `deploy:preview` — Request preview deployment
+Maintainers apply labels. Useful ones to know: `bug`, `enhancement`, `documentation`, `sdk` (the package), `good first issue` and `help wanted`.
 
 ### Review Process
 
@@ -558,16 +565,15 @@ ctx.drawImage(img, 0, 0);
 1. **Edit** `README.md`, `docs/*.md`, or `CONTRIBUTING.md`
 2. **Preview:** Verify Markdown renders correctly
 3. **PR:** Submit docs change
-4. **Note:** Tag `type: docs` label
+4. **Note:** it will be labelled `documentation`
 
 ---
 
 ## Help & Support
 
-- **Questions?** Open a [GitHub Discussion](https://github.com/ParthibanRajasekaran/rendercheck/discussions)
+- **Questions?** Open a [GitHub issue](https://github.com/ParthibanRajasekaran/rendercheck/issues/new/choose) and label it a question
 - **Found a bug?** Open a [GitHub Issue](https://github.com/ParthibanRajasekaran/rendercheck/issues)
-- **Architecture questions?** See [docs/MIGRATION.md](./docs/MIGRATION.md) and [docs/IMPLEMENTATION_SUMMARY.md](./docs/IMPLEMENTATION_SUMMARY.md)
-- **Accessibility help?** Check [docs/a11y-audit-findings.md](./docs/a11y-audit-findings.md)
+- **Architecture questions?** See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) and [docs/MIGRATION.md](./docs/MIGRATION.md)
 
 ---
 
@@ -575,10 +581,10 @@ ctx.drawImage(img, 0, 0);
 
 We're committed to providing a welcoming and inclusive environment. Please:
 
-- ✅ Be respectful and inclusive
-- ✅ Assume good intent
-- ✅ Help others learn
-- ❌ No harassment, discrimination, or hate speech
+- Be respectful and inclusive
+- Assume good intent
+- Help others learn
+- No harassment, discrimination, or hate speech
 
 ---
 
@@ -588,7 +594,7 @@ By contributing, you agree that your contributions will be licensed under the MI
 
 ---
 
-**Thank you for contributing!** 🎉
+Thank you for contributing.
 
-Questions? Open an issue or start a discussion!
+Questions? Open an issue.
 
