@@ -32,6 +32,8 @@ test('checkout shows the right total', async ({ page }) => {
 Cypress, the CLI, the MCP server and every option are documented in the [package README](./packages/rendercheck/README.md)
 and at [getrendercheck.com/developers](https://getrendercheck.com/developers).
 
+The MCP server is also listed on [Serverdex](https://serverdex.io/server/io-github-parthibanrajasekaran-rendercheck).
+
 ## Image provenance reader
 
 The same package reads the provenance metadata an image file already carries: C2PA manifests, XMP and IPTC
