@@ -4,7 +4,7 @@
 
 1. **One story, two proofs.** The niche is offline checks for AI-era output: what a screen shows and what an image file claims, local, with honest limits. The hero shows both as real artefacts side by side, not as claims. Nothing in it is a number or a logo.
 2. **The provenance proof is not typed by hand.** The hero reads `src/content/provenance-samples.json`, the same file the Provenance page uses and that `packages/rendercheck/__tests__/provenance/site-samples.spec.ts` regenerates by running the real commands. If the CLI output changes, that test fails before the hero can drift.
-3. **Headline.** Recommended: "Check what AI ships". The project rule is that provenance text never says an image is verified, authentic or real, so a headline built on "verify" sits badly next to the provenance proof. Supporting line: "RenderCheck reads what your UI shows and what an image file claims, on your machine, and says plainly what it cannot tell you." Alternative: keep "Verify what AI ships" for the assertion side only. See open question 1.
+3. **Headline.** Recommended: "Check what AI ships". The project rule is that provenance text never says an image is verified, authentic or real, so a headline built on "verify" sits badly next to the provenance proof. Supporting line: "RenderCheck reads what your UI shows and what an image file claims, on your machine, and says plainly what it cannot tell you." Alternative: keep "Verify what AI ships" for the assertion side only. Settled as recommended.
 4. **No browser tool on the home page.** The tool stays on its own pages. Removing the section also removes the home page's upload control, the history drawer and the OCR hook it pulled in, which makes the home page lighter. The end-to-end test that drove the tool from the home page moves to the tool's page.
 5. **Proof is things a visitor can open.** Each proof item links to where it can be checked: the npm package page (signed build attestation, shown there as a provenance badge), `LICENSE`, `packages/rendercheck/schemas`, `STABILITY.md`. "No network calls" links to the architecture page, which maps the claim to code and tests. The attestation claim is backed by a test that reads `.github/workflows/release-rendercheck.yml` for the provenance setting (`id-token: write`, trusted publishing), and I verified on 2026-12-28 that `@rendercheck/sdk@0.9.1` has a SLSA provenance attestation on the registry.
 6. **Wording that cannot be confused.** "Provenance" means two things here: the image reader, and npm's build provenance. On the home page the second is called "signed build attestation" so the two never share a word.
@@ -48,11 +48,13 @@ Below the hero, in order: Built for pipelines, Proof you can check, What it will
 | Browser OCR section and its hooks | Removed from the home page only. |
 | Tool pages, legal pages, converter pages, sitemap | Unchanged. |
 
-## Open questions
+## Decisions on the open questions
 
-1. Headline: "Check what AI ships" (recommended) or "Verify what AI ships"?
-2. Should the hero's provenance panel show the plain-text report or the JSON? Recommendation: plain text, with a link to the JSON schema.
-3. Keep the author section on the home page, or move it to About only? Recommendation: keep it, short.
+Settled with the maintainer on 2026-12-28, each as recommended.
+
+1. Headline: "Check what AI ships". "Verify" stays for the product name and for the UI text assertion, not for the headline.
+2. The hero's provenance panel shows the plain-text report, with a link to the JSON Schema for the JSON form.
+3. The author section stays on the home page, kept short.
 
 ## Risks
 
