@@ -41,13 +41,14 @@ export interface AssertionOptions {
   /** Match upper/lower case loosely. Default false: "PAY NOW" is not "Pay now". */
   ignoreCase?: boolean;
   /**
-   * With a Locator: also compare against the element's DOM text (`innerText`). Default true.
+   * With an element subject or Locator: also compare against the element's DOM text. Default true.
    * Fails when the DOM and the pixels disagree.
    */
   dom?: boolean;
-  /** Playwright: keep retrying for this long (ms) until the assertion holds. Default 5000; 0 = once. */
+  /** Playwright and Cypress: retry window (ms). Default 5000; 0 = once.
+   * Cypress: this is independent of defaultCommandTimeout, not an end-to-end deadline. */
   timeout?: number;
-  /** Playwright: pause between attempts (ms). Default 250. */
+  /** Playwright and Cypress: pause between attempts (ms). Default 250. */
   interval?: number;
   /** Playwright page screenshots: capture the whole scrollable page. */
   fullPage?: boolean;
