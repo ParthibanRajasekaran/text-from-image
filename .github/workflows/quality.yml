@@ -5,6 +5,11 @@ on:
     branches:
       - main
   pull_request:
+    branches: [main]
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -17,7 +22,10 @@ jobs:
         node-version: [22.x]
     steps:
       - uses: actions/checkout@v7
-      
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v7
         with:
@@ -27,10 +35,40 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
+      - name: Lint changed source files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse --verify "$BASE_SHA^{commit}" >/dev/null
+          git diff --name-only --diff-filter=ACMR -z "$BASE_SHA" HEAD -- '*.js' '*.jsx' '*.mjs' '*.cjs' '*.ts' '*.tsx' > "$RUNNER_TEMP/changed-source-files"
+          mapfile -d '' -t files < "$RUNNER_TEMP/changed-source-files"
+          if ((${#files[@]})); then
+            ./node_modules/.bin/eslint --max-warnings=0 --no-warn-ignored -- "${files[@]}"
+          else
+            echo 'No changed JS or TypeScript files to lint.'
+          fi
+
+      - name: Site TypeScript baseline (advisory until existing debt is resolved)
+        id: site-types
+        continue-on-error: true
+        run: ./node_modules/.bin/tsc --noEmit -p tsconfig.site.json
+
+      - name: Audit production dependencies (high or critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit development dependencies (advisory)
+        id: dev-audit
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
       - name: Run tests
+        id: tests
         run: npm run test
       
       - name: Build
+        id: build
         run: npm run build
       
       - name: Check site copy for em dashes
@@ -44,7 +82,21 @@ jobs:
         run: npm run check-legacy-shims
 
       - name: Verify security headers in vercel.json
-        run: node -e "const v=JSON.parse(require('fs').readFileSync('vercel.json','utf8')); if(!v.headers?.length){console.error('❌ CSP missing in vercel.json');process.exit(1);} console.log('✅ Security headers found');"
+        run: |
+          node <<'NODE'
+          const config = require('./vercel.json');
+          const headers = Object.fromEntries((config.headers?.find(rule => rule.source === '/(.*)')?.headers ?? []).map(({key, value}) => [key.toLowerCase(), value]));
+          const required = ['content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'strict-transport-security'];
+          for (const name of required) {
+            if (!headers[name]?.trim()) throw new Error('Missing required global header: ' + name);
+          }
+          if (headers['x-content-type-options'].toLowerCase() !== 'nosniff') throw new Error('Expected nosniff');
+          if (headers['x-frame-options'].toUpperCase() !== 'DENY') throw new Error('Expected DENY');
+          for (const directive of ["default-src 'self'", "frame-ancestors 'none'", "object-src 'none'"]) {
+            if (!headers['content-security-policy'].split(';').map(value => value.trim()).includes(directive)) throw new Error('Missing CSP directive: ' + directive);
+          }
+          console.log('Required global headers and CSP directives found.');
+          NODE
 
       - name: Guard raw innerHTML on user content
         run: |
@@ -57,28 +109,18 @@ jobs:
             echo "✅ No dangerous innerHTML patterns found"
           fi
       
-      - name: Upload Vitest coverage (if generated)
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage
-          path: coverage
-          if-no-files-found: ignore
-      
       - name: Print test summary
         if: always()
         run: |
-          echo "## ✅ CI — Test & Build" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Workflow Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📋 **Test Results:**" >> $GITHUB_STEP_SUMMARY
-          echo "- Node.js: ${{ matrix.node-version }}" >> $GITHUB_STEP_SUMMARY
-          echo "- Dependencies: ✅ Cached & Installed" >> $GITHUB_STEP_SUMMARY
-          echo "- Tests: ✅ See logs for details" >> $GITHUB_STEP_SUMMARY
-          echo "- Build: ✅ Passed" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📎 [View full workflow logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
+          {
+            echo '## CI: Test and build'
+            echo 'Job status: ${{ job.status }}'
+            echo 'Tests: ${{ steps.tests.outcome }}'
+            echo 'Build: ${{ steps.build.outcome }}'
+            echo 'Site type-check (advisory): ${{ steps.site-types.outcome }}'
+            echo 'Development dependency audit (advisory): ${{ steps.dev-audit.outcome }}'
+            echo '[Full logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # End-to-end tests run against the production build, served with the real headers from
   # vercel.json (including the CSP). They cover: every route loads with no console or CSP errors,
@@ -89,6 +131,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -126,6 +170,8 @@ jobs:
         working-directory: packages/rendercheck
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -133,6 +179,16 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
+
+      - name: Type-check SDK
+        run: npm run typecheck
+
+      - name: Audit production dependencies (high or critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit development dependencies (advisory)
+        continue-on-error: true
+        run: npm audit --audit-level=high
 
       - name: Build
         run: npm run build
@@ -161,3 +217,16 @@ jobs:
 
       - name: Cypress 16 compatibility
         run: npx --yes cypress@16.7.0 run --project examples/cypress --browser electron
+
+  contribution-gate:
+    name: Contribution gate
+    if: always()
+    needs: [build-and-test, e2e, rendercheck-sdk]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require all blocking jobs to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node -e 'const jobs = Object.entries(JSON.parse(process.env.RESULTS)); for (const [name, job] of jobs) console.log(name + ": " + job.result); if (jobs.some(([, job]) => job.result !== "success")) process.exit(1);'
