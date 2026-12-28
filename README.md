@@ -90,4 +90,4 @@ Security reports: see [SECURITY.md](./SECURITY.md). Conduct: [CODE_OF_CONDUCT.md
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). See [third-party licence notices](./THIRD_PARTY_NOTICES.md) for existing attributions.
