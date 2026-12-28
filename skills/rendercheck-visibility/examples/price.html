@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Same price, different visible text</title>
+  <style>
+    body { background: #eee; color: #000; }
+    p {
+      width: 13ch;
+      padding: 24px;
+      background: white;
+      font: min(40px, 9vw)/1.5 monospace;
+    }
+    span { display: block; white-space: nowrap; }
+    #clipped span { width: 12ch; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <p id="full"><span>Total: $14.00</span></p>
+  <p id="clipped"><span>Total: $14.00</span></p>
+</body>
+</html>
