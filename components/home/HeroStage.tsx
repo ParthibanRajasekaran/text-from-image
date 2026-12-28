@@ -2,7 +2,6 @@ import React from 'react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { CopyButton } from './ScrollKit';
 import samples from '../../src/content/provenance-samples.json';
-import { StatusBadge } from '../ui/StatusBadge';
 import { ROUTES } from '../../router';
 
 /**
@@ -172,10 +171,6 @@ export function HeroStage() {
 
       <div className="container mx-auto px-4 pb-20 pt-20 sm:px-6 sm:pt-28 lg:px-8 lg:pb-28 lg:pt-24">
         <div data-hero-copy className="mx-auto max-w-3xl min-w-0 space-y-8 text-center">
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-            <StatusBadge variant="developer-beta" label="Developer Beta" size="md" />
-          </motion.div>
-
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
