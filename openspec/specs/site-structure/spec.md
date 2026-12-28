@@ -7,15 +7,15 @@ Defines the navigation, the footer and the set of pages of getrendercheck.com, a
 ## Requirements
 
 ### Requirement: Lean header
-The header SHALL contain Product, Docs, Provenance, Resources, GitHub and the install control, and SHALL NOT contain an item named Access, SDK or Labs. Resources SHALL list Playwright, Cypress, Verification debt, Labs and Changelog. The mobile menu SHALL list the same items.
+The header SHALL contain Product, Provenance, Docs, Changelog, Resources, GitHub and the install control, in that order, and SHALL NOT contain an item named Access, SDK or Labs. Resources SHALL list Playwright, Cypress, Verification debt and Labs. The mobile menu SHALL list the same items.
 
 #### Scenario: Header items
 - **WHEN** the header is rendered at desktop width
-- **THEN** its links are exactly Product, Docs, Provenance, Resources, GitHub and the install control
+- **THEN** its links are exactly Product, Provenance, Docs, Changelog, Resources, GitHub and the install control
 
 #### Scenario: Resources menu
 - **WHEN** the Resources menu is opened
-- **THEN** it lists Playwright, Cypress, Verification debt, Labs and Changelog
+- **THEN** it lists Playwright, Cypress, Verification debt and Labs
 
 #### Scenario: Mobile menu matches
 - **WHEN** the mobile menu is opened
@@ -74,11 +74,11 @@ The `/changelog` page SHALL list the entries of the package changelog read at bu
 - **THEN** it contains no roadmap list and not the retired package name
 
 ### Requirement: Home metadata matches the hero
-The title and description in `index.html` SHALL describe the same product as the home hero, and the home page SHALL mention reading AI claims in image metadata in one line.
+The title, description, social descriptions and structured data for the home page SHALL describe the same product as the home hero: offline checks for what a screen shows and for what an image file claims. They SHALL NOT lead with extracting text online or offer a browser tool.
 
 #### Scenario: Title matches hero
 - **WHEN** the home title and hero heading are read
-- **THEN** the title no longer leads with extracting text online
+- **THEN** both describe checking what a screen shows and what an image file claims, and neither leads with extracting text online
 
 ### Requirement: No unbacked claims while polishing
 Every changed page SHALL pass the site copy check, and the site SHALL NOT state a certification, an SLA, an uptime figure, a customer count, an install count or a logo wall.

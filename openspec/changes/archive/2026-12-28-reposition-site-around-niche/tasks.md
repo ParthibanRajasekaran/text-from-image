@@ -30,5 +30,5 @@ Paths are under the repository root. In every group, write the failing test for 
 ## 6. Review and close
 
 - [x] 6.1 Independent read-only review: open the home page at both sizes, check every scenario and every claim against the package and the repository, and list anything that reads as generated, unbacked or off-niche. Verify: findings are fixed or listed with a reason.
-- [ ] 6.2 Run `openspec validate reposition-site-around-niche --strict`, `npm test`, `npm run check:copy`, `npm run build`, then open one pull request. Verify: all CI checks pass.
-- [ ] 6.3 After merge: a path-filtered deploy can skip, so run the production deploy manually if the run was skipped, confirm the live home page shows the new hero, then archive with `openspec archive reposition-site-around-niche --yes` in its own small pull request. Verify: `site-home-positioning` exists in `openspec/specs` and the live page matches.
+- [x] 6.2 Run `openspec validate reposition-site-around-niche --strict`, `npm test`, `npm run check:copy`, `npm run build`, then open one pull request. Verify: all CI checks pass.
+- [x] 6.3 After merge: a path-filtered deploy can skip, so run the production deploy manually if the run was skipped, confirm the live home page shows the new hero, then archive with `openspec archive reposition-site-around-niche --yes` in its own small pull request. Verify: `site-home-positioning` exists in `openspec/specs` and the live page matches.
