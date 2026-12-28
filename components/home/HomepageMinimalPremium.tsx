@@ -1,26 +1,17 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { useSEO } from '../../src/seo';
-import { GlassDropzone } from '../v3/GlassDropzone';
-import { GlassResultCard } from '../v3/GlassResultCard';
-import { GlassProgressBar } from '../v3/GlassProgressBar';
-import { HistoryDrawer } from '../v3/HistoryDrawer';
 import { reveal } from '../ui/reveal';
 import { HeroStage } from './HeroStage';
 import { LegibilitySlider } from './LegibilitySlider';
-import { ProofLedger } from './ProofLedger';
 import { CopyButton, ScrollScanLine, SectionDivider } from './ScrollKit';
-import { BentoGrid, FactsStrip, SectionHeading, TrustBadges, WorkflowSteps } from './HomeSections';
-import { useOCRProcessor } from '../../hooks/useOCRProcessor';
-import { useLocalHistory, type HistoryItem } from '../../hooks/useLocalHistory';
-import { useLiveRegion } from '../../hooks/useLiveRegion';
+import { BentoGrid, LimitsStrip, PipelinesSection, ProofSection, WorkflowSteps } from './HomeSections';
 import { useInShell } from '../shell/ShellContext';
 
 /**
  * RenderCheck homepage.
- * - Hero: product thesis plus an animated, clearly synthetic demo of a failed text assertion
- * - Facts strip and bento grid: only statements the repo can prove (see scripts/check-claims.mjs)
- * - Browser OCR tool stays on the page so visitors can try the product without leaving
+ * - Hero: two proofs, a failing text assertion (clearly synthetic) and a real provenance report
+ * - Pipelines, proof and limits sections, then the bento grid: only statements the repo can prove (see scripts/check-claims.mjs)
  */
 const CI_YAML = `steps:
   - run: npm ci
@@ -35,105 +26,25 @@ export function HomepageMinimalPremium() {
   const canonicalAbsolute = new URL('/', SITE_URL).toString();
 
   useSEO({
-    title: 'RenderCheck: verify what AI-generated UI shows',
+    title: 'RenderCheck: check what AI ships',
     description:
-      'Local OCR checks what users see in Playwright and Cypress tests. It also reads AI claims in image metadata, offline. Nothing is uploaded.',
+      "Local OCR checks what users see in Playwright and Cypress tests. An offline reader reports what an image file's metadata claims about AI. Nothing is uploaded.",
     canonical: canonicalAbsolute,
   });
 
-  // OCR state
-  const {
-    imageFile,
-    extractedText,
-    isProcessing,
-    error,
-    progressStage,
-    progressRef,
-    handleFileSelect,
-    setExtractedText,
-    setError,
-  } = useOCRProcessor();
-  const { history, removeFromHistory, clearHistory } = useLocalHistory();
-
-  // UI state
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const announceStatus = useLiveRegion('polite');
-
-  useEffect(() => {
-    if (isProcessing) {
-      announceStatus('Processing image, please wait...');
-    } else if (extractedText && !error) {
-      const wordCount = extractedText.trim().split(/\s+/).filter(Boolean).length;
-      announceStatus(`Text extraction complete. ${wordCount} words extracted.`);
-    } else if (error) {
-      announceStatus(`Error: ${error}`);
-    } else {
-      announceStatus('Ready for image upload');
-    }
-  }, [isProcessing, extractedText, error, announceStatus]);
-
-  const handleRestore = useCallback((item: HistoryItem) => {
-    if (extractedText !== item.text) {
-      setExtractedText(item.text);
-    }
-  }, [extractedText, setExtractedText]);
-
   return (
     <div className="min-h-screen bg-background">
-      <HistoryDrawer
-        isOpen={isHistoryOpen}
-        onClose={() => setIsHistoryOpen(false)}
-        history={history}
-        onRestore={handleRestore}
-        onClearHistory={clearHistory}
-        onRemoveItem={removeFromHistory}
-      />
-
       <div id={inShell ? undefined : 'main-content'} role={inShell ? undefined : 'main'} className="bg-background">
         <ScrollScanLine />
         <HeroStage />
-        <FactsStrip />
-        <TrustBadges />
+        <PipelinesSection />
         <LegibilitySlider />
         <SectionDivider />
-        <ProofLedger />
+        <ProofSection />
+        <LimitsStrip />
         <BentoGrid />
         <SectionDivider />
         <WorkflowSteps />
-
-        {/* BROWSER OCR TOOL */}
-        <section id="ocr-tool" className="container mx-auto scroll-mt-24 px-4 pb-24 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Try it now"
-            title="Browser OCR, no signup"
-            lead="Drop a screenshot. It is read by a WASM engine in your browser and never uploaded."
-          />
-          <motion.div {...reveal} className="mx-auto max-w-3xl space-y-8">
-            <div className="rounded-2xl border border-border bg-surface p-6 sm:p-10">
-              <GlassDropzone
-                onFileSelect={handleFileSelect}
-                isLoading={isProcessing}
-                disabled={isProcessing}
-                onError={(message) => setError(message)}
-              />
-            </div>
-
-            {isProcessing && <GlassProgressBar ref={progressRef} stage={progressStage} />}
-
-            {extractedText && !isProcessing && (
-              <GlassResultCard
-                text={extractedText}
-                filename={imageFile?.name.replace(/\.[^/.]+$/, '') + '-extracted.txt' || 'extracted-text.txt'}
-              />
-            )}
-
-            {error && (
-              <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-                {error}
-              </div>
-            )}
-          </motion.div>
-        </section>
 
         {/* CI */}
         <section aria-labelledby="ci-heading" className="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
@@ -212,8 +123,8 @@ export function HomepageMinimalPremium() {
                 Developer beta
               </h2>
               <p className="mx-auto max-w-2xl text-muted-foreground">
-                The npm package is published and the provenance reader ships in it. The next milestone is the first public
-                write-up from a team running it in CI. This site claims only what the repository can prove.
+                The npm package is published and the provenance reader ships in it. This site claims only what the repository
+                can prove.
               </p>
               <p className="mx-auto max-w-2xl text-muted-foreground">
                 It also reads what an image&apos;s metadata claims about AI, offline: <a href="/provenance" className="text-signal underline underline-offset-2">image provenance</a>.

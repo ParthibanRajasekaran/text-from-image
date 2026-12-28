@@ -139,7 +139,7 @@ describe('type scale in pages', () => {
    * 6 files; the display sizes of the home hero above the 56 px display step are what remains.
    */
   const ALLOW: Record<string, string[]> = {
-    'components/home/HeroStage.tsx': ['text-[4.25rem]', 'text-[4.5rem]', 'text-[5rem]'],
+    'components/home/HeroStage.tsx': ['text-[4.25rem]'],
   };
   const STARTED_WITH = 21;
   const ARBITRARY = /text-\[[0-9.]+(?:px|rem|em)\]/g;
