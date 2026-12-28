@@ -38,7 +38,6 @@ const RESOURCES = [
   ['Cypress', ROUTES.CYPRESS_OCR_TESTING],
   ['Verification debt', ROUTES.WHAT_IS_VERIFICATION_DEBT],
   ['Labs', ROUTES.LABS],
-  ['Changelog', ROUTES.CHANGELOG],
 ] as const;
 
 describe('header', () => {
@@ -49,13 +48,14 @@ describe('header', () => {
     const links = [...nav.querySelectorAll(':scope > ul > li > a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
     expect(links).toEqual([
       ['Product', '/rendercheck'],
-      ['Docs', '/developers'],
       ['Provenance', '/provenance'],
+      ['Docs', '/developers'],
+      ['Changelog', '/changelog'],
       ['GitHub', REPO],
     ]);
-    // Resources is a menu button between Provenance and GitHub
+    // Resources is a menu button between Changelog and GitHub
     const order = [...nav.querySelectorAll(':scope > ul > li')].map((li) => li.textContent?.trim());
-    expect(order).toEqual(['Product', 'Docs', 'Provenance', 'Resources', 'GitHub']);
+    expect(order).toEqual(['Product', 'Provenance', 'Docs', 'Changelog', 'Resources', 'GitHub']);
     expect(within(nav).getByRole('button', { name: 'Resources' })).toBeTruthy();
     // the install control is in the header, and these names are gone
     expect(within(container.querySelector('header') as HTMLElement).getAllByRole('button', { name: /copy install command/i }).length).toBeGreaterThanOrEqual(1);

@@ -19,8 +19,9 @@ const INSTALL = 'npm i -D @rendercheck/sdk';
 /** The links before the Resources menu. The same destinations are in the mobile menu. */
 const getPrimary = () => [
   { label: 'Product', href: ROUTES.RENDERCHECK },
-  { label: 'Docs', href: ROUTES.DEVELOPERS },
   { label: 'Provenance', href: ROUTES.PROVENANCE },
+  { label: 'Docs', href: ROUTES.DEVELOPERS },
+  { label: 'Changelog', href: ROUTES.CHANGELOG },
 ];
 
 /** Resources menu: guides and notes that are not the product or the docs. */
@@ -29,13 +30,12 @@ const getResources = () => [
   { label: 'Cypress', href: ROUTES.CYPRESS_OCR_TESTING },
   { label: 'Verification debt', href: ROUTES.WHAT_IS_VERIFICATION_DEBT },
   { label: 'Labs', href: ROUTES.LABS },
-  { label: 'Changelog', href: ROUTES.CHANGELOG },
 ];
 
 /**
  * Header: global sticky navigation with theme toggle
  * - Scroll-aware: transparent, then a blurred background when scrolling
- * - Desktop: Product, Docs, Provenance, a Resources menu, GitHub and the install pill
+ * - Desktop: Product, Provenance, Docs, Changelog, a Resources menu, GitHub and the install pill
  * - Mobile: a menu button that opens a dialog with the same destinations and the install command.
  *   Focus moves into it, stays in it, and returns to the button on Escape.
  */
