@@ -1,0 +1,75 @@
+name: Publish RenderCheck to MCP Registry
+
+# Publish only an already released npm package. No npm publish and no stored secret.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: rendercheck-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'ParthibanRajasekaran/rendercheck' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/rendercheck
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify npm release and registry metadata
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(jq -er '.version' server.json)"
+          test "$version" = "$(jq -er '.version' package.json)"
+          test "$(jq -er '.packages[0].version' server.json)" = "$version"
+          test "$(jq -er '.name' server.json)" = "io.github.ParthibanRajasekaran/rendercheck"
+          test "$(jq -er '.repository.url' server.json)" = "https://github.com/ParthibanRajasekaran/rendercheck"
+          test "$(jq -er '.packages[0].identifier' server.json)" = "@rendercheck/sdk"
+          curl --fail --silent --show-error --retry 3 "https://registry.npmjs.org/@rendercheck%2Fsdk/$version" > "$RUNNER_TEMP/npm.json"
+          jq -e --arg version "$version" '.version == $version and .mcpName == "io.github.ParthibanRajasekaran/rendercheck" and .repository.url == "git+https://github.com/ParthibanRajasekaran/rendercheck.git" and .license == "MIT"' "$RUNNER_TEMP/npm.json"
+          curl --fail --silent --show-error --retry 3 'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ParthibanRajasekaran/rendercheck' > "$RUNNER_TEMP/mcp.json"
+          if jq -e --arg version "$version" '.servers[] | select(.server.name == "io.github.ParthibanRajasekaran/rendercheck" and .server.version == $version)' "$RUNNER_TEMP/mcp.json" >/dev/null; then
+            jq -e --arg version "$version" '.servers[] | select(.server.name == "io.github.ParthibanRajasekaran/rendercheck" and .server.version == $version) | .server.repository.url == "https://github.com/ParthibanRajasekaran/rendercheck" and ._meta["io.modelcontextprotocol.registry/official"].isLatest == true' "$RUNNER_TEMP/mcp.json"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install pinned official MCP publisher
+        if: steps.verify.outputs.publish == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/mcp-publisher_linux_amd64.tar.gz"
+          curl --fail --location --silent --show-error --retry 3 --output "$archive" "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.45/mcp-publisher_linux_amd64.tar.gz"
+          echo "bc5788bfe84a5766eaed844a17116c12dc4ea1e90d840fa2fa723f7561d05a83  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" mcp-publisher
+      - name: Authenticate and publish registry metadata
+        if: steps.verify.outputs.publish == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
+      - name: Confirm public registry record
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(jq -er '.version' server.json)"
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error 'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.ParthibanRajasekaran/rendercheck' | jq -e --arg version "$version" '.servers[] | select(.server.name == "io.github.ParthibanRajasekaran/rendercheck" and .server.version == $version and .server.repository.url == "https://github.com/ParthibanRajasekaran/rendercheck" and ._meta["io.modelcontextprotocol.registry/official"].isLatest == true)'; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
