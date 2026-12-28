@@ -193,6 +193,26 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Strict TypeScript compatibility of packed SDK with Cypress
+        shell: bash
+        run: |
+          set -euo pipefail
+          pack_dir="$(mktemp -d)"
+          trap 'rm -rf "$pack_dir"' EXIT
+          npm pack --pack-destination "$pack_dir" --json > "$pack_dir/pack.json"
+          tarball="$pack_dir/$(node -p "require('$pack_dir/pack.json')[0].filename")"
+          for version in 13 16.7.0; do
+            consumer="$pack_dir/cypress-$version"
+            mkdir "$consumer"
+            cp examples/cypress/typecheck.config.ts "$consumer/cypress.config.ts"
+            (
+              cd "$consumer"
+              npm init -y >/dev/null
+              CYPRESS_INSTALL_BINARY=0 npm install --ignore-scripts --legacy-peer-deps --no-audit --no-fund "$tarball" "cypress@$version" typescript@5.9.3 @types/node@24
+              ./node_modules/.bin/tsc --strict --noEmit --skipLibCheck --target ES2022 --module Node16 --moduleResolution Node16 --types node,cypress cypress.config.ts
+            )
+          done
+
       - name: Unit tests
         run: npm test
 
