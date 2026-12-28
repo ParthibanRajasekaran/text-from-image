@@ -1,3 +1,4 @@
+/* global cy, describe, it, expect */
 describe('mock checkout (RenderCheck)', () => {
   it('shows the right total, legibly', () => {
     cy.visit('/?variant=');
@@ -7,6 +8,8 @@ describe('mock checkout (RenderCheck)', () => {
   it('checks one element against its DOM text', () => {
     cy.visit('/');
     cy.get('#total').matchText('Total: $14.00', { minConfidence: 85 });
+    // The assertion leaves a normal Cypress PNG artifact, even on success.
+    cy.readFile('cypress/screenshots/checkout.cy.js/rendercheck.png', 'base64').should('match', /^iVBORw0KGgo/);
   });
 
   it('fails on a wrong currency, with the OCR diff in the message', () => {
