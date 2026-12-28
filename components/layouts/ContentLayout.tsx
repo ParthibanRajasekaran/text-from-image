@@ -13,10 +13,6 @@ export interface ContentLayoutProps {
   side?: React.ReactNode;
   /** Optional JSON-LD structured data */
   jsonLd?: Record<string, any>;
-  /** Current theme ('light' | 'dark') */
-  theme?: string;
-  /** Theme toggle callback */
-  onToggleTheme?: () => void;
   /** Optional breadcrumb items */
   breadcrumb?: Array<{ label: string; href?: string }>;
 }
@@ -34,8 +30,6 @@ export function ContentLayout({
   children,
   side,
   jsonLd,
-  theme,
-  onToggleTheme,
   breadcrumb,
 }: ContentLayoutProps) {
   const inShell = useInShell();

@@ -159,6 +159,7 @@ export function CodeBlock({
           onScroll={measure}
           className={`m-0 p-4 font-mono text-code text-code-text ${wrap === true ? 'whitespace-pre-wrap break-words overflow-x-hidden' : wrap === 'mobile' ? 'scrollbar-thin whitespace-pre-wrap break-words sm:whitespace-pre sm:overflow-x-auto' : 'scrollbar-thin whitespace-pre overflow-x-auto'}${maxHeight ? ' overflow-y-auto' : ''}`}
           style={maxHeight ? { maxHeight } : undefined}
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll long code, as in LegalTable
           tabIndex={0}
           aria-label={preLabel}
         >
