@@ -96,12 +96,17 @@ import '@rendercheck/sdk/cypress';
 cy.visit('/checkout');
 cy.matchText('Total: $14.00', { minConfidence: 85, minContrastRatio: 4.5 });
 cy.get('#total').matchText('Total: $14.00');
+cy.get('#total').matchText('Total: $14.00', { timeout: 8000, interval: 500 });
 ```
 
 > Tested on Cypress 13 and 16.7.0 (Electron, Linux): `examples/cypress` runs 5 specs against the mock
 > checkout page, including the failing cases. Other Cypress versions and browsers are untested.
 > Run it with `npm run build && npx cypress@16.7.0 run --project examples/cypress --browser electron`.
-> CI also retains the Cypress 13 example suite.
+> CI also retains the Cypress 13 example suite and checks the published entry points from a packed SDK with strict TypeScript and Cypress 13 and 16.7.0 types.
+
+**Retries.** `matchText`, `matchCurrency` and `matchDate` use a RenderCheck retry window (`timeout`, default 5000 ms) and pause (`interval`, default 250 ms). Set `timeout: 0` for one attempt. The window is independent of Cypress's `defaultCommandTimeout`: a screenshot, OCR task or final pause can make the total duration longer than the configured window. Element assertions read DOM text again on each retry.
+
+**Screenshot artifacts.** Each attempt uses Cypress's `cy.screenshot('rendercheck', { overwrite: true })` to save a PNG and passes its bytes to local OCR. With the default screenshot folder, the path is typically `cypress/screenshots/<spec>/rendercheck.png`. Retries and subsequent assertions in the same spec overwrite that screenshot. Cypress controls the actual path with its `screenshotsFolder` and normal asset handling settings. These are ordinary Cypress screenshots, separate from optional RenderCheck failure reports. Cypress Cloud can upload the screenshots when a run is recorded, even if the assertion passes. RenderCheck itself does not send them to a server. Use synthetic or appropriately redacted test data, and review your project's [Cypress screenshot settings](https://docs.cypress.io/api/commands/screenshot) and [Cloud recording controls](https://docs.cypress.io/cloud/faq) before recording sensitive workflows.
 
 ## Command line and AI agents
 
@@ -445,7 +450,7 @@ if (!report.pass) console.error(report.message);
 | `exact` | `false` | the region's text must equal the expected text, not just contain it |
 | `ignoreCase` | `false` | `PAY NOW` is not `Pay now` unless you say so |
 | `dom` | `true` | with a Locator, compare with the element's DOM text too |
-| `timeout` / `interval` | `5000` / `250` | Playwright: retry window and pause between attempts (ms) |
+| `timeout` / `interval` | `5000` / `250` | Playwright and Cypress: retry window and pause between attempts (ms); `timeout: 0` means one attempt |
 | `fullPage` | `false` | Playwright: capture the whole scrollable page |
 | `lang` / `langPath` | `eng` / bundled | other Tesseract languages: point `langPath` at the folder with `<lang>.traineddata.gz` |
 
