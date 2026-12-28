@@ -112,7 +112,6 @@ export function addMatchTextCommand(): void {
 }
 
 declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Cypress {
     interface Chainable<Subject = any> {
       /** Assert that the screenshot (or the subject element's screenshot) visibly shows this text, via local OCR. */
