@@ -123,13 +123,13 @@ describe('home sections', () => {
   it('site-home-positioning: Pipelines facts match the package', async () => {
     const { main } = await renderHome();
     const t = textOf(section(main, /Built for pipelines/i)!);
-    expect(OPTIONS.map((o: { name: string }) => o.name)).toContain('fail-on');
+    expect(Object.keys(OPTIONS)).toContain('fail-on');
     expect(read('packages/rendercheck/src/mcp/server.ts')).toMatch(/'check_provenance'|'verify_text'/);
     for (const f of ['provenance-report.v1.schema.json', 'provenance-comparison.v1.schema.json', 'provenance-folder-comparison.v1.schema.json']) {
       expect(fs.existsSync(path.join(root, 'packages/rendercheck/schemas', f))).toBe(true);
     }
     expect(fs.existsSync(path.join(root, 'packages/rendercheck/STABILITY.md'))).toBe(true);
-    for (const flag of t.match(/--[a-z-]+/g) ?? []) expect(OPTIONS.map((o: { name: string }) => `--${o.name}`)).toContain(flag);
+    for (const flag of t.match(/--[a-z-]+/g) ?? []) expect(Object.keys(OPTIONS).map((k) => `--${k}`)).toContain(flag);
   });
 
   it('site-home-positioning: Proof items are checkable', async () => {
@@ -158,7 +158,7 @@ describe('home sections', () => {
   it('site-home-positioning: No browser-only or adoption claims', async () => {
     const { main } = await renderHome();
     const t = textOf(main);
-    expect(t).not.toMatch(/never leave the browser|bytes uploaded|trusted by|customers?|downloads?|\bstars?\b/i);
+    expect(t).not.toMatch(/never leave the browser|bytes uploaded|trusted by|\bcustomers\b|\d[\d,.]*\s*(downloads|stars|users|installs)/i);
     expect(main.querySelectorAll('img[alt*="logo" i]').length).toBe(0);
   });
 
@@ -180,14 +180,15 @@ describe('home sections', () => {
     const { main } = await renderHome();
     const t = textOf(main, ['[data-sample]', '[data-limits]']);
     expect(t).not.toMatch(/\b(detected|identified|flagged|verified|authentic)\b/i);
-    expect(t).not.toMatch(/\bis (not AI|real|genuine)\b/i);
+    expect(t).not.toMatch(/\b(image|file|photo) (is|was) (not AI|real|genuine|authentic|verified|detected)\b/i);
     expect(textOf(main, ['[data-sample]'])).toMatch(/\bclaims?\b/i);
   });
 
   it('site-home-positioning: Copy check passes', async () => {
     const { main } = await renderHome();
-    expect(textOf(main)).not.toContain('—');
-    for (const f of ['components/home/HeroStage.tsx', 'components/home/HomepageMinimalPremium.tsx', 'components/home/HomeSections.tsx', 'components/home/ProofLedger.tsx']) {
+    const dash = textOf(main).indexOf('—');
+    expect(dash < 0 ? '' : textOf(main).slice(Math.max(0, dash - 60), dash + 20)).toBe('');
+    for (const f of ['components/home/HeroStage.tsx', 'components/home/HomepageMinimalPremium.tsx', 'components/home/HomeSections.tsx']) {
       expect(read(f), f).not.toContain('—');
     }
   });

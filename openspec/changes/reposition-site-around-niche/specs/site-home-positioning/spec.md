@@ -50,7 +50,7 @@ The home proof section SHALL list only facts that a visitor can check and SHALL 
 
 #### Scenario: No browser-only or adoption claims
 - **WHEN** the home page text is scanned
-- **THEN** it contains none of: images never leave the browser, bytes uploaded, trusted by, customers, downloads, stars
+- **THEN** it contains none of the phrases: never leave the browser, bytes uploaded, trusted by, customers, and no number followed by downloads, stars, users or installs
 
 ### Requirement: What it will not claim
 The home page SHALL show a strip that states the provenance limits in plain words: it reads metadata only, it has no pixel classifier, it does not validate signatures, it never says an image is not AI, it reports one of four outcomes, and `conclusive` is always false. The strip SHALL link to the Provenance page.

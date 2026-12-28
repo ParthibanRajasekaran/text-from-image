@@ -35,82 +35,121 @@ export function SpotlightCard({
   );
 }
 
-/** Statements the repo proves: each is backed by vercel.json, the e2e suite or the SDK package. */
-export function FactsStrip() {
-  const facts = [
-    { k: '0', v: 'bytes uploaded', d: 'Images never leave the browser' },
-    { k: '0', v: 'third-party scripts', d: 'CSP allows only same-origin code' },
-    { k: '1', v: 'OCR engine, self-hosted', d: 'Tesseract.js WASM, English model' },
-    { k: 'MIT', v: 'open source', d: 'Read every line on GitHub' },
+const REPO = 'https://github.com/ParthibanRajasekaran/rendercheck';
+const PACKAGE_DIR = `${REPO}/tree/main/packages/rendercheck`;
+
+/** What the package gives a pipeline. Every flag, exit code, tool name and file named here exists in packages/rendercheck. */
+export function PipelinesSection() {
+  const items = [
+    {
+      title: 'A CI gate you control',
+      body: (
+        <>
+          Exit code 0 means a report was produced. Exit code 1 only when you ask for it with <code className="font-mono">--fail-on</code>.
+          Exit code 2 means an invalid file or a tool error.
+        </>
+      ),
+    },
+    {
+      title: 'An MCP server',
+      body: (
+        <>
+          Agents call <code className="font-mono">verify_text</code>, <code className="font-mono">read_text</code>,{' '}
+          <code className="font-mono">check_provenance</code> and <code className="font-mono">compare_provenance</code> over stdio.
+        </>
+      ),
+    },
+    {
+      title: 'JSON Schemas',
+      body: 'Published JSON Schemas for the provenance report, the comparison and the folder comparison, so you can validate output in your own pipeline.',
+    },
+    {
+      title: 'A stability policy',
+      body: 'A written policy for JSON fields, exit codes, flags and MCP tools, so you know what a release can change.',
+      href: `${PACKAGE_DIR}/STABILITY.md`,
+    },
   ];
   return (
-    <section aria-label="Verifiable facts" className="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
-      <motion.dl {...reveal} className="mx-auto grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
-        {facts.map((f) => (
-          <div key={f.v} className="bg-surface p-8 text-center">
-            <dt className="sr-only">{f.v}</dt>
-            <dd>
-              <p className="font-display text-4xl font-semibold tracking-[-0.04em]">{f.k}</p>
-              <p className="mt-1 text-sm font-medium">{f.v}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{f.d}</p>
-            </dd>
-          </div>
+    <section aria-label="Built for pipelines" className="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
+      <SectionHeading
+        eyebrow="Pipelines"
+        title="Built for pipelines"
+        lead="Run it in a test, a CI job or an agent. Everything runs on your machine, and the output is stable enough to build on."
+      />
+      <motion.ul {...reveal} className="mx-auto grid max-w-6xl gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((i) => (
+          <li key={i.title} className="bg-surface p-6">
+            <h3 className="font-display text-lg font-semibold tracking-[-0.02em]">{i.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{i.body}</p>
+            {i.href && (
+              <p className="mt-3 text-sm">
+                <a href={i.href} className="font-medium text-foreground underline underline-offset-2">Read the policy</a>
+              </p>
+            )}
+          </li>
         ))}
-      </motion.dl>
+      </motion.ul>
+      <p className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium">
+        <a href={ROUTES.DEVELOPERS} className="underline underline-offset-2">Read the developer docs</a>
+        <a href={ROUTES.PROVENANCE} className="underline underline-offset-2">See the provenance reader</a>
+      </p>
     </section>
   );
 }
 
-const TRUST_BADGES = [
-  {
-    title: 'Local by construction',
-    spec: 'OCR runs in a WASM worker in your browser or test process',
-    icon: (
-      <>
-        <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
-        <path d="M9 12l2.2 2.2L15.5 10" />
-      </>
-    ),
-  },
-  {
-    title: 'Strict CSP',
-    spec: "default-src 'self' · connect-src 'self' · object-src 'none'",
-    icon: (
-      <>
-        <rect x="4" y="10" width="16" height="10" rx="2" />
-        <path d="M8 10V7a4 4 0 018 0v3" />
-      </>
-    ),
-  },
-  {
-    title: 'Tesseract.js WASM',
-    spec: 'Engine, worker and English data self-hosted',
-    icon: (
-      <>
-        <rect x="6" y="6" width="12" height="12" rx="2" />
-        <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" />
-      </>
-    ),
-  },
-];
-
-/** Spec plates for the three security claims. Each one is backed by vercel.json or the self-hosted /ocr files. */
-export function TrustBadges() {
+/** Four facts, each with a place to check it. No numbers about usage, no logos. */
+export function ProofSection() {
+  const items = [
+    { title: 'Signed build attestation', note: 'Current npm releases are published from CI with a signed provenance statement.', label: 'View the package on npm', href: 'https://www.npmjs.com/package/@rendercheck/sdk' },
+    { title: 'MIT licence', note: 'Read, fork and run every line.', label: 'Read the licence', href: `${REPO}/blob/main/LICENSE` },
+    { title: 'Published JSON Schemas', note: 'Draft 2020-12 schemas ship in the package.', label: 'Open the schemas', href: `${PACKAGE_DIR}/schemas` },
+    { title: 'No network calls from the SDK', note: 'The SDK, command line and MCP server read files and screenshots locally. The architecture page maps each claim to its test.', label: 'See the architecture', href: `${REPO}/blob/main/docs/ARCHITECTURE.md` },
+  ];
   return (
-    <section aria-label="Security by construction" className="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
-      <motion.ul {...reveal} className="mx-auto grid max-w-5xl gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3">
-        {TRUST_BADGES.map((b) => (
-          <li key={b.title} className="flex items-start gap-4 bg-surface p-6">
-            <svg viewBox="0 0 24 24" className="mt-0.5 h-7 w-7 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              {b.icon}
-            </svg>
-            <div>
-              <p className="font-display text-base font-semibold tracking-[-0.02em]">{b.title}</p>
-              <p className="mt-1 break-words font-mono text-xs leading-relaxed text-muted-foreground">{b.spec}</p>
-            </div>
+    <section aria-label="Proof you can check" className="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
+      <SectionHeading eyebrow="Proof" title="Proof you can check" lead="Each of these has a link. Open it and see for yourself." />
+      <motion.ul {...reveal} className="mx-auto grid max-w-6xl gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((i) => (
+          <li key={i.title} data-proof-item className="bg-surface p-6">
+            <h3 className="font-display text-lg font-semibold tracking-[-0.02em]">{i.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{i.note}</p>
+            <p className="mt-3 text-sm">
+              <a href={i.href} className="font-medium text-foreground underline underline-offset-2">{i.label}</a>
+            </p>
           </li>
         ))}
       </motion.ul>
+    </section>
+  );
+}
+
+/** The provenance limits in the product's own words. Quoted negations live here, so the wording test skips [data-limits]. */
+export function LimitsStrip() {
+  const limits = [
+    'It reads metadata only. It reads what a file already carries.',
+    'It has no pixel classifier.',
+    'It has no signature validation. C2PA manifests are read, not trusted.',
+    'It never says an image is not AI. A missing claim is not evidence.',
+    'It reports one of four outcomes: ai_claim_in_metadata, metadata_without_ai_claim, no_provenance_found or invalid.',
+    'Every report says conclusive: false.',
+  ];
+  return (
+    <section aria-labelledby="limits-heading" className="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">
+      <div data-limits className="mx-auto max-w-4xl rounded-2xl border border-border bg-surface p-6 sm:p-10">
+        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Honest limits</p>
+        <h2 id="limits-heading" className="font-display text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">What it will not claim</h2>
+        <ul className="mt-6 space-y-3 text-base leading-relaxed text-muted-foreground">
+          {limits.map((l) => (
+            <li key={l} className="flex gap-3">
+              <span aria-hidden="true" className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-foreground/50" />
+              <span>{l}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-sm">
+          <a href={ROUTES.PROVENANCE} className="font-medium text-foreground underline underline-offset-2">Read how the provenance reader decides</a>
+        </p>
+      </div>
     </section>
   );
 }
@@ -128,7 +167,7 @@ export function BentoGrid() {
       <SectionHeading
         eyebrow="What you get"
         title="Built like infrastructure, not a demo"
-        lead="Assert on pixels from Playwright or Cypress, read screenshots in the browser, and keep every byte on your machine."
+        lead="Assert on pixels from Playwright or Cypress, read what image files claim, and keep every byte on your machine."
       />
       <motion.div {...reveal} className="mx-auto grid max-w-6xl gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3">
         <SpotlightCard className="md:col-span-2">
@@ -147,27 +186,20 @@ export function BentoGrid() {
           </pre>
         </SpotlightCard>
 
+        <SpotlightCard href={ROUTES.PROVENANCE}>
+          <h3 className="font-display text-xl font-semibold tracking-[-0.02em]">Read what a file claims</h3>
+          <p className="mt-2 text-sm text-muted-foreground">
+            C2PA manifests, XMP and IPTC fields and generator text in PNG files, read offline, with an honest outcome and no verdict.
+          </p>
+          <p className="mt-6 text-sm font-medium text-foreground">See the provenance reader &rarr;</p>
+        </SpotlightCard>
+
         <SpotlightCard href={ROUTES.SECURITY}>
           <h3 className="font-display text-xl font-semibold tracking-[-0.02em]">Local by construction</h3>
           <p className="mt-2 text-sm text-muted-foreground">
-            A strict CSP limits network calls to your own origin. The engine, worker and language data are self-hosted.
+            The SDK, command line and MCP server make no network requests. The OCR engine and English data ship in the package.
           </p>
-          <div aria-hidden="true" className="mt-6 flex items-center gap-2 font-mono text-eyebrow">
-            <span className="rounded-md border border-border px-2 py-1">image</span>
-            <span className="h-px flex-1 bg-foreground/30" />
-            <span className="rounded-md border border-foreground/60 px-2 py-1">WASM worker</span>
-            <span aria-hidden="true" className="text-destructive-text">&#x2715;</span>
-            <span className="rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground">network</span>
-          </div>
-          <p className="mt-6 text-sm font-medium text-foreground">See the architecture &rarr;</p>
-        </SpotlightCard>
-
-        <SpotlightCard href={ROUTES.REDACT_IMAGE}>
-          <h3 className="font-display text-xl font-semibold tracking-[-0.02em]">Redact before you share</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Find emails, card numbers and IBANs in a screenshot and black them out, all in your browser.
-          </p>
-          <p className="mt-6 text-sm font-medium text-foreground">Open Redact &rarr;</p>
+          <p className="mt-6 text-sm font-medium text-foreground">See what is in place &rarr;</p>
         </SpotlightCard>
 
         <SpotlightCard href={ROUTES.AI_UI_BUG_GALLERY}>
