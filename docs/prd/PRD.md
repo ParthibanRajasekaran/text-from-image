@@ -1,6 +1,6 @@
 # Product requirements: RenderCheck
 
-Status: draft 1, 2026-12-28. Source: seven product owner assessments of every shipped feature against its written acceptance criteria, and four market studies. Exploratory QA and design studies are in progress and will be added to this document as sections 9 and 10.
+Status: draft 1, 2026-12-28. Source: seven product owner assessments of every shipped feature against its written acceptance criteria, and four market studies. Exploratory QA (five architects) and design studies (three consultants) are summarised in sections 9 and 10.
 
 Every finding here has evidence in a report under [reports/](./reports). Where a report says "unverified", this document says so too. Counts in the reports are approximate: the reviewers tallied by hand and one of them says its own totals do not add up. Treat the gap register, not the counts, as the deliverable.
 
@@ -141,8 +141,85 @@ To be settled by the product owners once the QA, design and synthesis rounds are
 
 ## 9. Exploratory QA
 
-In progress. Defects with steps to reproduce will be appended here, with the same IDs used in the engineers' issues.
+Five QA architects tried to break the shipped product, each in a private copy, and reproduced every defect at least twice except where noted. The full reports with steps, inputs and scripts are held privately by the maintainer (not committed), because several describe ways to hang or crash a local tool and some touch the release process. This section lists what to fix, without payloads. Severity is the tester's. IDs match the private reports, so an engineer can be handed the matching report for any item.
+
+Totals from the five testers: 0 critical, 6 high (5 distinct, one found by two testers), 27 medium and 29 low, 62 reported in all.
+
+**Verified clean**: the published 0.9.1 tarball is byte-identical to a fresh build of its tag with a matching attestation; no secrets in the tarball or 200 commits; live headers match `vercel.json`; the 21-fixture benchmark reproduces exactly; about 900,000 fuzzed provenance mutations produced no crash or hang; no third-party requests or CSP violations on any site route; the image tools handled odd inputs cleanly.
+
+### High
+
+| ID | Defect |
+| --- | --- |
+| QA1-01, QA2-01 | Output over 64 KiB is cut off when stdout is a pipe, exit code 0, so `--json` output is invalid JSON in CI. Found independently by two testers. Cause: `process.exit` before the pipe drains. Reproduced on macOS only. |
+| QA2-02 | `--region` larger than the image crashes with an uncaught worker exception, exit 1; over MCP it kills the server. |
+| QA2-03 | A valid MCP data URL with a parameter (`data:image/png;charset=utf-8;base64,...`) is mis-decoded and kills the server. |
+| QA3-01 | `.not.toShowText` on a removed, hidden or zero-size element never passes: it hangs until the test timeout. |
+| QA4-02 | `/verify-debt-score` answer buttons are white text on a white card in light mode, so invisible. |
+
+### Medium
+
+| ID | Defect |
+| --- | --- |
+| QA5-01 | Amount matching is by substring: `1.234,50 €` passes on `11.234,50 €`, `$14.00` on `$14.001`. A false green on a money check. |
+| QA5-02 | `minContrastRatio` under-reports contrast and fails AA-compliant text. |
+| QA5-03 | Correct text fails LOW_CONFIDENCE when icons or CJK glyphs share its line. |
+| QA5-06 | With `moduleResolution: node`, three subpath imports fail TS2307; under node16 ESM the types are typed as CJS. |
+| QA5-07 | ₹ is misread and ₩ is read as ¥, so a wrong yen sign can pass. |
+| QA3-02 | Locator DOM check gives a false DOM_MISMATCH for input values, shadow DOM, `::before`, iframes and canvas. |
+| QA3-03 | Cypress `matchText` freezes the DOM text once, so late-rendering text fails every retry. |
+| QA3-04, QA2-10 | Truncated or corrupt PNG or JPEG makes the CLI die with a stack trace and exit 1. Same crash class as PO2-G1, more triggers. |
+| QA3-05 | A mismatching 16,000-character text takes 32 s and 2.5 GB, because failure analysis is quadratic. |
+| QA3-06 | Text normalisation misses Unicode canonical forms, soft hyphens and zero-width characters. |
+| QA3-08 | Stale failure records survive a fix and keep producing PR annotations (self-hosted runners and local runs). |
+| QA2-04, QA2-05 | `init` run twice deletes user content after an orphan marker, and rewrites malformed `mcpServers` values into index keys. Destroys user files. |
+| QA2-08, QA2-09 | Invalid regions give false FAIL or silent success; empty and hex numeric options pass. |
+| QA1-02, QA1-03 | Damaged compressed chunks bypass the inflate budget (about 10 GiB of inflation from a 52 MiB file); the signal list is unbounded (a 60 MiB file gives a 130 MB report and about 1 GB RSS). |
+| QA1-04 | CDATA around an XMP source type hides an AI claim with no warning. |
+| QA4-01, QA4-03 | Radar chart labels are clipped; step numbers are white on white in dark mode on two converter pages. |
+| QA4-05, QA5-13, PO6-G3 | Unknown URLs return 200, the home title and `index, follow`; the client 404 view has a canonical pointing at a non-page. |
+| Security-tagged | Several items concern the release and deploy process, the MCP server's handling of hostile input, and the privacy of the redaction tool. They are held privately with the maintainer until fixed, and are not described here. |
+
+### Low, grouped
+
+the Redact tool misses some secret key formats although the page promises "API keys and tokens" (QA4-06, privacy, tagged security); hidden variation-selector characters pass the sanitiser (QA1-05); OCR text returned by `read_text` and `verify_text` has no untrusted-data marking (QA2-13); `annotate.mjs` escaping gaps (QA3-09 to QA3-11); the `interest-cohort` console warning; duplicate skip links; grammar ("Read 1 lines"); mobile menu focus loop and scroll lock; flags silently ignored; usage log file permissions; 3.76 MB of the 6.2 MB package is a file nothing loads; bundled MIT code without notices; accented Latin dropped; a phrase spanning two unrelated lines matches; benchmark docs drifted from a current run; CI guards that cannot fail.
+
+Not tested by anyone: Node 18, Linux, Windows, a registry install on a clean machine.
+
+### Disclosure
+
+During testing, one agent briefly wrote about 100 path-free lines to the maintainer's real `~/.rendercheck/usage.jsonl` before setting the opt-out. The lines contain no paths or text.
 
 ## 10. Design and experience
 
-In progress. Three design consultants are studying award-level references (3D, WebGL, scroll and page transitions) and our current surfaces; recommendations will be added here and reconciled with the site's performance, privacy and accessibility rules.
+Three design consultants each studied 15 to 20 reference sites, measured our own, and built small self-contained prototypes. Reports: [d1](./reports/d1-visual-3d-hero.md), [d2](./reports/d2-ux-transitions.md), [d3](./reports/d3-docs-trust-craft.md). Their shared diagnosis: the site reads as generic because of system fonts, a flat cold palette with no elevation, repeated window chrome, three different docs layouts, unhighlighted code, a bare loading page between routes, and a single generic social image.
+
+**Recommended direction.** Premium comes from craft first and effects second. No WebGL (roughly 100 KB or more of gzip plus GPU cost, and it shows no real mechanism).
+
+| Priority | Change | Source |
+| --- | --- | --- |
+| P0 | Identity pass: self-hosted Geist and Geist Mono (OFL-1.1, about 53 KB), a warmer neutral, contact-shadow elevation, window chrome removed, hero resting state fixed | d1, d3 |
+| P0 | One shared docs layout with side nav, on-page contents, previous and next, edit-on-GitHub, and local search from a build-time index | d3 |
+| P0 | Code blocks: AA-checked syntax theme, terminal frame with exit-code footer, diff component; wrap long report lines | d3 |
+| P1 | Route View Transitions (120 ms out, 200 ms in), prefetch on hover, a delayed loading fallback, reduced-motion block | d2 |
+| P1 | Install flow: package-manager tabs, copy feedback, a "verify it works" step, and what to do next | d2 |
+| P1 | Layered 3D read of the scan demo in CSS: pixels, words read, verdict, settling flat | d1 |
+| P2 | Provenance strip driven by real `provenance diff` fixtures: survived, changed, lost | d1 |
+| P2 | One shared Security and limits component; per-route Open Graph images generated at build time | d3 |
+| P2 | CLI output design: aligned reports, verdict first, colour only on a TTY, errors with a next step | d3 |
+
+Spec changes required: the design-system spec must allow contact shadows and scroll-linked scenes. Open questions from the consultants are in each report.
+
+## 11. Synthesis for the product owners
+
+What to do with the existing features, given everything above. These are recommendations to be decided, not decisions.
+
+**Fix before adding anything (stabilise).** The matchers, `verify` and `read` are the core, and they have the most false greens and crashes: substring amount matching, `.not` semantics, threshold validation, one shared validated image loader, region handling, pipe truncation. A tool whose job is to catch wrong text cannot ship false greens. Write the missing acceptance spec for the matchers first.
+
+**Enhance (high value, fits the niche).** A published OCR accuracy method and benchmark; DOM-versus-OCR clipping reports; the Action's annotations with documented inputs; naming the format and warning on unrecognised text chunks in the provenance reader; WebP support; a strict gate for folder diffs; an untrusted-data envelope for OCR text returned to agents; per-client MCP install docs.
+
+**Add (only after stabilising).** Optional signature-validation passthrough; SARIF output; real C2PA and generator samples in the corpus; a CLI.md and MCP.md reference (issues #208, #209).
+
+**Remove or reduce.** Candidate: the converter and guide pages, in this order of confidence: the two with false claims (fix or noindex now), the four dead-end guides (point to the real tool or redirect), then the duplicate OCR UIs. Keep `/image-to-text` for as long as the Security page's verification steps point at it. Keep Redact, the debt score and the bug gallery as developer-adjacent tools, with the Redact fix first. Decision needs Search Console data.
+
+**Governance and repository settings.** A short list of settings and workflow hardening items is held privately with the security findings and will be applied by the maintainer.
