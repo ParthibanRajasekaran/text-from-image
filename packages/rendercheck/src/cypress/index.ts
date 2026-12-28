@@ -44,9 +44,9 @@ function matchWith(subject: Subject, expected: string, options: AssertionOptions
       const timeout = options.timeout ?? DEFAULT_TIMEOUT;
       const interval = options.interval ?? DEFAULT_INTERVAL;
       const started = Date.now();
-      const domText = subject && options.dom !== false ? subject.text() : undefined;
-
       const run = (): CyLike => {
+        // Read the current element text on every retry, not just before the first capture.
+        const domText = subject && options.dom !== false ? subject.text() : undefined;
         let shotPath = '';
         const opts = {
           log: false,
