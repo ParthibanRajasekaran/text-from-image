@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Two proofs in the hero
-The home hero SHALL give UI text verification and image provenance equal billing. Above the first scroll at 1440 and 375 pixels it SHALL show one failing text assertion (expected text, text read) and one provenance report whose outcome is `ai_claim_in_metadata` and whose `conclusive` field is `false`. The provenance report text SHALL be the same sample output that the Provenance page shows, which a package test regenerates, and not a hand-typed copy.
+The home hero SHALL give UI text verification and image provenance equal billing. Directly after the headline and the calls to action, with no other section between, it SHALL show one failing text assertion (expected text, text read) and one provenance report whose outcome is `ai_claim_in_metadata` and whose `conclusive` field is `false`. The provenance report text SHALL be the same sample output that the Provenance page shows, which a package test regenerates, and not a hand-typed copy.
 
 #### Scenario: Hero names both products
 - **WHEN** the home hero is rendered
@@ -27,7 +27,7 @@ The hero SHALL offer exactly two calls to action: Read the docs, linking to the 
 - **THEN** it contains no file upload control, no `ocr-tool` anchor and no text offering to try the browser OCR
 
 ### Requirement: Built for pipelines
-The home page SHALL have a Built for pipelines section that states the CI gate (`--fail-on`, with exit code 0 for any report, 1 only when `--fail-on` matches and 2 for an invalid file or a tool error), the MCP server, the published JSON Schemas and the stability policy, and SHALL link to the Developers page and the Provenance page. Every fact in it SHALL match the package: the flags, exit codes, tool names and schema file names exist in the shipped SDK.
+The home page SHALL have a Built for pipelines section covering the CI gate of the provenance commands, the MCP server, the published JSON Schemas and the stability policy, with links to the Developers and Provenance pages. Every fact in it SHALL match the shipped package.
 
 #### Scenario: Pipelines section content
 - **WHEN** the Built for pipelines section is rendered
@@ -38,11 +38,11 @@ The home page SHALL have a Built for pipelines section that states the CI gate (
 - **THEN** each one exists in `packages/rendercheck`
 
 ### Requirement: Proof a visitor can check
-The home proof section SHALL list only facts that a visitor can check and SHALL give each one a place to check it: signed build attestations on the npm release, the MIT licence, the published JSON Schemas, and that the SDK makes no network calls. It SHALL NOT claim that images never leave the browser, SHALL NOT show logos, testimonials, download counts, star counts or customer counts, and SHALL NOT use the words trusted by.
+The proof section SHALL list only facts a visitor can check, each with a link: signed build attestations on npm releases, the MIT licence, the published JSON Schemas, and that the SDK makes no network calls. The last item SHALL also say that the command line and MCP server keep a local-only usage log that can be turned off. The section SHALL NOT show logos, testimonials, counts or the words trusted by.
 
 #### Scenario: Proof items are checkable
 - **WHEN** the proof section is rendered
-- **THEN** each item has a link to the npm package, the licence, the schemas folder or the stability policy
+- **THEN** each item has a link to the npm package, the licence, the schemas folder, the stability policy or the architecture page
 
 #### Scenario: Build attestation claim is backed
 - **WHEN** the proof section claims signed build attestations

@@ -45,8 +45,8 @@ export function PipelinesSection() {
       title: 'A CI gate you control',
       body: (
         <>
-          Exit code 0 means a report was produced. Exit code 1 only when you ask for it with <code className="font-mono">--fail-on</code>.
-          Exit code 2 means an invalid file or a tool error.
+          For the provenance commands: exit code 0 means a report was produced, exit code 1 only when you ask for it with{' '}
+          <code className="font-mono">--fail-on</code>, and exit code 2 means an invalid file or a tool error.
         </>
       ),
     },
@@ -65,7 +65,7 @@ export function PipelinesSection() {
     },
     {
       title: 'A stability policy',
-      body: 'A written policy for JSON fields, exit codes, flags and MCP tools, so you know what a release can change.',
+      body: 'A written policy for the provenance commands and tools: JSON fields, exit codes, flags and MCP tool names, so you know what a release can change.',
       href: `${PACKAGE_DIR}/STABILITY.md`,
     },
   ];
@@ -103,7 +103,7 @@ export function ProofSection() {
     { title: 'Signed build attestation', note: 'Current npm releases are published from CI with a signed provenance statement.', label: 'View the package on npm', href: 'https://www.npmjs.com/package/@rendercheck/sdk' },
     { title: 'MIT licence', note: 'Read, fork and run every line.', label: 'Read the licence', href: `${REPO}/blob/main/LICENSE` },
     { title: 'Published JSON Schemas', note: 'Draft 2020-12 schemas ship in the package.', label: 'Open the schemas', href: `${PACKAGE_DIR}/schemas` },
-    { title: 'No network calls from the SDK', note: 'The SDK, command line and MCP server read files and screenshots locally. The architecture page maps each claim to its test.', label: 'See the architecture', href: `${REPO}/blob/main/docs/ARCHITECTURE.md` },
+    { title: 'No network calls from the SDK', note: 'The SDK, command line and MCP server read files and screenshots locally and never send them anywhere. The command line and MCP server keep a usage log on your machine only, which you can turn off. The architecture page maps each claim to its test.', label: 'See the architecture', href: `${REPO}/blob/main/docs/ARCHITECTURE.md` },
   ];
   return (
     <section aria-label="Proof you can check" className="container mx-auto px-4 pb-24 sm:px-6 lg:px-8">

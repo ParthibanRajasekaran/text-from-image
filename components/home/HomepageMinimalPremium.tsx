@@ -11,7 +11,7 @@ import { useInShell } from '../shell/ShellContext';
 /**
  * RenderCheck homepage.
  * - Hero: two proofs, a failing text assertion (clearly synthetic) and a real provenance report
- * - Facts strip and bento grid: only statements the repo can prove (see scripts/check-claims.mjs)
+ * - Pipelines, proof and limits sections, then the bento grid: only statements the repo can prove (see scripts/check-claims.mjs)
  */
 const CI_YAML = `steps:
   - run: npm ci
@@ -123,8 +123,8 @@ export function HomepageMinimalPremium() {
                 Developer beta
               </h2>
               <p className="mx-auto max-w-2xl text-muted-foreground">
-                The npm package is published and the provenance reader ships in it. The next milestone is the first public
-                write-up from a team running it in CI. This site claims only what the repository can prove.
+                The npm package is published and the provenance reader ships in it. This site claims only what the repository
+                can prove.
               </p>
               <p className="mx-auto max-w-2xl text-muted-foreground">
                 It also reads what an image&apos;s metadata claims about AI, offline: <a href="/provenance" className="text-signal underline underline-offset-2">image provenance</a>.

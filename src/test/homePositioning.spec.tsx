@@ -115,6 +115,7 @@ describe('home sections', () => {
     expect(t).toMatch(/MCP server/);
     expect(t).toMatch(/JSON Schemas/);
     expect(t).toMatch(/stability policy/i);
+    expect(t).toMatch(/provenance commands/i);
     const hrefs = [...s!.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toContain(ROUTES.DEVELOPERS);
     expect(hrefs).toContain(ROUTES.PROVENANCE);
@@ -147,6 +148,7 @@ describe('home sections', () => {
     expect(t).toMatch(/MIT/);
     expect(t).toMatch(/JSON Schemas/);
     expect(t).toMatch(/no network calls/i);
+    expect(t).toMatch(/usage log/i);
   });
 
   it('site-home-positioning: Build attestation claim is backed', () => {
