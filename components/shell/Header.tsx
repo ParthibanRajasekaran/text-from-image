@@ -52,10 +52,13 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close the mobile menu on route change
-  useEffect(() => {
+  // Close the mobile menu on route change. Adjusting state while rendering, as the React docs
+  // describe, closes it in the same render instead of an extra one after an effect.
+  const [menuLocation, setMenuLocation] = useState(location);
+  if (location !== menuLocation) {
+    setMenuLocation(location);
     setIsMobileMenuOpen(false);
-  }, [location]);
+  }
 
   const closeMobile = useCallback(() => {
     setIsMobileMenuOpen(false);

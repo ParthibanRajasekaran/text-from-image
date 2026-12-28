@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useSEO } from '../src/seo';
-import { useTheme } from '../hooks/useTheme';
 import { ContentLayout } from '../components/layouts/ContentLayout';
 import { Glass } from '../components/ui/Glass';
 import { PillarCard } from '../components/ui/PillarCard';
@@ -9,7 +8,6 @@ import { ScrollNav, type ScrollNavSection } from '../components/ui/ScrollNav';
 import { CONTACT_EMAIL } from '../src/config';
 
 export default function About() {
-  const { theme, toggleTheme } = useTheme();
   const SITE_URL = import.meta.env.VITE_SITE_URL ?? 'https://getrendercheck.com';
   const canonicalAbsolute = new URL('/about', SITE_URL).toString();
 
@@ -122,8 +120,6 @@ export default function About() {
       ]}
       side={founderCard}
       jsonLd={jsonLd}
-      theme={theme}
-      onToggleTheme={toggleTheme}
     >
       {/* Hero + CTAs */}
       <Glass className="mb-8 space-y-4">
