@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-28
+
+### Fixed
+
+- Cypress `registerRenderCheck` accepts standard Cypress plugin event types under strict TypeScript, without requiring Cypress for other SDK consumers.
+- Cypress element assertions refresh their DOM text on each retry, rather than comparing a later screenshot against stale text.
+
+### Documentation
+
+- Describe Cypress screenshot artifacts and Cloud recording, and clarify that RenderCheck's retry window and interval are independent of Cypress's default command timeout.
+
 ## [0.9.1] - 2026-12-27
 
 ### Fixed

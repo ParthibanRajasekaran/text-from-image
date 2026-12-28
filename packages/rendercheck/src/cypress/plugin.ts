@@ -17,7 +17,11 @@ import { TASK_NAME, type VerifyTaskArgs } from './plugin-shared';
 export { TASK_NAME };
 export type { VerifyTaskArgs };
 
-type Events = { (action: 'task', tasks: Record<string, (arg: never) => unknown>): void; (action: 'after:run', fn: () => unknown): void };
+// A structural subset of Cypress.PluginEvents; no Cypress dependency for other consumers.
+type Events = {
+  (action: 'task', tasks: Record<string, (arg: VerifyTaskArgs) => unknown>): void;
+  (action: 'after:run', fn: () => void | Promise<void>): void;
+};
 
 export async function verifyTask(args: VerifyTaskArgs): Promise<Omit<VerifyReport, 'ocr'> & { ocr: { text: string; words: number } }> {
   const report = await verifyText({
@@ -37,6 +41,6 @@ export async function verifyTask(args: VerifyTaskArgs): Promise<Omit<VerifyRepor
 }
 
 export function registerRenderCheck(on: Events): void {
-  on('task', { [TASK_NAME]: verifyTask as (arg: never) => unknown });
+  on('task', { [TASK_NAME]: verifyTask });
   on('after:run', () => shutdown());
 }
