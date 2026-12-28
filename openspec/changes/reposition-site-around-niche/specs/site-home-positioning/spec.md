@@ -60,7 +60,7 @@ The home page SHALL show a strip that states the provenance limits in plain word
 - **THEN** it states metadata only, no pixel classifier, no signature validation, never says not AI, the four outcome names and `conclusive: false`
 
 #### Scenario: Provenance wording
-- **WHEN** the home page text about image files is scanned
+- **WHEN** the home page text about image files is scanned, apart from the limits strip and quoted tool output
 - **THEN** it says a file claims something and never says an image is detected, verified, authentic, real or not AI
 
 ### Requirement: Home copy stays honest
