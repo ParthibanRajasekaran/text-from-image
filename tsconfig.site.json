@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "components/**/*",
+    "hooks/**/*",
+    "pages/**/*",
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "packages",
+    "coverage"
+  ]
+}
