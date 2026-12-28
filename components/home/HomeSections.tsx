@@ -83,15 +83,15 @@ export function PipelinesSection() {
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{i.body}</p>
             {i.href && (
               <p className="mt-3 text-sm">
-                <a href={i.href} className="font-medium text-foreground underline underline-offset-2">Read the policy</a>
+                <a href={i.href} className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2">Read the policy</a>
               </p>
             )}
           </li>
         ))}
       </motion.ul>
       <p className="mx-auto mt-6 flex max-w-6xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium">
-        <a href={ROUTES.DEVELOPERS} className="underline underline-offset-2">Read the developer docs</a>
-        <a href={ROUTES.PROVENANCE} className="underline underline-offset-2">See the provenance reader</a>
+        <a href={ROUTES.DEVELOPERS} className="inline-flex min-h-11 items-center underline underline-offset-2">Read the developer docs</a>
+        <a href={ROUTES.PROVENANCE} className="inline-flex min-h-11 items-center underline underline-offset-2">See the provenance reader</a>
       </p>
     </section>
   );
@@ -114,7 +114,7 @@ export function ProofSection() {
             <h3 className="font-display text-lg font-semibold tracking-[-0.02em]">{i.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{i.note}</p>
             <p className="mt-3 text-sm">
-              <a href={i.href} className="font-medium text-foreground underline underline-offset-2">{i.label}</a>
+              <a href={i.href} className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2">{i.label}</a>
             </p>
           </li>
         ))}
@@ -147,7 +147,7 @@ export function LimitsStrip() {
           ))}
         </ul>
         <p className="mt-6 text-sm">
-          <a href={ROUTES.PROVENANCE} className="font-medium text-foreground underline underline-offset-2">Read how the provenance reader decides</a>
+          <a href={ROUTES.PROVENANCE} className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2">Read how the provenance reader decides</a>
         </p>
       </div>
     </section>
