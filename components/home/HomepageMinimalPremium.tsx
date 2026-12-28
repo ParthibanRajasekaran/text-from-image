@@ -28,7 +28,7 @@ export function HomepageMinimalPremium() {
   useSEO({
     title: 'RenderCheck: check what AI ships',
     description:
-      'Local OCR checks what users see in Playwright and Cypress tests, and an offline reader reports what an image file claims about AI. Nothing is uploaded.',
+      "Local OCR checks what users see in Playwright and Cypress tests. An offline reader reports what an image file's metadata claims about AI. Nothing is uploaded.",
     canonical: canonicalAbsolute,
   });
 

@@ -82,31 +82,33 @@ test.describe('routes', () => {
 });
 
 test.describe('OCR', () => {
-  test('recognises a test PNG with self-hosted assets and no off-origin or upload requests', async ({
+  // The browser tool lives on its own page; the home page no longer hosts it (reposition-site-around-niche).
+  test('site-home-positioning: Browser tool stays on its own page', async ({
     page,
     context,
     baseURL,
   }) => {
     const rec = await record(context, page);
-    await page.goto('/');
-    await expect(page.locator('#ocr-tool')).toBeAttached();
+    await page.goto('/image-to-text');
+    const tool = page.getByTestId('image-to-text-tool');
+    await expect(tool).toBeAttached();
     await page.waitForLoadState('networkidle');
 
     const origin = new URL(baseURL as string).origin;
     const startedAt = Date.now();
-    await page.locator('#ocr-tool input[type="file"]').setInputFiles(FIXTURE);
+    await tool.locator('input[type="file"]').setInputFiles(FIXTURE);
 
     // The result card shows the extracted text. The page's own heading also contains
     // "RenderCheck", so wait for words that only the image contains. The first run also
     // loads the engine and the language data, so allow time for it.
-    const result = page.locator('#ocr-tool').getByText(/verifies visible/i).first();
+    const result = tool.getByText(/verifies visible/i).first();
     await expect(result).toBeVisible({ timeout: 75_000 });
     const elapsedMs = Date.now() - startedAt;
 
     // Read the extracted-text block only: the result card also shows a "Catch this in CI" snippet that
     // repeats the first line, which must not count towards the character-similarity score.
     const recognised = (
-      await page.locator('#ocr-tool').getByLabel('Extracted text', { exact: true }).innerText()
+      await tool.getByLabel('Extracted text', { exact: true }).innerText()
     ).replace(/\s+/g, ' ');
     const score = similarity(
       EXPECTED_TEXT,

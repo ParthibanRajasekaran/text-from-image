@@ -249,14 +249,14 @@ describe('home', () => {
     const description = tag(/<meta name="description" content="([^"]*)"/);
     const { container } = await renderRoute(ROUTES.HOME);
     const hero = container.querySelector('main h1')?.textContent ?? '';
-    expect(hero).toMatch(/verify what .*AI-generated.* UI/i);
+    expect(hero).toMatch(/check what AI ships/i);
     // the title says the same thing as the hero and no longer leads with extracting text online
     expect(title).not.toMatch(/extract text online/i);
     expect(title).not.toMatch(/^.*\|/);
     expect(title).toMatch(/^RenderCheck/);
-    expect(title).toMatch(/AI-generated UI/i);
+    expect(title).toMatch(/check what AI ships/i);
     expect(tag(/<meta name="title" content="([^"]*)"/)).toBe(title);
-    // the description is the one line about reading AI claims in image metadata, offline
+    // the description covers both products and says the image reader works offline on metadata
     expect(description).toMatch(/metadata/i);
     expect(description).toMatch(/\bAI\b/);
     expect(description).toMatch(/offline/i);

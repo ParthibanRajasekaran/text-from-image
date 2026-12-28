@@ -28,7 +28,7 @@ describe('machine-readable discovery files', () => {
     expect(ld).toBeTruthy();
     const data = JSON.parse(ld![1]);
     const types = data['@graph'].map((n: { '@type': string }) => n['@type']);
-    expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'SoftwareApplication', 'WebApplication']));
+    expect(types).toEqual(expect.arrayContaining(['WebSite', 'Person', 'SoftwareApplication']));
     expect(html).not.toMatch(/Free Text From Image|TextFromImage|freetextfromimage/i);
   });
 

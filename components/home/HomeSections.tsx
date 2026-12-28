@@ -199,6 +199,13 @@ export function BentoGrid() {
           <p className="mt-2 text-sm text-muted-foreground">
             The SDK, command line and MCP server make no network requests. The OCR engine and English data ship in the package.
           </p>
+          <div aria-hidden="true" className="mt-6 flex items-center gap-2 font-mono text-eyebrow">
+            <span className="rounded-md border border-border px-2 py-1">image</span>
+            <span className="h-px flex-1 bg-foreground/30" />
+            <span className="rounded-md border border-foreground/60 px-2 py-1">OCR in process</span>
+            <span aria-hidden="true" className="text-destructive-text">&#x2715;</span>
+            <span className="rounded-md border border-dashed border-border px-2 py-1 text-muted-foreground">network</span>
+          </div>
           <p className="mt-6 text-sm font-medium text-foreground">See what is in place &rarr;</p>
         </SpotlightCard>
 

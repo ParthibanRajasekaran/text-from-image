@@ -195,7 +195,7 @@ describe('home sections', () => {
 });
 
 describe('home metadata', () => {
-  it('site-structure: Title matches hero', () => {
+  it('home metadata and structured data do not offer a browser tool', () => {
     const html = read('index.html');
     const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '';
     const desc = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
