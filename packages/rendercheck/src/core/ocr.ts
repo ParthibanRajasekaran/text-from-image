@@ -42,7 +42,7 @@ const copy = (b: RawBox): OCRWord => ({
 // One engine per (language, data directory), reused between assertions: starting Tesseract takes
 // about a second, recognising a screenshot takes a fraction of that.
 const IDLE_MS = 3000;
-const engines = new Map<string, { worker: Promise<Worker>; timer?: NodeJS.Timeout; busy: number }>();
+const engines = new Map<string, { worker: Promise<Worker>; timer?: ReturnType<typeof setTimeout>; busy: number }>();
 
 function engineFor(lang: string, langPath: string) {
   const key = `${lang}|${langPath}`;

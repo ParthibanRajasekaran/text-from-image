@@ -152,7 +152,7 @@ async function main(argv: string[]): Promise<number> {
 }
 
 /** Waits until everything already written to a stream has been handed to the pipe or file. */
-const flush = (stream: NodeJS.WriteStream) => new Promise<void>((resolve) => stream.write('', () => resolve()));
+const flush = (stream: typeof process.stdout) => new Promise<void>((resolve) => stream.write('', () => resolve()));
 
 async function finish(code: number): Promise<never> {
   await shutdown().catch(() => {});
