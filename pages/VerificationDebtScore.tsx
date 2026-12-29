@@ -202,7 +202,7 @@ export default function VerificationDebtScore() {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: idx * 0.1 }}
                         onClick={() => handleAnswer(idx)}
-                        className="w-full p-4 text-left border border-border/50 rounded-lg hover:bg-white/5 hover:border-accent/50 transition-all text-white font-medium"
+                        className="w-full p-4 text-left border border-border/50 rounded-lg hover:bg-foreground/5 hover:border-accent/50 transition-all text-foreground font-medium"
                       >
                         {option.label}
                       </motion.button>
@@ -232,7 +232,7 @@ export default function VerificationDebtScore() {
               {/* Recommendations */}
               <Glass>
                 <div className="p-8 space-y-4">
-                  <h3 className="text-h3 text-white">What to do next</h3>
+                  <h3 className="text-h3 text-foreground">What to do next</h3>
                   <ul className="text-small text-muted-foreground space-y-3">
                     <li className="flex gap-3">
                       <span className="text-accent">→</span>
@@ -264,7 +264,7 @@ export default function VerificationDebtScore() {
               {/* Share Card */}
               <Glass>
                 <div className="p-8 space-y-4">
-                  <h3 className="font-semibold text-white">Share your score</h3>
+                  <h3 className="font-semibold text-foreground">Share your score</h3>
                   <div className="bg-muted/60 p-4 rounded border border-border/50 text-small text-foreground">
                     <p>My Verification Debt Score: {BAND_LABEL[band].toLowerCase()} ({score}/100)</p>
                     <p className="text-xs mt-2">Biggest gap: {riskText}</p>
@@ -293,8 +293,8 @@ export default function VerificationDebtScore() {
 
               {/* CTA */}
               <Glass>
-                <a href="/rendercheck" className="p-8 block hover:bg-white/5 transition-colors">
-                  <h3 className="font-semibold text-white mb-2">Ready to reduce verification debt?</h3>
+                <a href="/rendercheck" className="p-8 block hover:bg-foreground/5 transition-colors">
+                  <h3 className="font-semibold text-foreground mb-2">Ready to reduce verification debt?</h3>
                   <p className="text-small text-muted-foreground">
                     RenderCheck helps teams catch AI-generated UI bugs in their test suite. Try it with your Playwright or Cypress tests.
                   </p>
@@ -313,7 +313,7 @@ export default function VerificationDebtScore() {
                     /* ignore */
                   }
                 }}
-                className="w-full min-h-[44px] px-4 py-2 text-small text-muted-foreground hover:text-white border border-border/50 rounded transition-all"
+                className="w-full min-h-[44px] px-4 py-2 text-small text-muted-foreground hover:text-foreground border border-border/50 rounded transition-all"
               >
                 Take again
               </button>
