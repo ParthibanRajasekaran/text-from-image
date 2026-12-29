@@ -23,7 +23,8 @@ describe('traceability: the scenarios of harden-core-verification', () => {
 
   it('finds the new capability and its scenarios', () => {
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.length).toBe(12);
+    // Later changes add scenarios to the same capability, so this is a floor, not an exact count.
+    expect(keys.length).toBeGreaterThanOrEqual(12);
     expect(keys.every((k) => k.startsWith('core-verification: '))).toBe(true);
     expect(keys).toContain('core-verification: Corrupt image is exit 2');
   });

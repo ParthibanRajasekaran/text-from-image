@@ -29,10 +29,11 @@ describe('site-redesign traceability', () => {
 
   it('finds the scenarios of the three capabilities', () => {
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.length).toBe(45);
-    expect(keys.filter((k) => k.startsWith('site-design-system: ')).length).toBe(18);
-    expect(keys.filter((k) => k.startsWith('site-structure: ')).length).toBe(16);
-    expect(keys.filter((k) => k.startsWith('site-quality: ')).length).toBe(11);
+    // Later changes add scenarios to these capabilities, so these are floors, not exact counts.
+    expect(keys.length).toBeGreaterThanOrEqual(45);
+    expect(keys.filter((k) => k.startsWith('site-design-system: ')).length).toBeGreaterThanOrEqual(18);
+    expect(keys.filter((k) => k.startsWith('site-structure: ')).length).toBeGreaterThanOrEqual(16);
+    expect(keys.filter((k) => k.startsWith('site-quality: ')).length).toBeGreaterThanOrEqual(11);
     expect(keys).toContain('site-quality: Shift below threshold');
     expect(keys).toContain('site-structure: Header items');
   });
