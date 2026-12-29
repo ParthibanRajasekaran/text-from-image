@@ -1,6 +1,6 @@
 # Product requirements: RenderCheck
 
-Status: draft 1, 2026-12-28. Source: seven product owner assessments of every shipped feature against its written acceptance criteria, and four market studies. Exploratory QA (five architects) and design studies (three consultants) are summarised in sections 9 and 10.
+Status: draft 1, 2026-12-28, updated 2026-12-29 with fixes merged since (marked **Fixed** with the pull request). Source: seven product owner assessments of every shipped feature against its written acceptance criteria, and four market studies. Exploratory QA (five architects) and design studies (three consultants) are summarised in sections 9 and 10.
 
 Every finding here has evidence in a report under [reports/](./reports). Where a report says "unverified", this document says so too. Counts in the reports are approximate: the reviewers tallied by hand and one of them says its own totals do not add up. Treat the gap register, not the counts, as the deliverable.
 
@@ -60,22 +60,24 @@ Severity: P0 blocks adoption or makes a false statement, P1 high, P2 medium, P3 
 
 ### P0
 
+All eight P0 gaps are fixed on main as of 2026-12-29: batch 1 (#235, core verification) and batch 2 (#236, site claims, contact page, Action example).
+
 | ID | Gap | Report |
 | --- | --- | --- |
-| PO2-G1 | `read`, `verify`, `read_text`, `verify_text` crash with an uncaught exception on non-image input (0-byte file, GIF header, bad base64); CLI exits 1; over MCP the server process dies and all four tools are lost. Reproduced on 2026-12-28. | [po2](./reports/po2-cli-mcp.md) |
-| PO1-G1 | `.not.toShowText` passes when the text is on screen but fails `minConfidence`, `minContrastRatio` or the DOM check, because the matcher passes when no failure is found. A false green on absence checks. | [po1](./reports/po1-sdk.md) |
-| PO1-G2, PO2-G7 | Non-numeric or out-of-range thresholds (`--min-confidence abc`) become `NaN` and the check passes with exit 0. MCP validates the same values; CLI and library do not. | [po1](./reports/po1-sdk.md), [po2](./reports/po2-cli-mcp.md) |
-| PO1-G9 | `lang` or `langPath` pointing at missing traineddata kills the Node process with an uncaught `ENOENT` and no assertion message. | [po1](./reports/po1-sdk.md) |
-| PO5-G02 | `examples/github-actions.yml` uses `action@foundation/phase-1`, a ref that does not exist. Copying the example fails at job setup. Confirmed 2026-12-28. | [po5](./reports/po5-action-packaging.md) |
-| PO7-GAP-01, GAP-03 | `/jpg-to-excel` promises an `.xlsx` export, table detection and handwriting support; `/jpg-to-word` promises DOCX. Neither exists. The claims are also in structured data. | [po7](./reports/po7-free-tools.md) |
-| PO7-GAP-02 | Four guide pages say "dropzone above" or "home page upload area" and have no tool; the home page lost its upload on 2026-12-28 (PR #224). | [po7](./reports/po7-free-tools.md) |
-| PO6-G2 | `/contact` is the old TextFromImage product and promises replies "within 2 business days" and "within 24 hours", contradicting `/security` and `SECURITY.md` (7 days). | [po6](./reports/po6-website.md) |
+| PO2-G1 | `read`, `verify`, `read_text`, `verify_text` crash with an uncaught exception on non-image input (0-byte file, GIF header, bad base64); CLI exits 1; over MCP the server process dies and all four tools are lost. Reproduced on 2026-12-28. **Fixed** (#235). | [po2](./reports/po2-cli-mcp.md) |
+| PO1-G1 | `.not.toShowText` passes when the text is on screen but fails `minConfidence`, `minContrastRatio` or the DOM check, because the matcher passes when no failure is found. A false green on absence checks. **Fixed** (#235). | [po1](./reports/po1-sdk.md) |
+| PO1-G2, PO2-G7 | Non-numeric or out-of-range thresholds (`--min-confidence abc`) become `NaN` and the check passes with exit 0. MCP validates the same values; CLI and library do not. **Fixed** (#235). | [po1](./reports/po1-sdk.md), [po2](./reports/po2-cli-mcp.md) |
+| PO1-G9 | `lang` or `langPath` pointing at missing traineddata kills the Node process with an uncaught `ENOENT` and no assertion message. **Fixed** (#235). | [po1](./reports/po1-sdk.md) |
+| PO5-G02 | `examples/github-actions.yml` uses `action@foundation/phase-1`, a ref that does not exist. Copying the example fails at job setup. Confirmed 2026-12-28. **Fixed** (#236). | [po5](./reports/po5-action-packaging.md) |
+| PO7-GAP-01, GAP-03 | `/jpg-to-excel` promises an `.xlsx` export, table detection and handwriting support; `/jpg-to-word` promises DOCX. Neither exists. The claims are also in structured data. **Fixed** (#236). | [po7](./reports/po7-free-tools.md) |
+| PO7-GAP-02 | Four guide pages say "dropzone above" or "home page upload area" and have no tool; the home page lost its upload on 2026-12-28 (PR #224). **Fixed** (#236). | [po7](./reports/po7-free-tools.md) |
+| PO6-G2 | `/contact` is the old TextFromImage product and promises replies "within 2 business days" and "within 24 hours", contradicting `/security` and `SECURITY.md` (7 days). **Fixed** (#236). | [po6](./reports/po6-website.md) |
 
 ### P1
 
 | ID | Gap | Report |
 | --- | --- | --- |
-| PO2-G2 | `verify_text` and `read_text` use an unbounded, unvalidated loader (no size cap, no regular-file check, lenient base64). | po2 |
+| PO2-G2 | `verify_text` and `read_text` use an unbounded, unvalidated loader (no size cap, no regular-file check, lenient base64). **Fixed** (#235). | po2 |
 | PO3-G1 | The provenance test corpus is entirely synthetic. No real C2PA file or real generator output has ever been run. Real-world reading is unverified. | po3 |
 | PO3-G2 | InvokeAI, NovelAI, Fooocus, SwarmUI and EXIF-in-JPEG fixtures (built from memory, to be confirmed with real files) return `no_provenance_found` with no warning. The README implies wider coverage. | po3 |
 | PO3-G3 | WebP, AVIF, HEIC, TIFF and GIF return `invalid` without naming the format. | po3 |
@@ -84,7 +86,7 @@ Severity: P0 blocks adoption or makes a false statement, P1 high, P2 medium, P3 
 | PO5-G01 | The Action, packaging and release have no written acceptance criteria. | po5 |
 | PO1-G4, PO5-G06, PO1-G7 | The compatibility matrix is untested, and no test installs the packed tarball and imports the published paths. | po1, po5 |
 | PO1-G11 | No written acceptance contract or stability promise for the core matchers and `verifyText`. | po1 |
-| PO1-G8 | An oversize or invalid `region` turns a passing assertion into a confusing low-confidence failure, with raw engine noise on stderr. | po1 |
+| PO1-G8 | An oversize or invalid `region` turns a passing assertion into a confusing low-confidence failure, with raw engine noise on stderr. **Fixed** (#235). | po1 |
 | PO6-G1 | `/provenance` and `/developers` never link the three schemas or `STABILITY.md`; `/schemas/` serves the home page. | po6 |
 | PO6-G4 | `/about` and `/rendercheck` do not describe provenance, the CLI or MCP, and still centre the browser tool. | po6 |
 
@@ -151,10 +153,10 @@ Totals from the five testers: 0 critical, 6 high (5 distinct, one found by two t
 
 | ID | Defect |
 | --- | --- |
-| QA1-01, QA2-01 | Output over 64 KiB is cut off when stdout is a pipe, exit code 0, so `--json` output is invalid JSON in CI. Found independently by two testers. Cause: `process.exit` before the pipe drains. Reproduced on macOS only. |
-| QA2-02 | `--region` larger than the image crashes with an uncaught worker exception, exit 1; over MCP it kills the server. |
-| QA2-03 | A valid MCP data URL with a parameter (`data:image/png;charset=utf-8;base64,...`) is mis-decoded and kills the server. |
-| QA3-01 | `.not.toShowText` on a removed, hidden or zero-size element never passes: it hangs until the test timeout. |
+| QA1-01, QA2-01 **Fixed** (#235). | Output over 64 KiB is cut off when stdout is a pipe, exit code 0, so `--json` output is invalid JSON in CI. Found independently by two testers. Cause: `process.exit` before the pipe drains. Reproduced on macOS only. |
+| QA2-02 **Fixed** (#235). | `--region` larger than the image crashes with an uncaught worker exception, exit 1; over MCP it kills the server. |
+| QA2-03 **Fixed** (#235). | A valid MCP data URL with a parameter (`data:image/png;charset=utf-8;base64,...`) is mis-decoded and kills the server. |
+| QA3-01 **Fixed** (#235). | `.not.toShowText` on a removed, hidden or zero-size element never passes: it hangs until the test timeout. |
 | QA4-02 | `/verify-debt-score` answer buttons are white text on a white card in light mode, so invisible. |
 
 ### Medium
@@ -168,12 +170,12 @@ Totals from the five testers: 0 critical, 6 high (5 distinct, one found by two t
 | QA5-07 | ₹ is misread and ₩ is read as ¥, so a wrong yen sign can pass. |
 | QA3-02 | Locator DOM check gives a false DOM_MISMATCH for input values, shadow DOM, `::before`, iframes and canvas. |
 | QA3-03 | Cypress `matchText` freezes the DOM text once, so late-rendering text fails every retry. |
-| QA3-04, QA2-10 | Truncated or corrupt PNG or JPEG makes the CLI die with a stack trace and exit 1. Same crash class as PO2-G1, more triggers. |
+| QA3-04, QA2-10 **Fixed** (#235). | Truncated or corrupt PNG or JPEG makes the CLI die with a stack trace and exit 1. Same crash class as PO2-G1, more triggers. |
 | QA3-05 | A mismatching 16,000-character text takes 32 s and 2.5 GB, because failure analysis is quadratic. |
 | QA3-06 | Text normalisation misses Unicode canonical forms, soft hyphens and zero-width characters. |
 | QA3-08 | Stale failure records survive a fix and keep producing PR annotations (self-hosted runners and local runs). |
 | QA2-04, QA2-05 | `init` run twice deletes user content after an orphan marker, and rewrites malformed `mcpServers` values into index keys. Destroys user files. |
-| QA2-08, QA2-09 | Invalid regions give false FAIL or silent success; empty and hex numeric options pass. |
+| QA2-08, QA2-09 **Fixed** (#235). | Invalid regions give false FAIL or silent success; empty and hex numeric options pass. |
 | QA1-02, QA1-03 | Damaged compressed chunks bypass the inflate budget (about 10 GiB of inflation from a 52 MiB file); the signal list is unbounded (a 60 MiB file gives a 130 MB report and about 1 GB RSS). |
 | QA1-04 | CDATA around an XMP source type hides an AI claim with no warning. |
 | QA4-01, QA4-03 | Radar chart labels are clipped; step numbers are white on white in dark mode on two converter pages. |
