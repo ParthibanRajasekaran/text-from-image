@@ -13,4 +13,4 @@
 ## 3. Close
 
 - [x] 3.1 `openspec validate correct-site-claims --strict`, site tests, `npm run check:copy`, `npm run build`, then one pull request. Verify: all CI checks pass.
-- [ ] 3.2 After merge, deploy (run the production deploy manually if it was skipped), confirm the live pages, and archive the change.
+- [x] 3.2 After merge, deploy (run the production deploy manually if it was skipped), confirm the live pages, and archive the change.
