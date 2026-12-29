@@ -22,8 +22,8 @@ These surfaces are kept as documented. A change to one of them follows the rules
 - **JSON field names and enum values.** The names of the fields in the three report shapes, the type of each, and the
   values of each closed list: `outcome`, `headline`, the signal `type`, `claim_strength`, `claim_kind`, the signal
   `change`, `differs` and the pair `side`. `conclusive` is always `false`.
-- **Exit codes.** `0` when a report was produced, `1` when a `--fail-on` gate was met, `2` when an input or an argument was
-  unusable or the tool failed.
+- **Exit codes.** `0` when a report with one of the three readable outcomes was produced, `1` when a `--fail-on` gate was met, `2` when
+  an input or an argument was unusable (including an `invalid` report) or the tool failed.
 - **CLI flags.** `--json`, `--quiet` and `--fail-on` on `provenance` (value `ai-claim`) and on `provenance diff` (values
   `lost` and `changed`).
 - **MCP tool names and input fields.** The tools `check_provenance` (`image_path`, `image_base64`) and `compare_provenance`

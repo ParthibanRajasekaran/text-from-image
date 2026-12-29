@@ -55,7 +55,7 @@ export function loadFile(filePath: string): LoadResult {
   }
 }
 
-const DATA_URI = /^data:image\/[A-Za-z0-9.+-]+;base64,/;
+const DATA_URI = /^data:image\/[A-Za-z0-9.+-]+(?:;[A-Za-z0-9.+=_-]+)*;base64,/;
 const BASE64_BODY = /^[A-Za-z0-9+/]*={0,2}$/;
 
 /**

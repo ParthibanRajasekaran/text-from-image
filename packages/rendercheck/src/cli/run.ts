@@ -2,7 +2,9 @@
  * Shared by the CLI and the MCP server: run one assertion and return a small, stable,
  * machine-readable result (no OCR internals), so an agent or a script can act on it.
  */
-import fs from 'node:fs';
+import { loadBase64, loadFile } from '../provenance/load';
+import { MAX_FILE_BYTES } from '../provenance/limits';
+import { validateOptions } from '../core/validate';
 import { evaluateOcr, verifyText } from '../core/verify';
 import { recognize } from '../core/ocr';
 import type { AssertionOptions, FailureKind, Region } from '../core/types';
@@ -25,11 +27,15 @@ export interface ReadResult {
   durationMs: number;
 }
 
+/** One loader for the CLI and the MCP tools: regular files only, a size limit, strict base64. */
 export function loadImage(source: { path?: string; base64?: string }): Uint8Array {
-  if (source.base64) return new Uint8Array(Buffer.from(source.base64.replace(/^data:image\/\w+;base64,/, ''), 'base64'));
-  if (!source.path) throw new Error('Provide an image file path or base64 image data');
-  if (!fs.existsSync(source.path)) throw new Error(`Image not found: ${source.path}`);
-  return new Uint8Array(fs.readFileSync(source.path));
+  if (source.path && source.base64) throw new Error('RenderCheck: give either an image path or base64 image data, not both');
+  if (!source.path && !source.base64) throw new Error('RenderCheck: provide an image file path or base64 image data');
+  const r = source.base64 ? loadBase64(source.base64) : loadFile(source.path as string);
+  if (r.kind === 'bytes') return r.bytes;
+  if (r.kind === 'too_large') throw new Error(`RenderCheck: the image is larger than the ${MAX_FILE_BYTES / (1024 * 1024)} MiB limit`);
+  if (/ENOENT/.test(r.message) && source.path) throw new Error(`RenderCheck: Image not found: ${source.path}`);
+  throw new Error(`RenderCheck: ${r.message}`);
 }
 
 export async function runVerify(image: Uint8Array, expected: string, options: AssertionOptions = {}): Promise<VerifyResult> {
@@ -48,6 +54,7 @@ export async function runVerify(image: Uint8Array, expected: string, options: As
 }
 
 export async function runRead(image: Uint8Array, options: AssertionOptions = {}): Promise<ReadResult> {
+  validateOptions(options);
   const ocr = await recognize(image, { region: options.region, lang: options.lang, langPath: options.langPath });
   return {
     text: ocr.text.trim(),

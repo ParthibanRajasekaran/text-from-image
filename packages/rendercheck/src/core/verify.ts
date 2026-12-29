@@ -5,6 +5,7 @@
 import { analyzeWordContrast, type BBox } from './contrast';
 import { decodeImage } from './image';
 import { recognize } from './ocr';
+import { validateOptions } from './validate';
 import { highlightDiff, normalizeText, similarity } from './text';
 import type { AssertionOptions, FailureKind, OCRLine, OCRResult, OCRWord, Region, VerifyReport } from './types';
 
@@ -75,6 +76,7 @@ export function evaluateOcr(
 
 export async function verifyText({ image, expected, options = {}, domText }: VerifyInput): Promise<VerifyReport> {
   if (!expected || !expected.trim()) throw new Error('RenderCheck: the expected text cannot be empty');
+  validateOptions(options);
   const minConfidence = options.minConfidence ?? DEFAULT_MIN_CONFIDENCE;
   const ic = options.ignoreCase === true;
 
@@ -86,6 +88,7 @@ export async function verifyText({ image, expected, options = {}, domText }: Ver
 
   const report = (failure: FailureKind | undefined, message: string, extra: Partial<VerifyReport> = {}): VerifyReport => ({
     pass: !failure,
+    found: ev.found,
     failure,
     expected,
     read: ev.read,

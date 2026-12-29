@@ -17,14 +17,36 @@ import { expectedCurrency, expectedDate, explainCurrency, explainDate, ocrLangFo
 
 const isPage = (r: Page | Locator): r is Page => typeof (r as Page).goto === 'function';
 
+/** The report for an element that cannot be screenshotted (missing, hidden or zero size): nothing is shown. */
+const nothingShown = (expected: string): VerifyReport => ({
+  pass: false,
+  found: false,
+  failure: 'NOT_FOUND',
+  expected,
+  read: '',
+  confidence: 0,
+  similarity: 0,
+  message: `Expected to find text "[${expected}]" but the element could not be screenshotted (it is missing, hidden or has no size)`,
+  ocr: { text: '', words: [], lines: [], metrics: { durationMs: 0 } },
+});
+
 async function attempt(
   received: Page | Locator,
   expected: string,
-  options: AssertionOptions
+  options: AssertionOptions,
+  negated = false
 ): Promise<{ report: VerifyReport; shot: Uint8Array }> {
-  const shot = isPage(received)
-    ? await received.screenshot({ scale: 'css', animations: 'disabled', caret: 'hide', fullPage: options.fullPage })
-    : await received.screenshot({ scale: 'css', animations: 'disabled', caret: 'hide' });
+  // An absence check must not wait for Playwright's own 30 s screenshot timeout on an element that is gone.
+  const timeout = negated ? Math.max(500, Math.min(options.timeout ?? 5000, 5000)) : undefined;
+  let shot: Uint8Array;
+  try {
+    shot = isPage(received)
+      ? await received.screenshot({ scale: 'css', animations: 'disabled', caret: 'hide', fullPage: options.fullPage, ...(timeout ? { timeout } : {}) })
+      : await received.screenshot({ scale: 'css', animations: 'disabled', caret: 'hide', ...(timeout ? { timeout } : {}) });
+  } catch (e) {
+    if (negated) return { report: nothingShown(expected), shot: new Uint8Array() };
+    throw e;
+  }
 
   // DOM text only for a Locator, and only when asked for.
   const domText = !isPage(received) && options.dom !== false ? await received.innerText().catch(() => undefined) : undefined;
@@ -61,10 +83,13 @@ export async function toShowText(
   const site = callSite(new Error().stack); // where the test called the assertion
 
   // Like Playwright's own assertions, keep trying until the expectation holds or time is up.
-  let last = await attempt(received, expected, options);
-  while (last.report.pass !== wantPass && Date.now() < deadline) {
+  // For `.not` the question is only whether the text is shown: a low confidence, a low contrast or a DOM
+  // mismatch must not turn a visible text into a pass.
+  const shown = (r: VerifyReport) => (this.isNot ? r.found : r.pass);
+  let last = await attempt(received, expected, options, !!this.isNot);
+  while (shown(last.report) !== wantPass && Date.now() < deadline) {
     await sleep(Math.min(interval, Math.max(0, deadline - Date.now())));
-    last = await attempt(received, expected, options);
+    last = await attempt(received, expected, options, !!this.isNot);
   }
   const report = last.report;
 
@@ -88,14 +113,15 @@ export async function toShowText(
     }
   }
 
+  const passed = shown(report);
   const message = () =>
-    report.pass
+    passed
       ? `Expected NOT to find text "[${expected}]" but OCR read "[${report.read}]" (Confidence: ${Math.round(report.confidence)}%)`
       : report.message;
 
   return {
     name: 'toShowText',
-    pass: report.pass,
+    pass: passed,
     message,
     expected,
     actual: report.read,
