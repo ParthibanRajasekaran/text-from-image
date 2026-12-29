@@ -2,6 +2,10 @@
 
 Reference material for the RenderCheck repository. The SDK has its own docs in [`packages/rendercheck`](../packages/rendercheck/README.md), and the public documentation is at [getrendercheck.com/developers](https://getrendercheck.com/developers).
 
+## Product
+
+- [prd/PRD.md](./prd/PRD.md): product requirements, the feature inventory, the consistency findings and the gap register for engineers. Detailed assessments are in [prd/reports](./prd/reports).
+
 ## Architecture
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md): how the site, the browser OCR tool and the SDK fit together, and which test backs each privacy claim.
