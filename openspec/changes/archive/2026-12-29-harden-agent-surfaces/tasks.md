@@ -26,5 +26,5 @@ Package paths are under `packages/rendercheck`. Write the failing test for each 
 
 ## 6. Close
 
-- [ ] 6.1 `openspec validate harden-agent-surfaces --strict`, package and site tests, `npm run check:copy`, one pull request. Verify: all CI checks pass.
-- [ ] 6.2 After merge, deploy the site, archive the change, release the next patch with the maintainer's go-ahead.
+- [x] 6.1 `openspec validate harden-agent-surfaces --strict`, package and site tests, `npm run check:copy`, one pull request. Verify: all CI checks pass.
+- [x] 6.2 After merge, deploy the site, archive the change, release the next patch with the maintainer's go-ahead.
