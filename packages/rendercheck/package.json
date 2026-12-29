@@ -1,6 +1,6 @@
 {
   "name": "@rendercheck/sdk",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "mcpName": "io.github.ParthibanRajasekaran/rendercheck",
   "description": "Assert what users actually see: local, offline OCR assertions for Playwright and Cypress, plus an MCP server and an image-metadata provenance reader",
   "keywords": [
