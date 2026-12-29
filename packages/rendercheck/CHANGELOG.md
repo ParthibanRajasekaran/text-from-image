@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-29
+
 ### Fixed
 
 - `rendercheck read`, `verify` and the MCP tools `read_text` and `verify_text` no longer crash on an empty, truncated or non-image file: they exit with code 2 (CLI) or return an error result and keep serving (MCP). One validated loader now serves them, with a size limit, regular files only, strict base64 and data URLs that carry parameters such as `charset`.
