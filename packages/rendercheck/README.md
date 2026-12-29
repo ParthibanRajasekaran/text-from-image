@@ -470,6 +470,8 @@ steps:
     if: always()
 ```
 
+Replace `<ref>` with a release tag such as `rendercheck-v0.9.2` (every SDK release is tagged `rendercheck-vX.Y.Z`) or a full commit SHA. There is no moving `v1` tag, and a branch name is not a version.
+
 Records are off outside GitHub Actions unless you set `RENDERCHECK_REPORT_DIR` (set it to an empty string to
 switch them off there). A failure is recorded once, after the last retry, and a retry that passes removes it.
 GitHub annotations attach to source lines, not screen coordinates, so the region is written in the message and

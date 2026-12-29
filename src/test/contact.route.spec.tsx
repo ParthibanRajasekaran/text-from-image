@@ -114,7 +114,7 @@ describe('Contact Page', () => {
         <Contact />
       </BrowserRouter>
     );
-    const backLinks = screen.getAllByRole('link', { name: /back to ocr tool/i });
+    const backLinks = screen.getAllByRole('link', { name: /back to home/i });
     expect(backLinks.length).toBeGreaterThan(0);
   });
 
