@@ -23,4 +23,4 @@ Out of scope (separate changes): substring matching of amounts, contrast measure
 
 - `packages/rendercheck/src/core/{ocr,verify,image}.ts`, `src/cli/{run,index}.ts`, `src/mcp/server.ts`, `src/playwright/matcher.ts`, `src/provenance/load.ts` (data URL parameters), README and `STABILITY.md` wording on exit codes.
 - Tests: new `__tests__/core-verification.spec.ts` and traceability test; existing CLI and MCP tests updated where they assumed the old behaviour.
-- A patch release (0.9.2) after merge. No change to documented options or report shapes.
+- A patch release after merge (0.9.3). No change to documented options or report shapes.

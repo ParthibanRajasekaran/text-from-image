@@ -28,4 +28,4 @@ Paths are under `packages/rendercheck`. In every group, write the failing test f
 
 - [x] 6.1 Update the README and `STABILITY.md` exit-code wording and the changelog (Fixed). Verify: docs tests pass.
 - [ ] 6.2 Run `openspec validate harden-core-verification --strict`, the package tests and the site tests, then open one pull request. Verify: all CI checks pass.
-- [ ] 6.3 After merge, release 0.9.2 with the usual tag flow (user approval needed for the tag) and archive the change in its own pull request.
+- [ ] 6.3 After merge, release 0.9.3 with the usual tag flow (user approval needed for the tag) and archive the change in its own pull request.
