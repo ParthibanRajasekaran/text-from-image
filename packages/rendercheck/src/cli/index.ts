@@ -9,6 +9,7 @@ import { ALL_AGENTS, runInit, type Agent } from './init';
 import { OPTIONS } from './args';
 import { runProvenance } from './provenance';
 import { PROHIBITED_USES } from '../provenance/report';
+import { validateOptions } from '../core/validate';
 import type { Region } from '../core/types';
 
 const HELP = `rendercheck: check what a user can actually see in a screenshot. Local OCR, offline.
@@ -56,6 +57,13 @@ function version(): string {
   } catch {
     return '0.0.0';
   }
+}
+
+/** A decimal number, nothing else: no empty string, no hex, no trailing text. */
+function parseNumber(name: string, s: string | undefined): number | undefined {
+  if (s === undefined) return undefined;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s.trim())) throw new Error(`RenderCheck: --${name} must be a number (got "${s}")`);
+  return Number(s);
 }
 
 function parseRegion(s?: string): Region | undefined {
@@ -115,10 +123,16 @@ async function main(argv: string[]): Promise<number> {
   const options = {
     ignoreCase: values['ignore-case'],
     exact: values.exact,
-    minConfidence: values['min-confidence'] !== undefined ? Number(values['min-confidence']) : undefined,
-    minContrastRatio: values['min-contrast'] !== undefined ? Number(values['min-contrast']) : undefined,
+    minConfidence: parseNumber('min-confidence', values['min-confidence']),
+    minContrastRatio: parseNumber('min-contrast', values['min-contrast']),
     region: parseRegion(values.region),
   };
+  try {
+    validateOptions(options);
+  } catch (e) {
+    // the library names options in camelCase; on the command line they are flags
+    throw new Error((e as Error).message.replace('minConfidence', '--min-confidence').replace('minContrastRatio', '--min-contrast'));
+  }
   const image = loadImage({ path: file });
   const t0 = Date.now();
 
@@ -137,15 +151,24 @@ async function main(argv: string[]): Promise<number> {
   return r.pass ? 0 : 1;
 }
 
+/** Waits until everything already written to a stream has been handed to the pipe or file. */
+const flush = (stream: NodeJS.WriteStream) => new Promise<void>((resolve) => stream.write('', () => resolve()));
+
+async function finish(code: number): Promise<never> {
+  await shutdown().catch(() => {});
+  // process.exit() ends the process at once, and a write to a pipe is asynchronous, so a large
+  // report would be cut at the pipe buffer size. Let both streams drain first.
+  await Promise.all([flush(process.stdout), flush(process.stderr)]);
+  process.exit(code);
+}
+
 main(process.argv.slice(2)).then(
   async (code) => {
     if (code === -1) return;
-    await shutdown();
-    process.exit(code);
+    await finish(code);
   },
   async (e) => {
     console.error(`rendercheck: ${(e as Error).message}`);
-    await shutdown().catch(() => {});
-    process.exit(2);
+    await finish(2);
   }
 );

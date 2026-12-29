@@ -66,6 +66,8 @@ export type FailureKind =
 
 export interface VerifyReport {
   pass: boolean;
+  /** True when OCR found the expected text, before the confidence, contrast and DOM checks. */
+  found: boolean;
   failure?: FailureKind;
   expected: string;
   /** What OCR read: the closest line, or all the text if nothing was close. */
