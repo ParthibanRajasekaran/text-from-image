@@ -183,6 +183,9 @@ basis to accuse, penalise, delist, publish or clear anyone or any image." Exit c
 not that the image passed any check; `2` means the file or arguments were unusable; `1` appears only with
 `--fail-on ai-claim`.
 
+[`examples/provenance-gate.yml`](examples/provenance-gate.yml) is a GitHub Actions workflow that runs this check on a
+pull request.
+
 **What it does not do.** It does not validate C2PA signatures or certificates (a manifest is reported as "Manifest
 present, signature not validated."), read EXIF, analyse pixels, or handle screenshots of AI images. Metadata text from
 the file is untrusted: it appears only inside `untrusted_data`, with hidden characters replaced and lengths capped,
