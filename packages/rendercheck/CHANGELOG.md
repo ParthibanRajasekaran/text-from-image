@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `rendercheck read`, `verify` and the MCP tools `read_text` and `verify_text` no longer crash on an empty, truncated or non-image file: they exit with code 2 (CLI) or return an error result and keep serving (MCP). One validated loader now serves them, with a size limit, regular files only, strict base64 and data URLs that carry parameters such as `charset`.
+- Numeric options are validated. `--min-confidence abc`, `--min-contrast 4,5` or an out-of-range value exits with code 2 instead of silently turning the check off, and the library throws.
+- A `region` is clamped to the image, and a region fully outside it is an error that gives the image size.
+- `.not.toShowText` now passes only when the text is not on screen. Before, text that was shown but below `minConfidence` or `minContrastRatio`, or that failed the DOM check, made the negative assertion pass. A missing or hidden element no longer waits for the test timeout.
+- A language that has no data in `langPath` is an error that names the language and the folder, not a process crash.
+- Output larger than 64 KiB is no longer cut off when standard output is a pipe.
+
 ## [0.9.2] - 2026-12-28
 
 ### Fixed

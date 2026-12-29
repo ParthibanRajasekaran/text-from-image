@@ -117,7 +117,7 @@ npx @rendercheck/sdk verify screenshot.png --expect "Total: $14.00" --min-contra
 npx @rendercheck/sdk read screenshot.png --json
 ```
 
-Exit code `0` means pass, `1` the assertion failed, `2` an error. `--json` prints `{ pass, failure, read, confidence, box, message }`.
+Exit code `0` means pass, `1` the assertion failed, `2` an error. An error is a file that is empty, damaged, not a PNG or JPEG or not a regular file, an option that is not a number in range (`--min-confidence` 0 to 100, `--min-contrast` 1 to 21), or a `--region` that lies outside the image. These never end in a stack trace, and the MCP server returns an error result and keeps running. `--json` prints `{ pass, failure, read, confidence, box, message }`.
 
 ### MCP server
 
