@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { shutdown, verifyText } from '../src/core';
@@ -117,7 +117,7 @@ describe('options', () => {
     for (const bad of [['--min-confidence', 'abc'], ['--min-contrast', '4,5'], ['--min-confidence', '500'], ['--min-contrast', '0'], ['--min-confidence', '']]) {
       const r = cli(['verify', fxPath('total-usd'), '--expect', 'Total: $14.00', ...bad]);
       expect(r.status, bad.join(' ')).toBe(2);
-      expect(r.stderr).toContain(bad[0].replace(/^--/, '--'));
+      expect(r.stderr).toContain(bad[0]);
     }
   }, 240_000);
 
@@ -176,17 +176,30 @@ describe('language data', () => {
 });
 
 describe('output', () => {
-  it('core-verification: Large output through a pipe', () => {
+  it('core-verification: Large output through a pipe', async () => {
     // many generator chunks give a long report, so stdout has to be a real pipe to see the cut
     const big = path.join(dir, 'big.png');
     fs.writeFileSync(big, simplePng({ before: Array.from({ length: 3000 }, (_, i) => textChunk(i % 2 ? 'prompt' : `workflow${i}`, comfyPrompt())) }));
-    const cmd = `${JSON.stringify(command[0])} ${JSON.stringify(command[1])} provenance ${JSON.stringify(big)} --json | wc -c`;
-    const out = spawnSync('sh', ['-c', cmd], { encoding: 'utf8', env: { ...process.env, RENDERCHECK_NO_USAGE_LOG: '1' }, timeout: 120_000 });
-    const piped = Number(out.stdout.trim());
+    const env = { ...process.env, RENDERCHECK_NO_USAGE_LOG: '1' };
+    // Direct to a file, nothing can be cut: this is the size the report really has.
     const file = path.join(dir, 'out.json');
-    spawnSync('sh', ['-c', `${JSON.stringify(command[0])} ${JSON.stringify(command[1])} provenance ${JSON.stringify(big)} --json > ${JSON.stringify(file)}`], { env: { ...process.env, RENDERCHECK_NO_USAGE_LOG: '1' }, timeout: 120_000 });
+    const fd = fs.openSync(file, 'w');
+    spawnSync(command[0], [command[1], 'provenance', big, '--json'], { env, timeout: 120_000, stdio: ['ignore', fd, 'ignore'] });
+    fs.closeSync(fd);
     const direct = fs.statSync(file).size;
     expect(direct).toBeGreaterThan(65_536);
+
+    // Through a real pipe whose reader is slow to start. A process that ends right after writing
+    // leaves everything beyond the pipe buffer behind; one that drains waits for the reader.
+    const piped = await new Promise<number>((resolve, reject) => {
+      const child = spawn(command[0], [command[1], 'provenance', big, '--json'], { env, stdio: ['ignore', 'pipe', 'ignore'] });
+      let n = 0;
+      child.stdout.pause();
+      child.on('error', reject);
+      child.stdout.on('data', (d: Buffer) => (n += d.length));
+      child.on('close', () => resolve(n));
+      setTimeout(() => child.stdout.resume(), 1500);
+    });
     expect(piped).toBe(direct);
   }, 240_000);
 });
