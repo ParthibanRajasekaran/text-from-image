@@ -17,9 +17,9 @@ export default function Contact() {
   const canonicalAbsolute = new URL('/contact', SITE_URL).toString();
 
   useSEO({
-    title: 'Contact TextFromImage: Bug Reports & Feature Requests',
+    title: 'Contact RenderCheck: bug reports and questions',
     description:
-      'Found a bug? Have a feature request? Multiple ways to reach the TextFromImage team. We usually reply within 2 business days.',
+      'Report a bug or ask a question about RenderCheck. Open a GitHub issue for bugs and ideas, or email for anything private. Replies are best effort.',
     canonical: canonicalAbsolute,
   });
 
@@ -35,16 +35,16 @@ export default function Contact() {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
-    name: 'Contact TextFromImage',
+    name: 'Contact RenderCheck',
     url: canonicalAbsolute,
     mainEntity: {
       '@type': 'Organization',
-      name: 'TextFromImage',
+      name: 'RenderCheck',
       url: SITE_URL,
       contactPoint: {
         '@type': 'ContactPoint',
         telephone: '',
-        contactType: 'Customer Support',
+        contactType: 'Technical Support',
         email: CONTACT_EMAIL,
       },
       sameAs: [
@@ -101,14 +101,14 @@ export default function Contact() {
                         Contact Us
                       </h1>
                       <p className="text-lg text-muted-foreground max-w-2xl">
-                        Found a bug? Have a feature request? Want to say hi? We're here to help. Usually reply within 2 business days.
+                        Found a bug or have a question? Open an issue on GitHub or send an email. RenderCheck is maintained by one person, so replies are best effort and no response time is promised.
                       </p>
                     </section>
 
                     {/* Privacy notice */}
                     <section className="p-4 rounded-lg bg-accent/5 border border-accent/20">
                       <p className="text-small text-foreground/90">
-                        <strong>Privacy note:</strong> TextFromImage processes images entirely in your browser, we never store or access them on our servers. When you contact us, we only receive the information you explicitly send.
+                        <strong>Privacy note:</strong> RenderCheck reads images on your own machine and never receives them. When you contact us, we only receive the information you explicitly send.
                       </p>
                     </section>
 
@@ -240,7 +240,7 @@ export default function Contact() {
                         <div className="p-4 rounded-lg bg-accent/5 border border-accent/20">
                           <h3 className="font-semibold text-foreground mb-2">Privacy & DMCA</h3>
                           <p className="text-small text-foreground/80 mb-3">
-                            Have privacy concerns or DMCA requests? Email {CONTACT_EMAIL}. We prioritize these within 24 hours.
+                            Have privacy concerns or DMCA requests? Email {CONTACT_EMAIL}. Replies are best effort. Security vulnerabilities go through the Security page, which says how they are handled.
                           </p>
                         </div>
                       </div>
@@ -262,7 +262,7 @@ export default function Contact() {
                           to="/"
                           className="inline-flex items-center justify-center px-6 py-3 border border-accent/50 text-accent font-semibold rounded-lg hover:bg-accent/10 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-background"
                         >
-                          Back to OCR Tool
+                          Back to home
                         </Link>
                       </div>
                     </section>
@@ -297,7 +297,7 @@ export default function Contact() {
                   className="inline-flex items-center gap-2 text-small text-muted-foreground hover:text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded px-2 py-1"
                 >
                   <span aria-hidden="true">←</span>
-                  <span>Back to OCR Tool</span>
+                  <span>Back to home</span>
                 </Link>
               </div>
             </div>
