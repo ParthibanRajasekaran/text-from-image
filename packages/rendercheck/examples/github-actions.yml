@@ -25,7 +25,8 @@ jobs:
         working-directory: packages/rendercheck
       # Annotates the pull request with what was on screen and where, and uploads the screenshots with
       # the failing text outlined. `if: always()` so it runs after a failed test step.
-      - uses: ParthibanRajasekaran/rendercheck/packages/rendercheck/action@foundation/phase-1
+      # Pin a release tag (this repository tags each SDK release as rendercheck-vX.Y.Z) or a full commit SHA.
+      - uses: ParthibanRajasekaran/rendercheck/packages/rendercheck/action@rendercheck-v0.9.2
         if: always()
         with:
           report-dir: packages/rendercheck/rendercheck-report
