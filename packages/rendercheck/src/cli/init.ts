@@ -30,14 +30,18 @@ After you change UI, the DOM and the unit tests do not prove the user can read t
 Use \`read_text\` to see what rendered when you do not know what to expect. No MCP? Run \`npx @rendercheck/sdk verify <image> --expect "<text>" --json\` (exit 0 pass, 1 fail, 2 error).
 It runs locally and offline; screenshots never leave the machine.`;
 
+const BLOCK = new RegExp(`${START}(?:(?!${START})[\\s\\S])*?${END}`);
+
 const block = (body: string) => `${START}\n${body}\n${END}`;
 
 function withBlock(existing: string | undefined, body: string): string {
   const b = block(body);
   if (existing === undefined) return b + '\n';
-  const s = existing.indexOf(START);
-  const e = existing.indexOf(END);
-  if (s !== -1 && e > s) return existing.slice(0, s) + b + existing.slice(e + END.length);
+  // Our block is a start marker, then text with no other start marker, then an end marker. A stray start
+  // marker earlier in the file is never part of the match, so the text after it is kept; a stray end
+  // marker with no start in front of it is not an anchor either.
+  const m = BLOCK.exec(existing);
+  if (m) return existing.slice(0, m.index) + b + existing.slice(m.index + m[0].length);
   return existing.replace(/\s*$/, '') + (existing.trim() ? '\n\n' : '') + b + '\n';
 }
 
@@ -74,7 +78,11 @@ function mcpJson(file: string, key: 'mcpServers' | 'servers', entry: object, dry
       return { file, action: 'skipped', note: 'existing file is not valid JSON (comments?); add the "rendercheck" server by hand' };
     }
   }
-  const servers = { ...((root[key] as Record<string, unknown>) ?? {}), rendercheck: entry };
+  const current = root[key];
+  if (current !== undefined && (current === null || typeof current !== 'object' || Array.isArray(current))) {
+    return { file, action: 'skipped', note: `"${key}" is not an object; add the "rendercheck" server by hand (command npx, args -y @rendercheck/sdk mcp)` };
+  }
+  const servers = { ...((current as Record<string, unknown> | undefined) ?? {}), rendercheck: entry };
   const next = JSON.stringify({ ...root, [key]: servers }, null, 2) + '\n';
   return writeText(file, next, prev, dry);
 }

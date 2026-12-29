@@ -168,7 +168,8 @@ main(process.argv.slice(2)).then(
     await finish(code);
   },
   async (e) => {
-    console.error(`rendercheck: ${(e as Error).message}`);
+    // library errors carry their own `RenderCheck:` prefix; the command line adds one prefix, not two
+    console.error(`rendercheck: ${(e as Error).message.replace(/^RenderCheck:\s*/, '')}`);
     await finish(2);
   }
 );

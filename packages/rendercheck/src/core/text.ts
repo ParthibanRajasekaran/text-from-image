@@ -11,30 +11,62 @@ export function normalizeText(s: string, ignoreCase = true): string {
 
 type Op = 'eq' | 'sub' | 'del' | 'ins';
 
-/** Levenshtein edit script from `a` to `b`. */
+/** The exact character diff is only computed when its table fits in this many cells (about 16 MB). */
+const MAX_DIFF_CELLS = 4_000_000;
+
+/**
+ * Levenshtein edit script from `a` to `b`. When the exact table would be too large, the common start and
+ * end are matched first, which is all most real mismatches need. If what is left is still too large, the
+ * middle is reported as one block replacement, which is an upper bound on the distance and an approximate diff.
+ * The verdict of an assertion never depends on this function.
+ */
 function editScript(a: string, b: string): Op[] {
+  // Small inputs get the exact diff of the whole strings, with the alignment the display has always used.
+  if ((a.length + 1) * (b.length + 1) <= MAX_DIFF_CELLS) return middleScript(a, b);
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  let endA = a.length;
+  let endB = b.length;
+  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
+    endA--;
+    endB--;
+  }
+  const head: Op[] = Array(start).fill('eq');
+  const tail: Op[] = Array(a.length - endA).fill('eq');
+  return [...head, ...middleScript(a.slice(start, endA), b.slice(start, endB)), ...tail];
+}
+
+function middleScript(a: string, b: string): Op[] {
   const n = a.length;
   const m = b.length;
-  const dp: number[][] = Array.from({ length: n + 1 }, (_, i) => [i, ...Array(m).fill(0)]);
-  for (let j = 0; j <= m; j++) dp[0][j] = j;
+  if (n === 0) return Array(m).fill('ins');
+  if (m === 0) return Array(n).fill('del');
+  if ((n + 1) * (m + 1) > MAX_DIFF_CELLS) {
+    const common = Math.min(n, m);
+    return [...Array(common).fill('sub'), ...Array(n - common).fill('del'), ...Array(m - common).fill('ins')];
+  }
+  const w = m + 1;
+  const dp = new Uint32Array((n + 1) * w);
+  for (let j = 0; j <= m; j++) dp[j] = j;
   for (let i = 1; i <= n; i++) {
+    dp[i * w] = i;
     for (let j = 1; j <= m; j++) {
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      dp[i * w + j] = Math.min(dp[(i - 1) * w + j] + 1, dp[i * w + j - 1] + 1, dp[(i - 1) * w + j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     }
   }
   const ops: Op[] = [];
   let i = n;
   let j = m;
   while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && dp[i * w + j] === dp[(i - 1) * w + j - 1]) {
       ops.push('eq');
       i--;
       j--;
-    } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+    } else if (i > 0 && j > 0 && dp[i * w + j] === dp[(i - 1) * w + j - 1] + 1) {
       ops.push('sub');
       i--;
       j--;
-    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+    } else if (i > 0 && dp[i * w + j] === dp[(i - 1) * w + j] + 1) {
       ops.push('del');
       i--;
     } else {

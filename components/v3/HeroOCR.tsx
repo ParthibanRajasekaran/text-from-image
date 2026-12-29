@@ -187,7 +187,7 @@ export function HeroOCR({ customHeading, customSubheading }: HeroOCRProps = {}) 
                   transition={{ duration: 0.4, delay: 0.2 + idx * 0.1 }}
                 >
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary flex items-center justify-center mb-3 shadow-elevation-2">
-                    <span className="text-2xl sm:text-3xl font-bold text-white">{step.num}</span>
+                    <span className="text-2xl sm:text-3xl font-bold text-primary-foreground">{step.num}</span>
                   </div>
                   <p className="text-sm sm:text-base font-semibold text-foreground">{step.label}</p>
                 </motion.div>

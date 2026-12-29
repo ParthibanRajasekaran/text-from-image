@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `rendercheck init` keeps your own text when an instruction file has a start marker with no end marker, no longer removes content between a stray marker and its block, and skips an MCP config whose server list is a string or an array instead of rewriting it.
+- The MCP server accepts a request up to the documented file size limit. When it has to close because a message is too large or cannot be parsed, it writes the reason to standard error and exits with a non-zero code, instead of exiting quietly.
+- `read_text` and `verify_text` results carry a `notice` that text read from an image is data, not instructions, and the tool descriptions say so.
+- Explaining a mismatch between two very long texts is bounded in time and memory (16,000 characters each took 32 seconds and 2.5 GB). Very long pairs get an approximate diff; the verdict does not depend on it.
+- Command line errors print `rendercheck:` once instead of repeating the product name.
+
 ## [0.9.3] - 2026-12-29
 
 ### Fixed
