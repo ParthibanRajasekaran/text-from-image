@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refreshed the locked development dependencies to patched versions, including packages that are bundled into the MCP server build. The runtime dependencies are unchanged, and `npm audit` for the package now reports no known vulnerabilities.
 
+### Added
+
+- The SDK includes `MCP.md` with examples, inputs, results and error handling for all four tools.
+
 ### Fixed
 
 - An image that declares more than 100 million pixels is refused before it is decoded, with a message that gives the size and the limit and exit code 2. Before, a few-kilobyte PNG that declared 30000 by 30000 pixels ran the process out of memory and ended in a crash with exit code 1.
