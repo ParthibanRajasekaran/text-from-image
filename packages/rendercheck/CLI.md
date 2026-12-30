@@ -272,7 +272,7 @@ Example MCP client configuration:
 
 ## `rendercheck init`
 
-Add a short RenderCheck instruction block and MCP server configuration for AI coding agents in the current working directory. Re-running is safe: only the content between `<!-- rendercheck:start -->` and `<!-- rendercheck:end -->` is updated, existing MCP servers are preserved, and invalid JSON files are skipped without overwriting.
+Add a short RenderCheck instruction block and MCP server configuration for AI coding agents in the current working directory. For Markdown instruction files (`CLAUDE.md`, `AGENTS.md`, and `.github/copilot-instructions.md`), re-running updates only the matched `<!-- rendercheck:start -->` ... `<!-- rendercheck:end -->` block, preserving surrounding content and stray markers outside a valid pair. For MCP JSON files, existing server entries are preserved, and files that are invalid JSON or have a non-object `mcpServers`/`servers` value are skipped without overwriting. **Exception:** for `cursor` (included in the default run), `.cursor/rules/rendercheck.mdc` does not use marker comments and is overwritten in full when `init` is rerun, discarding any manual edits to that file.
 
 ```bash
 rendercheck init [--agents claude,agents,cursor,copilot] [--dry-run] [--json]
@@ -292,12 +292,12 @@ rendercheck init [--agents claude,agents,cursor,copilot] [--dry-run] [--json]
 | --- | --- |
 | `claude` | `CLAUDE.md`, `.mcp.json` |
 | `agents` | `AGENTS.md` |
-| `cursor` | `.cursor/rules/rendercheck.mdc`, `.cursor/mcp.json` |
+| `cursor` | `.cursor/rules/rendercheck.mdc` (overwritten on rerun), `.cursor/mcp.json` |
 | `copilot` | `.github/copilot-instructions.md`, `.vscode/mcp.json` |
 
 ### Exit codes
 
-- `0`: Completed (including when a malformed JSON file is reported as `skipped`).
+- `0`: Completed (including when a malformed JSON file or non-object `mcpServers`/`servers` entry is reported as `skipped`).
 - `2`: Unknown agent name or unexpected error.
 
 ### Examples
