@@ -18,6 +18,28 @@ function specFiles(dir: string): string[] {
   });
 }
 
+const REFRESH_KEYS = [
+  'State card is current',
+  'Retired hosted API card is gone',
+  'Compatibility statement matches the package',
+  'Developers links the references',
+  'Exit codes are documented',
+  'Agents are told OCR text is untrusted',
+  'Usage log matches behaviour',
+  'Provenance links the schemas and policy',
+  'Product page covers the shipped surfaces',
+  'About lists provenance',
+  'llms.txt versions are current',
+].map((n) => `site-content-accuracy: ${n}`);
+
+describe('traceability: the scenarios of refresh-site-for-0-9', () => {
+  it('has a named test for each of its scenarios', () => {
+    const own = path.join(__dirname, 'siteContentAccuracyTraceability.spec.ts');
+    const files = [...specFiles(path.join(repoRoot, 'src')), ...specFiles(path.join(repoRoot, 'e2e'))].filter((f) => f !== own);
+    expect(uncovered(REFRESH_KEYS, files.map((f) => fs.readFileSync(f, 'utf8')))).toEqual([]);
+  });
+});
+
 describe('traceability: the scenarios of correct-site-claims', () => {
   const keys = changeScenarioKeys(repoRoot, 'correct-site-claims');
 

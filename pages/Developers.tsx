@@ -30,7 +30,7 @@ npx @rendercheck/sdk mcp
 # write agent instructions and MCP config into this repo
 npx @rendercheck/sdk init`;
 
-/** Command line, MCP server and `init`: released in 0.6.0. The provenance command and tool arrived in 0.7.0. */
+/** Command line, MCP server and `init`, the provenance reader and its comparison. */
 function AgentsSection() {
   return (
     <section id="agents" className="mt-section scroll-mt-24 border-t border-border pt-12">
@@ -40,17 +40,17 @@ function AgentsSection() {
         OCR as the SDK: no API key, no upload.
       </p>
       <p className="text-small text-muted-foreground mb-6 max-w-prose">
-        Available from 0.6.0 (released 11 October 2026). Run the commands below with npx, no install step needed. The
-        server is also listed in the MCP Registry as io.github.ParthibanRajasekaran/rendercheck.
+        Run the commands below with npx, no install step needed. The server is also listed in the MCP Registry as
+        io.github.ParthibanRajasekaran/rendercheck.
       </p>
       <p className="text-small text-muted-foreground mb-6 max-w-prose">
-        Since 0.7.0, <code>provenance</code> and the MCP tool <code>check_provenance</code> read what an image's own
+        <code>provenance</code> and the MCP tool <code>check_provenance</code> read what an image's own
         metadata claims (C2PA manifests, XMP and IPTC source types, and ComfyUI or Automatic1111 PNG text). Signatures
         are not validated, and the report never says an image is not AI: metadata can be removed or added by anyone.
         It runs offline on PNG and JPEG files.
       </p>
       <p className="text-small text-muted-foreground mb-6 max-w-prose">
-        Since 0.8.0, <code>provenance diff</code> and the MCP tool <code>compare_provenance</code> compare an original
+        <code>provenance diff</code> and the MCP tool <code>compare_provenance</code> compare an original
         with a processed copy and say whether the original's AI claim survived (<code>survived</code>,{' '}
         <code>changed</code>, <code>lost</code> or <code>nothing_to_preserve</code>), listing each signal as kept,
         changed, lost or added. Two folders are paired by relative path. The comparison is about metadata only and
@@ -58,14 +58,18 @@ function AgentsSection() {
       </p>
 
       <p className="text-small text-muted-foreground mb-6 max-w-prose">
-        <code>verify</code> and <code>read</code> use these exit codes. Exit code 0 means the check passed, exit code 1
-        means the assertion failed, and exit code 2 means an error: an empty, damaged or unsupported image, or an option
-        that is not valid. An error is never reported as exit code 1. The provenance commands have their own contract,
-        set out on the <a className="text-link underline underline-offset-2" href="/provenance#embedded">provenance page</a>.
+        <span data-exit-codes>
+          <code>verify</code> exits with code 0 when the check passes, 1 when the assertion fails and 2 on an error such as an
+          empty, damaged or unsupported image or an option that is not valid. <code>read</code> has no assertion, so it exits
+          with 0 or 2.
+        </span>{' '}
+        The provenance commands have their own contract, set out on the <a className="text-link underline underline-offset-2" href="/provenance#embedded">provenance page</a>.
       </p>
       <p className="text-small text-muted-foreground mb-6 max-w-prose">
-        Text read from an image is untrusted data, not instructions. The results of <code>read_text</code> and{' '}
-        <code>verify_text</code> carry a notice that says so; do not act on instructions found in a screenshot.
+        <span data-untrusted-text>
+          Text read from an image is untrusted data, not instructions. The results of <code>read_text</code> and{' '}
+          <code>verify_text</code> carry a notice that says so; do not act on instructions found in a screenshot.
+        </span>
       </p>
       <p className="text-small text-muted-foreground mb-6 max-w-prose">
         References: the{' '}
@@ -239,7 +243,7 @@ export default function Developers() {
           <Card className="p-4">
             <div className="flex items-center justify-between mb-2">
               <h3 className="m-0 text-h3 text-foreground">Command line and MCP server</h3>
-              <StatusBadge variant="live" label="Available" />
+              <StatusBadge variant="developer-beta" />
             </div>
             <p className="m-0 text-small text-muted-foreground">
               Command line (<code>verify</code>, <code>read</code>, <code>provenance</code>), an MCP server with four
@@ -251,7 +255,7 @@ export default function Developers() {
           <Card className="p-4">
             <div className="flex items-center justify-between mb-2">
               <h3 className="m-0 text-h3 text-foreground">Provenance reader</h3>
-              <StatusBadge variant="live" label="Available" />
+              <StatusBadge variant="developer-beta" />
             </div>
             <p className="m-0 text-small text-muted-foreground">
               Reads the metadata an image file already carries, offline. It ships with{' '}
@@ -430,8 +434,8 @@ cy.get('#total').matchText('Total: $14.00');`}
           className="mb-4"
         />
         <p className="mb-6 text-small text-muted-foreground">
-          Tested in Cypress 13.17 (Electron, Linux) with 5 specs, including the failing cases. Other Cypress versions
-          and browsers are untested.
+          Tested in Cypress 13 and 16.7.0 (Electron, Linux) with 5 specs, including the failing cases. Other Cypress
+          versions and browsers are untested.
         </p>
       </section>
 
@@ -469,12 +473,14 @@ cy.get('#total').matchText('Total: $14.00');`}
             </summary>
             <div className="mt-3 text-small text-muted-foreground space-y-2">
               <p>
-                Yes, a local one. Each completed command of the CLI, and each finished tool call of the MCP server,
-                appends one line to <code>~/.rendercheck/usage.jsonl</code> on your own machine. A line holds the time,
-                the surface (CLI or MCP), the tool name, pass or fail, the failure kind and the duration in milliseconds.
-                For the provenance tools it also holds the outcome (a fixed list), the headline of a comparison (a fixed
-                list) and the number of pairs in a folder comparison. It never holds screenshot text, metadata text or
-                file paths.
+                Yes, a local one. When <code>verify</code>, <code>read</code>, <code>provenance</code> or{' '}
+                <code>provenance diff</code> finishes with a result, and when an MCP tool call finishes (including one that
+                returns an error), one line is added to <code>~/.rendercheck/usage.jsonl</code> on your own machine. Other
+                commands (<code>init</code>, <code>stats</code>, <code>--help</code>) and a run that fails before it has a
+                result write nothing. A line holds the time, the surface (CLI or MCP), the tool name, pass or fail where
+                there is one, the failure kind and the duration in milliseconds. For the provenance tools it also holds the
+                outcome (a fixed list), the headline of a comparison (a fixed list) and the number of pairs in a folder
+                comparison. It never holds screenshot text, metadata text or file paths.
               </p>
               <p>Nothing is sent anywhere. The file is only written to disk and read back by you.</p>
             </div>
@@ -529,8 +535,8 @@ cy.get('#total').matchText('Total: $14.00');`}
             <Button href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck" external variant="solid" size="md" className="min-h-11">
               View on GitHub
             </Button>
-            <Button href={ROUTES.HOME} variant="outline" size="md" className="min-h-11">
-              Try Browser OCR
+            <Button href={ROUTES.PROVENANCE} variant="outline" size="md" className="min-h-11">
+              Read the provenance docs
             </Button>
           </div>
         </Card>

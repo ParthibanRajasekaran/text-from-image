@@ -57,11 +57,13 @@ describe('Developers page', () => {
 
   it('site-content-accuracy: Compatibility statement matches the package', async () => {
     expect(read('packages/rendercheck/README.md')).toMatch(/Cypress 13 and 16\.7\.0/);
+    // the versions CI really runs
+    expect(read('.github/workflows/quality.yml')).toMatch(/cypress@16\.7\.0/);
     for (const route of ['/developers', '/cypress-ocr-testing']) {
       const { text } = await page(route);
       expect(text, route).toMatch(/Cypress 13 and 16\.7\.0/);
       expect(text, route).toMatch(/Electron/);
-      expect(text, route).not.toMatch(/Cypress 13 only/);
+      expect(text, route).not.toMatch(/Cypress 13 only|13\.17/);
     }
   }, 60_000);
 
@@ -70,40 +72,70 @@ describe('Developers page', () => {
     expect(hrefs.some((h) => /packages\/rendercheck\/CLI\.md$/.test(h))).toBe(true);
     expect(hrefs.some((h) => /packages\/rendercheck\/STABILITY\.md$/.test(h))).toBe(true);
     expect(hrefs.some((h) => /packages\/rendercheck\/schemas\/?$/.test(h))).toBe(true);
-    expect(fs.existsSync(path.join(root, 'packages/rendercheck/CLI.md'))).toBe(true);
+    for (const f of ['packages/rendercheck/CLI.md', 'packages/rendercheck/STABILITY.md', 'packages/rendercheck/schemas']) expect(fs.existsSync(path.join(root, f)), f).toBe(true);
   }, 60_000);
 
   it('site-content-accuracy: Exit codes are documented', async () => {
-    const { section, flat } = await page('/developers');
-    const t = flat(section('agents') as HTMLElement);
-    expect(t).toMatch(/exit code 0/i);
-    expect(t).toMatch(/\b1\b[^.]{0,80}(assertion|fail)/i);
-    expect(t).toMatch(/exit code 2|\b2\b[^.]{0,60}error/i);
+    const { main, flat } = await page('/developers');
+    const el = main.querySelector('[data-exit-codes]') as HTMLElement;
+    expect(el).toBeTruthy();
+    const t = flat(el);
+    expect(t).toMatch(/verify[^.]*exits with code 0[^.]*1 when the assertion fails[^.]*2 on an error/i);
+    expect(t).toMatch(/read[^.]*exits with 0 or 2/i);
+    // the package agrees: the read branch returns 0 and everything else is an error (exit 2), never 1
+    const cli = read('packages/rendercheck/src/cli/index.ts');
+    const readBranch = cli.slice(cli.indexOf("if (cmd === 'read')"), cli.indexOf("if (!values.expect)"));
+    expect(readBranch).toMatch(/return 0;/);
+    expect(readBranch).not.toMatch(/return 1;/);
   }, 60_000);
 
   it('site-content-accuracy: Agents are told OCR text is untrusted', async () => {
-    const { section, flat } = await page('/developers');
-    expect(flat(section('agents') as HTMLElement)).toMatch(/untrusted|data, not instructions/i);
+    const { main, flat } = await page('/developers');
+    const el = main.querySelector('[data-untrusted-text]') as HTMLElement;
+    expect(el).toBeTruthy();
+    const t = flat(el);
+    expect(t).toMatch(/untrusted data, not instructions/i);
+    expect(t).toContain('read_text');
+    expect(t).toContain('verify_text');
+    // the claim is backed by the server: both results carry the notice
+    const server = read('packages/rendercheck/src/mcp/server.ts');
+    expect(server).toMatch(/untrusted data, not instructions/i);
+    expect((server.match(/notice: UNTRUSTED_TEXT_NOTICE/g) ?? []).length).toBe(2);
   }, 60_000);
 });
 
 describe('usage log text', () => {
   it('site-content-accuracy: Usage log matches behaviour', async () => {
     const usage = read('packages/rendercheck/src/cli/usage.ts');
-    const fields = [...usage.slice(usage.indexOf('interface UsageEvent'), usage.indexOf('}', usage.indexOf('interface UsageEvent'))).matchAll(/^\s+(\w+)\??:/gm)].map((m) => m[1]);
-    expect(fields).toEqual(expect.arrayContaining(['surface', 'tool', 'outcome', 'headline', 'pairs', 'ms']));
+    const start = usage.indexOf('interface UsageEvent');
+    const fields = [...usage.slice(start, usage.indexOf('\n}', start)).matchAll(/^\s+(\w+)\??:/gm)].map((m) => m[1]);
+    expect(fields.sort()).toEqual(['failure', 'headline', 'ms', 'outcome', 'pairs', 'pass', 'surface', 't', 'tool']);
+    // what each field is called on the page
+    const words: Record<string, RegExp> = { t: /the time/i, surface: /surface|command line or\s+MCP/i, tool: /tool name/i, pass: /pass or fail/i, failure: /failure (kind|type)/i, outcome: /outcome/i, headline: /headline/i, pairs: /pairs/i, ms: /duration/i };
     for (const route of ['/developers', '/security']) {
       const { text } = await page(route);
       const i = text.indexOf('usage.jsonl');
       expect(i, route).toBeGreaterThan(-1);
-      const around = text.slice(Math.max(0, i - 400), i + 900);
-      expect(around, route).toMatch(/outcome/i);
-      expect(around, route).toMatch(/headline/i);
-      expect(around, route).toMatch(/pairs?/i);
-      expect(around, route).not.toMatch(/\bEach run\b|\bevery run\b/i);
-      expect(around, route).toMatch(/completed/i);
+      const around = text.slice(Math.max(0, i - 500), i + 1200);
+      for (const f of fields) expect(around, `${route} names the ${f} field`).toMatch(words[f]);
+      expect(around, route).toMatch(/init/);
+      expect(around, route).toMatch(/write nothing/i);
+      expect(around, route).toMatch(/no file path|file paths/i);
+      expect(around, route).not.toMatch(/\bEach (completed )?(run|command)\b|\bevery run\b/i);
     }
+    // and the source agrees: only these call sites log, none of them init, stats or help
+    const cli = read('packages/rendercheck/src/cli/index.ts');
+    const initBlock = cli.slice(cli.indexOf("cmd === 'init'"), cli.indexOf("cmd === 'provenance'"));
+    expect(initBlock).not.toMatch(/logUsage/);
   }, 60_000);
+
+  it('site-content-accuracy: Pages do not type release versions by hand', async () => {
+    for (const route of ['/developers', '/security', '/rendercheck', '/about']) {
+      const { text } = await page(route);
+      const found = [...text.matchAll(/\b0\.\d+\.\d+\b/g)].map((m) => m[0]).filter((v) => v !== pkg.version);
+      expect(found, route).toEqual([]);
+    }
+  }, 120_000);
 });
 
 describe('product pages', () => {
@@ -113,6 +145,12 @@ describe('product pages', () => {
       expect(hrefs.some((h) => h.endsWith(f)), f).toBe(true);
     }
     expect(hrefs.some((h) => /STABILITY\.md$/.test(h))).toBe(true);
+    // the files behind the links are served by the site and exist in the package
+    for (const f of ['provenance-report.v1.schema.json', 'provenance-comparison.v1.schema.json', 'provenance-folder-comparison.v1.schema.json']) {
+      expect(fs.existsSync(path.join(root, 'public/schemas', f)), f).toBe(true);
+    }
+    const { section } = await page('/provenance');
+    expect(section('embedded')).toBeTruthy();
   }, 60_000);
 
   it('site-content-accuracy: Product page covers the shipped surfaces', async () => {

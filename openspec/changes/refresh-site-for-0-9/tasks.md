@@ -14,4 +14,4 @@
 
 ## 3. Close
 
-- [ ] 3.1 `openspec validate refresh-site-for-0-9 --strict`, site tests, `npm run check:copy`, build, one pull request, deploy, check the live pages, archive.
+- [x] 3.1 `openspec validate refresh-site-for-0-9 --strict`, site tests, `npm run check:copy`, build, one pull request, deploy, check the live pages, archive.

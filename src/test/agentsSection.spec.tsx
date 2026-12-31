@@ -12,7 +12,7 @@ describe('For AI agents section', () => {
 
   // /rendercheck is an overview and no longer repeats the reference (site-structure: Overview does not duplicate reference).
   [ROUTES.DEVELOPERS].forEach((path) => {
-    it(`${path} documents the commands, MCP config and the 0.6.0 release`, async () => {
+    it(`${path} documents the commands and the MCP config`, async () => {
       const r = createMemoryRouter(router.routes, { initialEntries: [path] });
       const { container } = render(<RouterProvider router={r} />);
       await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'For AI agents' })).toBeTruthy());
@@ -21,7 +21,6 @@ describe('For AI agents section', () => {
       expect(text).toContain('npx @rendercheck/sdk mcp');
       expect(text).toContain('npx @rendercheck/sdk init');
       expect(text).toContain('"mcpServers"');
-      expect(text).toContain('Available from 0.6.0');
       expect(text).not.toMatch(/not (yet )?on npm/i);
       expect(text).toContain('io.github.ParthibanRajasekaran/rendercheck');
       expect(screen.getByRole('button', { name: 'Copy MCP config' })).toBeTruthy();
