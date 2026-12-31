@@ -98,14 +98,23 @@ describe('MCP size and notice', () => {
 
   it('agent-integration: Large request is answered', async () => {
     const s = mcp();
-    s.init();
-    const big = Buffer.alloc(9 * 1024 * 1024, 7).toString('base64'); // about 12 MB of text, over the SDK default
-    s.send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'check_provenance', arguments: { image_base64: big } } });
-    s.send({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
-    expect(await s.waitFor(() => /"id":3/.test(s.out()))).toBe(true);
-    expect(s.out()).toMatch(/"id":2/);
-    s.child.kill();
-    await s.exited;
+    try {
+      s.init();
+      const big = Buffer.alloc(9 * 1024 * 1024, 7).toString('base64'); // about 12 MB of text, over the SDK default
+      s.send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'check_provenance', arguments: { image_base64: big } } });
+      s.send({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
+      // JSON-RPC responses can arrive out of order. Wait for both complete
+      // response frames, not merely the next request's response.
+      expect(await s.waitFor(() => {
+        const ids = new Set(s.out().split('\n').slice(0, -1)
+          .filter((line) => line.trim())
+          .map((line) => (JSON.parse(line) as { id?: number }).id));
+        return ids.has(2) && ids.has(3);
+      }), 'Expected responses to both the large request and tools/list').toBe(true);
+    } finally {
+      s.child.kill();
+      await s.exited;
+    }
   }, 120_000);
 
   it('agent-integration: Overflow is reported', async () => {
