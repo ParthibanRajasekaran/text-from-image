@@ -126,6 +126,8 @@ Exit code `0` means pass, `1` the assertion failed, `2` an error. An error is a 
 `check_provenance` (what does an image's own metadata claim? see [Image provenance](#image-provenance-metadata-only)) and
 `compare_provenance` (does the processed copy still make the original's claim? see [Did the claim survive?](#did-the-claim-survive-provenance-diff)).
 
+See the [MCP tool reference](MCP.md) for inputs, defaults, example arguments and error handling.
+
 ```json
 {
   "mcpServers": {

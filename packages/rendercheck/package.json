@@ -85,6 +85,7 @@
     "!dist/cli/*.d.*",
     "README.md",
     "CLI.md",
+    "MCP.md",
     "LICENSE",
     "CHANGELOG.md",
     "STABILITY.md",
