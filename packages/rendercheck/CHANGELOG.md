@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-31
+
+### Breaking
+
+- A number is matched whole. A match can no longer be a piece of a longer number: `$14.00` is not found in `$14.001`, `1.234,50 €` not in `11.234,50 €`, `14.00` not in `-14.00`, `234.50` not in `1,234.50`, and `Total: $14` not in `Total: $140.00`, `$14.99` or `$14,000`. This holds for `verify`, `toShowText`, `cy.matchText`, `toShowCurrency` and `toShowDate`. Matching is otherwise still by substring, and the DOM comparison is unchanged. An assertion that passed only because the screen showed a longer number now fails, including `$14` against `$14.00`: write the amount in full (`$14.00`).
+
 ### Fixed
 
-- A number is matched whole. A match can no longer be a piece of a longer number: `$14.00` is not found in `$14.001`, `1.234,50 €` not in `11.234,50 €`, `14.00` not in `-14.00`, `234.50` not in `1,234.50`, and `Total: $14` not in `Total: $140.00`, `$14.99` or `$14,000`. This holds for `verify`, `toShowText`, `cy.matchText`, `toShowCurrency` and `toShowDate`. Matching is otherwise still by substring, and the DOM comparison is unchanged. **Behaviour change:** an assertion that passed only because the screen showed a longer number now fails, including `$14` against `$14.00`: write the amount in full (`$14.00`).
 - The confidence of a match and the contrast measurement use the words that make up the matched text, not every word on the line, so icons and words in other scripts on the same line no longer produce a false `LOW_CONFIDENCE` or move the contrast.
 - A contrast failure says that the ratio is measured from the rendered pixels and that small or thin text can read lower than its CSS colours, and the README documents the bias and the currency signs the English data cannot read.
 
