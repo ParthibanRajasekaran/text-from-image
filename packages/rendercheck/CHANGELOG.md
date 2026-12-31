@@ -7,13 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security
-
-- Refreshed the locked development dependencies to patched versions, including packages that are bundled into the MCP server build. The runtime dependencies are unchanged, and `npm audit` for the package now reports no known vulnerabilities.
+## [0.9.4] - 2026-12-31
 
 ### Added
 
-- The SDK includes `MCP.md` with examples, inputs, results and error handling for all four tools.
+- `CLI.md`, a reference for every command and flag, ships in the package and is checked against `--help` by a test.
+- `MCP.md` ships in the package with examples, inputs, results and error handling for all four tools; a test checks its tool and input names against the server.
+
+### Security
+
+- Refreshed the locked development dependencies to patched versions, including packages that are bundled into the MCP server build. The runtime dependencies are unchanged, and `npm audit` for the package now reports no known vulnerabilities.
 
 ### Fixed
 

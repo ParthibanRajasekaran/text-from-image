@@ -7,12 +7,12 @@
     "source": "github",
     "subfolder": "packages/rendercheck"
   },
-  "version": "0.9.3",
+  "version": "0.9.4",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@rendercheck/sdk",
-      "version": "0.9.3",
+      "version": "0.9.4",
       "runtimeHint": "npx",
       "packageArguments": [
         {
