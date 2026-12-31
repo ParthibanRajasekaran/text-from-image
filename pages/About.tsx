@@ -176,6 +176,12 @@ export default function About() {
                 <a className="text-accent underline" href="https://www.npmjs.com/package/@rendercheck/sdk" target="_blank" rel="noopener noreferrer">@rendercheck/sdk</a>.
               </li>
               <li>
+                A provenance reader that reports what an image file&apos;s metadata claims, with published{' '}
+                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/rendercheck/tree/main/packages/rendercheck/schemas" target="_blank" rel="noopener noreferrer">JSON Schemas</a>{' '}
+                and a written{' '}
+                <a className="text-accent underline" href="https://github.com/ParthibanRajasekaran/rendercheck/blob/main/packages/rendercheck/STABILITY.md" target="_blank" rel="noopener noreferrer">stability policy</a>.
+              </li>
+              <li>
                 Listed in the official{' '}
                 <a className="text-accent underline" href="https://registry.modelcontextprotocol.io/v0/servers?search=rendercheck" target="_blank" rel="noopener noreferrer">MCP Registry</a>{' '}
                 as io.github.ParthibanRajasekaran/rendercheck.

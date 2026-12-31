@@ -187,6 +187,16 @@ export default function Provenance() {
             <code>provenance diff</code>.
           </li>
         </ul>
+        <h3 className={H3}>Schemas and stability</h3>
+        <p className={P}>
+          The JSON of each report follows a published JSON Schema:{' '}
+          <a className="text-link underline underline-offset-2" href="https://getrendercheck.com/schemas/provenance-report.v1.schema.json">provenance-report.v1.schema.json</a>,{' '}
+          <a className="text-link underline underline-offset-2" href="https://getrendercheck.com/schemas/provenance-comparison.v1.schema.json">provenance-comparison.v1.schema.json</a> and{' '}
+          <a className="text-link underline underline-offset-2" href="https://getrendercheck.com/schemas/provenance-folder-comparison.v1.schema.json">provenance-folder-comparison.v1.schema.json</a>.
+          The{' '}
+          <a className="text-link underline underline-offset-2" href="https://github.com/ParthibanRajasekaran/rendercheck/blob/main/packages/rendercheck/STABILITY.md">stability policy</a>{' '}
+          says what is kept stable and how a removal is announced.
+        </p>
         <h3 className={H3}>JSON fields</h3>
         <p className={P}>
           Both reports carry <code>report_version</code> (currently 1) and <code>conclusive</code>. A diff report also has{' '}

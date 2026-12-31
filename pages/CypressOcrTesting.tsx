@@ -52,7 +52,7 @@ cy.matchDate('2026-03-04', { locale: 'en-GB' });`,
         },
       ]}
       gotchas={[
-        'Tested in Cypress 13.17 (Electron, Linux). Other Cypress versions and browsers are untested.',
+        'Tested in Cypress 13 and 16.7.0 (Electron, Linux). Other Cypress versions and browsers are untested.',
         'Requires cypress 12 or newer and Node 18+.',
         'Only English OCR data ships in the package. For other scripts, download the .traineddata file and set langPath.',
         'OCR is probabilistic. Set minConfidence to a level that suits your fonts.',
@@ -61,7 +61,7 @@ cy.matchDate('2026-03-04', { locale: 'en-GB' });`,
       faqs={[
         { question: 'Does Cypress OCR testing send screenshots anywhere?', answer: 'No. OCR runs locally in the Cypress Node process. There is no API key and no network call.' },
         { question: 'How is cy.matchText different from cy.contains?', answer: 'cy.contains reads the DOM. cy.matchText reads the rendered pixels, so it fails when text is hidden, covered, the wrong symbol, or too faint to read.' },
-        { question: 'Which Cypress versions are supported?', answer: 'It targets Cypress 12 and newer and has been run in a real Cypress 13.17 on Electron and Linux. Other versions and browsers are untested.' },
+        { question: 'Which Cypress versions are supported?', answer: 'It targets Cypress 12 and newer and has been run in Cypress 13 and 16.7.0 on Electron and Linux. Other versions and browsers are untested.' },
       ]}
     />
   );
