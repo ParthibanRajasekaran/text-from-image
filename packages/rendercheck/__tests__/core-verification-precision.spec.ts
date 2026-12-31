@@ -44,6 +44,14 @@ describe('numbers', () => {
     // digits outside the ASCII range, including ones that take two UTF-16 units
     expect(found('Total: \u{1D7CF}\u{1D7D2}\u{1D7D3}', 'Total: \u{1D7CF}\u{1D7D2}')).toBe(false);
     expect(found('Total: \uFF11\uFF14\uFF10', 'Total: \uFF11\uFF14')).toBe(false);
+    // the Unicode minus, the en dash, a currency sign after the minus, and grouping with an apostrophe
+    expect(found('Refund: \u221214.00', '14.00')).toBe(false);
+    expect(found('Refund: \u201314.00', '14.00')).toBe(false);
+    expect(found('Refund: -$14.00', '$14.00')).toBe(false);
+    expect(found("Total 1'234.50", '234.50')).toBe(false);
+    expect(found('Total \u0663\u066b\u0665', '\u0663')).toBe(false);
+    // an astral digit and its separator are three UTF-16 units: all of them are looked at
+    expect(found('\u{1D7CF},234', '234')).toBe(false);
     // the same rule with case folding
     expect(found('TOTAL: $140.00', 'total: $14', { ignoreCase: true })).toBe(false);
   });
@@ -77,6 +85,9 @@ describe('numbers', () => {
     // the explanation a failed currency assertion gives uses the same rule
     // and a hint never calls $14.001 a correct $14.00
     expect(String(explainCurrency('Total: $14.001', 14, { currency: 'USD', locale: 'en-US' }) ?? '')).not.toMatch(/matches|is correct/i);
+    // another currency's amount is explained only when it is shown whole, not as a piece of a longer number
+    expect(explainCurrency('Total: \u20ac14.00', 14, { currency: 'USD', locale: 'en-US' })).toMatch(/EUR/);
+    expect(explainCurrency('Total: \u20ac14.001', 14, { currency: 'USD', locale: 'en-US' })).toBeUndefined();
   });
 });
 

@@ -11,10 +11,14 @@ export function normalizeText(s: string, ignoreCase = true): string {
 
 const DIGIT_AT_END = /\p{Nd}$/u;
 const DIGIT_AT_START = /^\p{Nd}/u;
-const SEPARATOR_THEN_DIGIT = /^[.,]\p{Nd}/u;
-const DIGIT_THEN_SEPARATOR = /\p{Nd}[.,]$/u;
+// Decimal and thousands separators: full stop, comma, apostrophes (Swiss grouping) and the Arabic ones.
+const SEP = "[.,'\\u2019\\u066b\\u066c]";
+const SEPARATOR_THEN_DIGIT = new RegExp(`^${SEP}\\p{Nd}`, 'u');
+const DIGIT_THEN_SEPARATOR = new RegExp(`\\p{Nd}${SEP}$`, 'u');
 const LETTER_OR_DIGIT = /[\p{L}\p{Nd}]$/u;
-const MINUS = /[-\u2212]$/;
+// hyphen-minus, the Unicode minus sign and the en dash
+const MINUS = /[-\u2212\u2013]$/;
+const STARTS_WITH_CURRENCY = /^\p{Sc}/u;
 
 /**
  * Where `needle` first occurs in `haystack` as a whole number, or -1. Matching is by substring, with one
@@ -28,6 +32,8 @@ const MINUS = /[-\u2212]$/;
 export function indexOfWhole(haystack: string, needle: string, from = 0): number {
   if (!needle) return -1;
   const startsWithDigit = DIGIT_AT_START.test(needle);
+  // `-$14.00` is a negative amount just as `-14.00` is, so a leading currency sign gets the sign check too
+  const startsLikeNumber = startsWithDigit || STARTS_WITH_CURRENCY.test(needle);
   const endsWithDigit = DIGIT_AT_END.test(needle);
   let i = haystack.indexOf(needle, from);
   while (i !== -1) {
@@ -35,8 +41,8 @@ export function indexOfWhole(haystack: string, needle: string, from = 0): number
     const before = haystack.slice(Math.max(0, i - 3), i);
     const after = haystack.slice(i + needle.length, i + needle.length + 3);
     let longerBefore = false;
-    if (startsWithDigit) {
-      longerBefore = DIGIT_AT_END.test(before) || DIGIT_THEN_SEPARATOR.test(before);
+    if (startsLikeNumber) {
+      longerBefore = startsWithDigit && (DIGIT_AT_END.test(before) || DIGIT_THEN_SEPARATOR.test(before));
       if (!longerBefore && MINUS.test(before)) {
         // a minus sign directly in front is the sign of a negative number unless it joins two things
         // (a date, a range, a hyphenated word), which is when a letter or digit comes before it

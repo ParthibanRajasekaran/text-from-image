@@ -498,7 +498,12 @@ drawn on the screenshot. Everything stays in your workflow: no service, no token
   number next to it makes it a different number. `$14.00` is not found in `$14.001`, `1.234,50 €` not in
   `11.234,50 €`, `14.00` not in `-14.00`, `234.50` not in `1,234.50`, and `$14` not in `$14.99`, `$14,000` or
   `$14.00`. So write the amount you expect in full. `Total: $14.00` is found in `Total: $14.00 USD`, and the
-  comparison with the DOM text stays a plain substring test.
+  comparison with the DOM text stays a plain substring test. Recognised as part of a number: digits of any
+  script, the full stop, comma and apostrophe as separators, the Arabic separators, and a hyphen-minus,
+  Unicode minus or en dash that is not joining two things (so `-$14.00` is negative and `2026-03-04` is not).
+  Not recognised: a space as a thousands separator (`1 234,50`), a trailing minus (`14.00-`), parentheses
+  around a negative amount, and a footnote mark that OCR reads as a digit (`$14.00` followed by a raised `2`
+  reads as `$14.002`): scope the assertion to the element that holds the number.
 - **Confidence and contrast are taken from the matched words**, not from the whole line, so an icon or a word
   in another script on the same line does not change them.
 - **Some currency signs are not read.** The English OCR data does not contain every sign (for example the
