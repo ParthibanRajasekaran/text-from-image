@@ -10,6 +10,7 @@ import { OPTIONS } from './args';
 import { runProvenance } from './provenance';
 import { PROHIBITED_USES } from '../provenance/report';
 import { validateOptions } from '../core/validate';
+import { cliErrorMessage } from './errors';
 import type { Region } from '../core/types';
 
 const HELP = `rendercheck: check what a user can actually see in a screenshot. Local OCR, offline.
@@ -168,8 +169,7 @@ main(process.argv.slice(2)).then(
     await finish(code);
   },
   async (e) => {
-    // library errors carry their own `RenderCheck:` prefix; the command line adds one prefix, not two
-    console.error(`rendercheck: ${(e as Error).message.replace(/^RenderCheck:\s*/, '')}`);
+    console.error(`rendercheck: ${cliErrorMessage(e)}`);
     await finish(2);
   }
 );

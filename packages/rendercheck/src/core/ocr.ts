@@ -106,7 +106,7 @@ function inspectImage(image: Uint8Array) {
     return { width: d.width, height: d.height };
   } catch (e) {
     const m = (e as Error).message;
-    if (/unsupported image format/.test(m)) throw e;
+    if (/^RenderCheck:/.test(m)) throw e; // unsupported format, too many pixels: already a clear message
     throw new Error('RenderCheck: the image is damaged or truncated and cannot be read');
   }
 }
