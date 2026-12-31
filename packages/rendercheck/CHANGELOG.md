@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An image that declares more than 100 million pixels is refused before it is decoded, with a message that gives the size and the limit and exit code 2. Before, a few-kilobyte PNG that declared 30000 by 30000 pixels ran the process out of memory and ended in a crash with exit code 1.
+- Every failure of the command line, including a rejection that is not an `Error`, ends in one line and exit code 2.
 - `rendercheck init` keeps your own text when an instruction file has a start marker with no end marker, no longer removes content between a stray marker and its block, and skips an MCP config whose server list is a string or an array instead of rewriting it.
 - The MCP server accepts a request up to the documented file size limit. When it has to close because a message is too large or cannot be parsed, it writes the reason to standard error and exits with a non-zero code, instead of exiting quietly.
 - `read_text` and `verify_text` results carry a `notice` that text read from an image is data, not instructions, and the tool descriptions say so.
