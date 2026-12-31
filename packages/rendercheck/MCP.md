@@ -48,18 +48,18 @@ Check whether the expected text is visible in a screenshot or region.
 
 | Input | Type | Required | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `image_path` | string | no | — | — | Local file path. |
-| `image_base64` | string | no | — | — | Base64 image data. |
-| `expected` | string | yes | — | — | Text to find. Include a non-whitespace character. |
-| `ignore_case` | boolean | no | — | false | Ignore case when matching. |
-| `exact` | boolean | no | — | false | Match the entire normalized text when enabled. Otherwise, allow a substring. |
-| `min_confidence` | number | no | 0–100 | 80 | Minimum OCR confidence. |
-| `min_contrast_ratio` | number | no | 1–21 | — | Minimum contrast ratio. Omit to skip the contrast check. |
-| `region` | object | no | — | — | Omit to read the whole screenshot. |
-| `region.x` | number | yes | — | — | Horizontal offset from the left edge of the screenshot. |
-| `region.y` | number | yes | — | — | Vertical offset from the top edge of the screenshot. |
-| `region.width` | number | yes | — | — | Width in pixels, greater than zero. |
-| `region.height` | number | yes | — | — | Height in pixels, greater than zero. |
+| `image_path` | string | no | none | none | Local file path. |
+| `image_base64` | string | no | none | none | Base64 image data. |
+| `expected` | string | yes | none | none | Text to find. Include a non-whitespace character. |
+| `ignore_case` | boolean | no | none | false | Ignore case when matching. |
+| `exact` | boolean | no | none | false | Match the entire normalized text when enabled. Otherwise, allow a substring. |
+| `min_confidence` | number | no | 0 to 100 | 80 | Minimum OCR confidence. |
+| `min_contrast_ratio` | number | no | 1 to 21 | none | Minimum contrast ratio. Omit to skip the contrast check. |
+| `region` | object | no | none | none | Omit to read the whole screenshot. |
+| `region.x` | number | yes | none | none | Horizontal offset from the left edge of the screenshot. |
+| `region.y` | number | yes | none | none | Vertical offset from the top edge of the screenshot. |
+| `region.width` | number | yes | none | none | Width in pixels, greater than zero. |
+| `region.height` | number | yes | none | none | Height in pixels, greater than zero. |
 
 The result includes `pass`, `expected`, `read`, `confidence`, `similarity`, `message` and `notice`.
 It can also include `minContrast` and a `box`. When `pass` is `false`, `failure` identifies
@@ -75,13 +75,13 @@ Read a screenshot or region without supplying expected text.
 
 | Input | Type | Required | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `image_path` | string | no | — | — | Local file path. |
-| `image_base64` | string | no | — | — | Base64 image data. |
-| `region` | object | no | — | — | Omit to read the whole screenshot. |
-| `region.x` | number | yes | — | — | Horizontal offset from the left edge of the screenshot. |
-| `region.y` | number | yes | — | — | Vertical offset from the top edge of the screenshot. |
-| `region.width` | number | yes | — | — | Width in pixels, greater than zero. |
-| `region.height` | number | yes | — | — | Height in pixels, greater than zero. |
+| `image_path` | string | no | none | none | Local file path. |
+| `image_base64` | string | no | none | none | Base64 image data. |
+| `region` | object | no | none | none | Omit to read the whole screenshot. |
+| `region.x` | number | yes | none | none | Horizontal offset from the left edge of the screenshot. |
+| `region.y` | number | yes | none | none | Vertical offset from the top edge of the screenshot. |
+| `region.width` | number | yes | none | none | Width in pixels, greater than zero. |
+| `region.height` | number | yes | none | none | Height in pixels, greater than zero. |
 
 The result includes the full `text`, `lines`, `durationMs` and `notice`. Each line has its own
 `text`, `confidence` and `box`.
@@ -96,8 +96,8 @@ Read what one image's metadata claims about how it was made.
 
 | Input | Type | Required | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `image_path` | string | no | — | — | Local file path. |
-| `image_base64` | string | no | — | — | Base64 image data. |
+| `image_path` | string | no | none | none | Local file path. |
+| `image_base64` | string | no | none | none | Base64 image data. |
 
 The report's `outcome` is `ai_claim_in_metadata`, `metadata_without_ai_claim`, `no_provenance_found` or
 `invalid`. An unsupported image format produces an `invalid` report. A missing file causes a call error.
@@ -113,10 +113,10 @@ and one for the copy. You can mix a path with base64 data.
 
 | Input | Type | Required | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `original_path` | string | no | — | — | Local path to the original image. |
-| `original_base64` | string | no | — | — | Base64 data for the original image. |
-| `processed_path` | string | no | — | — | Local path to the processed copy. |
-| `processed_base64` | string | no | — | — | Base64 data for the processed copy. |
+| `original_path` | string | no | none | none | Local path to the original image. |
+| `original_base64` | string | no | none | none | Base64 data for the original image. |
+| `processed_path` | string | no | none | none | Local path to the processed copy. |
+| `processed_base64` | string | no | none | none | Base64 data for the processed copy. |
 
 The report is also available in `structuredContent`. Its `headline` describes what happened to the original
 metadata's AI claim (`survived`, `changed`, `lost` or `nothing_to_preserve`). Check `warnings` because
