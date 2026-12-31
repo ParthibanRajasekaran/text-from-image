@@ -82,8 +82,8 @@ describe('MCP server (in-memory transport)', () => {
         const name = prefix + key;
         const required = schema.required?.includes(key) ? 'yes' : 'no';
         const range = field.minimum === undefined && field.maximum === undefined
-          ? '—' : `${field.minimum}–${field.maximum}`;
-        let fallback = '—';
+          ? 'none' : `${field.minimum} to ${field.maximum}`;
+        let fallback = 'none';
         if (name === 'min_confidence') {
           fallback = String(DEFAULT_MIN_CONFIDENCE);
           expect(field.description?.match(/\bdefault (\d+)\b/i)?.[1]).toBe(fallback);
