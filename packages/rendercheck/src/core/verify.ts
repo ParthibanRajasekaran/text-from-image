@@ -124,7 +124,9 @@ export async function verifyText({ image, expected, options = {}, domText }: Ver
     ...extra,
   });
 
-  const domHas = domText === undefined ? undefined : containsWhole(normalizeText(domText, ic), normalizeText(expected, ic));
+  // The DOM comparison stays a plain substring test: inline elements can put a space on the screen that
+  // innerText does not have (`2` and `14` in two spans read as `214`), and the pixels are what decides.
+  const domHas = domText === undefined ? undefined : normalizeText(domText, ic).includes(normalizeText(expected, ic));
   const checkDom = options.dom !== false && domText !== undefined;
 
   // 1. Is the text there at all?

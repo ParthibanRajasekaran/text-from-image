@@ -6,8 +6,8 @@ The QA round of 2026-12-28 found three ways the core verdict can be wrong on a m
 
 ## What Changes
 
-- A match whose expected text begins or ends with a digit must not be a piece of a longer number: the character before a leading digit and the character after a trailing digit must not be a digit. This applies to every assertion path (`verify`, `toShowText`, `cy.matchText`, and through them `toShowCurrency` and `toShowDate`), the DOM check and the line search. Substring matching is otherwise unchanged: `$14` still matches `$14.00`.
-- Confidence is the mean over the words that make up the matched text, not over the whole line. If the words cannot be located in the line, the old line mean is the fallback.
+- A match must not be a piece of a longer number. A decimal or thousands separator followed by a digit, a digit, or the minus sign of a negative number next to the match makes it a different number, so `$14` is no longer found in `$14.99` or `$14,000`, `14.00` not in `-14.00`, and `234.50` not in `1,234.50`. This applies to every assertion path (`verify`, `toShowText`, `cy.matchText`, and through them `toShowCurrency` and `toShowDate`), the line search and the currency and date explanations. The DOM comparison stays a substring test, because inline elements can make `innerText` differ from the screen. Matching is otherwise still by substring, so an assertion for `$14` now needs the screen to show exactly `$14`, not `$14.00`; the changelog says so.
+- Confidence and contrast are both measured on the matched words.
 - A contrast failure adds one line that says the ratio is measured from the rendered pixels and that small or thin text can read lower, with the two remedies (a device scale factor of 2, or a lower threshold).
 - The README says the same about contrast, and that the English OCR data cannot read some currency symbols (for example the rupee and won signs), so a currency assertion for those should use the ISO code with `display: 'code'`.
 

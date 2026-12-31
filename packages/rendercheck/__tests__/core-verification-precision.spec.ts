@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { evaluateOcr, verifyText } from '../src/core/verify';
 import { shutdown } from '../src/core';
-import { expectedCurrency } from '../src/core/locale';
+import { expectedCurrency, explainCurrency } from '../src/core/locale';
 import type { OCRResult } from '../src/core/types';
 
 afterAll(() => shutdown());
@@ -24,22 +24,46 @@ const found = (read: string, expected: string, options = {}) => evaluateOcr(line
 
 describe('numbers', () => {
   it('core-verification: Longer number is not a match', () => {
+    // a digit next to the match
     expect(found('$14.001', '$14.00')).toBe(false);
     expect(found('11.234,50 €', '1.234,50 €')).toBe(false);
     expect(found('Total: $140.00', 'Total: $14')).toBe(false);
     expect(found('Order 482130', 'Order 48213')).toBe(false);
     expect(found('Invoice 2026-03-045', '2026-03-04')).toBe(false);
-    // the same rule for the DOM comparison and for case-insensitive and exact modes
+    // a decimal or thousands separator that continues the number
+    expect(found('Total: $14.99', 'Total: $14')).toBe(false);
+    expect(found('Total: $14,000', 'Total: $14')).toBe(false);
+    expect(found('Total: $14.00', 'Total: $14')).toBe(false);
+    expect(found('1,234,567 users', '1,234')).toBe(false);
+    expect(found('Total 1,234.50', '234.50')).toBe(false);
+    expect(found('v1.2.3', '1.2')).toBe(false);
+    // the sign of a negative number
+    expect(found('Refund: -14.00', '14.00')).toBe(false);
+    expect(found('Refund: $-14.00', '14.00')).toBe(false);
+    expect(found('Balance (-5)', '5')).toBe(false);
+    // digits outside the ASCII range, including ones that take two UTF-16 units
+    expect(found('Total: \u{1D7CF}\u{1D7D2}\u{1D7D3}', 'Total: \u{1D7CF}\u{1D7D2}')).toBe(false);
+    expect(found('Total: \uFF11\uFF14\uFF10', 'Total: \uFF11\uFF14')).toBe(false);
+    // the same rule with case folding
     expect(found('TOTAL: $140.00', 'total: $14', { ignoreCase: true })).toBe(false);
   });
 
   it('core-verification: Substring still matches', () => {
-    expect(found('Total: $14.00 USD', '$14')).toBe(true);
     expect(found('Total: $14.00 USD', 'Total: $14.00')).toBe(true);
     expect(found('Pay now', 'now')).toBe(true);
     expect(found('Order #48213 shipped', '48213')).toBe(true);
     expect(found('1.234,50 € total', '1.234,50 €')).toBe(true);
     expect(found('v2 build', 'v2')).toBe(true);
+    // a date that joins numbers with a hyphen is not a negative number
+    expect(found('Due 2026-03-04.', '2026-03-04')).toBe(true);
+    expect(found('Due 2026-03-04', '03-04')).toBe(true);
+    expect(found('call 555-1234 now', '1234')).toBe(true);
+    // a full stop after the number ends a sentence, it does not continue the number
+    expect(found('The price is $14.', '$14')).toBe(true);
+    expect(found('Sizes: 14, 15 and 16', '15')).toBe(true);
+    expect(found('item-14.00', '14.00')).toBe(true);
+    // a later whole occurrence is found even if an earlier one is part of a longer number
+    expect(found('$140 or $14 today', '$14')).toBe(true);
   });
 
   it('core-verification: Currency helper uses the boundary', () => {
@@ -50,6 +74,9 @@ describe('numbers', () => {
     const eur = expectedCurrency(1234.5, { currency: 'EUR', locale: 'de-DE' });
     expect(found('11.234,50 €', eur)).toBe(false);
     expect(found('1.234,50 €', eur)).toBe(true);
+    // the explanation a failed currency assertion gives uses the same rule
+    // and a hint never calls $14.001 a correct $14.00
+    expect(String(explainCurrency('Total: $14.001', 14, { currency: 'USD', locale: 'en-US' }) ?? '')).not.toMatch(/matches|is correct/i);
   });
 });
 
@@ -58,12 +85,62 @@ describe('confidence', () => {
     const ocr = line([['✔', 20], ['Total:', 96], ['$14.00', 97], ['★★★', 15]]);
     const ev = evaluateOcr(ocr, 'Total: $14.00');
     expect(ev.found).toBe(true);
-    expect(ev.confidence).toBeGreaterThan(95);
-    expect(ev.confidence).toBeLessThan(98);
-    // when the words cannot be located (OCR split the text differently), the line mean is the fallback
-    const odd = line([['Tot', 90], ['al:', 90], ['$14.00', 90], ['x', 10]]);
-    expect(evaluateOcr(odd, 'Total: $14.00').found).toBe(false);
+    expect(ev.confidence).toBeCloseTo(96.5, 5);
+    // the words are given out of x order: the subset is still the matched words
+    const shuffled = { ...ocr, words: [ocr.words[3], ocr.words[1], ocr.words[0], ocr.words[2]] };
+    expect(evaluateOcr(shuffled, 'Total: $14.00').confidence).toBeCloseTo(96.5, 5);
+    // the line that holds the WHOLE number is the one used, not a longer number on a more confident line
+    const two: OCRResult = {
+      text: 'Total: $14.001\nTotal: $14.00',
+      words: [
+        { text: 'Total:', confidence: 99, bbox: { x0: 0, y0: 0, x1: 60, y1: 20 } },
+        { text: '$14.001', confidence: 99, bbox: { x0: 70, y0: 0, x1: 140, y1: 20 } },
+        { text: 'Total:', confidence: 60, bbox: { x0: 0, y0: 30, x1: 60, y1: 50 } },
+        { text: '$14.00', confidence: 60, bbox: { x0: 70, y0: 30, x1: 130, y1: 50 } },
+      ],
+      lines: [
+        { text: 'Total: $14.001', confidence: 0, bbox: { x0: 0, y0: 0, x1: 140, y1: 20 } },
+        { text: 'Total: $14.00', confidence: 0, bbox: { x0: 0, y0: 30, x1: 130, y1: 50 } },
+      ],
+      metrics: { durationMs: 0 },
+    };
+    const w = evaluateOcr(two, 'Total: $14.00');
+    expect(w.found).toBe(true);
+    expect(w.confidence).toBeCloseTo(60, 5);
+    // when OCR split the text differently from the line, the line mean is the fallback
+    const odd: OCRResult = {
+      text: 'Total: $14.00 x',
+      words: [
+        { text: 'Total:$14', confidence: 90, bbox: { x0: 0, y0: 0, x1: 90, y1: 20 } },
+        { text: '.00', confidence: 80, bbox: { x0: 100, y0: 0, x1: 130, y1: 20 } },
+        { text: 'x', confidence: 10, bbox: { x0: 140, y0: 0, x1: 150, y1: 20 } },
+      ],
+      lines: [{ text: 'Total: $14.00 x', confidence: 0, bbox: { x0: 0, y0: 0, x1: 150, y1: 20 } }],
+      metrics: { durationMs: 0 },
+    };
+    const f = evaluateOcr(odd, 'Total: $14.00');
+    expect(f.found).toBe(true);
+    expect(f.confidence).toBeCloseTo(60, 5);
   });
+});
+
+describe('contrast', () => {
+  it('core-verification: Contrast uses the matched words', () => {
+    const ocr = line([['✔', 20], ['Total:', 96], ['$14.00', 97], ['★★★', 15]]);
+    const ev = evaluateOcr(ocr, 'Total: $14.00');
+    expect(ev.matchedWords.map((w) => w.text)).toEqual(['Total:', '$14.00']);
+  });
+});
+
+describe('dom check', () => {
+  it('core-verification: DOM check stays a substring test', async () => {
+    const image = fs.readFileSync(path.join(__dirname, 'fixtures', 'total-usd.png'));
+    // inline elements can make innerText longer or shorter than what is on screen; the pixels decide
+    const r = await verifyText({ image, expected: 'Total: $14.00', domText: 'Total: $14.001' });
+    expect(r.pass).toBe(true);
+    const missing = await verifyText({ image, expected: 'Total: $14.00', domText: 'Something else' });
+    expect(missing.failure).toBe('DOM_MISMATCH');
+  }, 60_000);
 });
 
 describe('contrast message', () => {

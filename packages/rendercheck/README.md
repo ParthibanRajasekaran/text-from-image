@@ -488,14 +488,19 @@ drawn on the screenshot. Everything stays in your workflow: no service, no token
   visible in the rendered pixels".
 - **Contrast is measured on pixels** (text colour vs the colour around it, by k-means), not from CSS.
   Gradients, images behind text and anti-aliasing make it an estimate, and the estimate is low: small or
-  thin text can measure well below its CSS colours (a thin 16px dark grey on white can read about 3.5:1 at
-  device scale 1 when its CSS contrast is above 12:1). So the check can fail text that is fine, and it
-  will not pass text that is hard to read. Render at a device scale factor of 2, or lower `minContrastRatio`.
-- **Numbers are matched whole.** A match is by substring, except that a number cannot be a piece of a
-  longer one: `$14.00` is not found in `$14.001`, `1.234,50 €` is not found in `11.234,50 €`, and
-  `Total: $14` is not found in `Total: $140.00`, but `$14` is found in `$14.00`.
-- **Confidence is the mean of the matched words**, not of the whole line, so an icon or a word in another
-  script on the same line does not lower it.
+  thin text can measure well below its CSS colours: in our tests a very thin (weight 100) dark grey on white
+  read about 3.3 to 3.5:1 at device scale 1, against a CSS contrast above 12:1, and about 10:1 at scale 2.
+  Light grey text is not helped by scale. The measured ratio was never above the CSS ratio, so the check can
+  fail text that is fine and is not expected to pass text that is hard to read. Render at a device scale factor
+  of 2 for thin fonts, or lower `minContrastRatio`.
+- **Numbers are matched whole.** A match is by substring, except that it cannot be a piece of a longer
+  number: a digit, a decimal or thousands separator followed by a digit, or the minus sign of a negative
+  number next to it makes it a different number. `$14.00` is not found in `$14.001`, `1.234,50 €` not in
+  `11.234,50 €`, `14.00` not in `-14.00`, `234.50` not in `1,234.50`, and `$14` not in `$14.99`, `$14,000` or
+  `$14.00`. So write the amount you expect in full. `Total: $14.00` is found in `Total: $14.00 USD`, and the
+  comparison with the DOM text stays a plain substring test.
+- **Confidence and contrast are taken from the matched words**, not from the whole line, so an icon or a word
+  in another script on the same line does not change them.
 - **Some currency signs are not read.** The English OCR data does not contain every sign (for example the
   rupee and the won signs). For those, assert with the ISO code: `display: 'code'`.
 - It verifies **visible text**. It does not check layout, spacing or colour beyond contrast; use it with

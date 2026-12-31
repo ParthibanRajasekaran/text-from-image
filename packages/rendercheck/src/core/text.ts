@@ -9,23 +9,42 @@ export function normalizeText(s: string, ignoreCase = true): string {
   return ignoreCase ? t.toLowerCase() : t;
 }
 
-const DIGIT = /\p{Nd}/u;
-const isDigit = (c: string | undefined) => c !== undefined && DIGIT.test(c);
+const DIGIT_AT_END = /\p{Nd}$/u;
+const DIGIT_AT_START = /^\p{Nd}/u;
+const SEPARATOR_THEN_DIGIT = /^[.,]\p{Nd}/u;
+const DIGIT_THEN_SEPARATOR = /\p{Nd}[.,]$/u;
+const LETTER_OR_DIGIT = /[\p{L}\p{Nd}]$/u;
+const MINUS = /[-\u2212]$/;
 
 /**
  * Where `needle` first occurs in `haystack` as a whole number, or -1. Matching is by substring, with one
- * rule: if the needle begins with a digit, the character before the match is not a digit, and if it ends
- * with a digit, the character after the match is not a digit. So `$14` is found in `$14.00` but not in
- * `$140.00`, and `1.234,50 €` is not found in `11.234,50 €`.
+ * rule about numbers: a match must not be a piece of a longer number. If the needle begins with a digit,
+ * the text before the match must not be a digit, a decimal or thousands separator that follows a digit, or
+ * a minus sign that starts a negative number. If it ends with a digit, the text after the match must not be
+ * a digit or a separator followed by a digit. So `$14.00` is not found in `$14.001`, `14.00` is not found in
+ * `-14.00`, `234.50` is not found in `1,234.50`, and `$14` is not found in `$14.99` or `$14,000`, but
+ * `Total: $14.00` is found in `Total: $14.00 USD`.
  */
 export function indexOfWhole(haystack: string, needle: string, from = 0): number {
   if (!needle) return -1;
-  const startsWithDigit = isDigit(needle[0]);
-  const endsWithDigit = isDigit(needle[needle.length - 1]);
+  const startsWithDigit = DIGIT_AT_START.test(needle);
+  const endsWithDigit = DIGIT_AT_END.test(needle);
   let i = haystack.indexOf(needle, from);
   while (i !== -1) {
-    const longerBefore = startsWithDigit && isDigit(haystack[i - 1]);
-    const longerAfter = endsWithDigit && isDigit(haystack[i + needle.length]);
+    // two UTF-16 units are enough to see one code point of a digit, and three a digit and its separator
+    const before = haystack.slice(Math.max(0, i - 3), i);
+    const after = haystack.slice(i + needle.length, i + needle.length + 3);
+    let longerBefore = false;
+    if (startsWithDigit) {
+      longerBefore = DIGIT_AT_END.test(before) || DIGIT_THEN_SEPARATOR.test(before);
+      if (!longerBefore && MINUS.test(before)) {
+        // a minus sign directly in front is the sign of a negative number unless it joins two things
+        // (a date, a range, a hyphenated word), which is when a letter or digit comes before it
+        const beforeMinus = before.slice(0, -1);
+        longerBefore = !LETTER_OR_DIGIT.test(beforeMinus);
+      }
+    }
+    const longerAfter = endsWithDigit && (DIGIT_AT_START.test(after) || SEPARATOR_THEN_DIGIT.test(after));
     if (!longerBefore && !longerAfter) return i;
     i = haystack.indexOf(needle, i + 1);
   }
