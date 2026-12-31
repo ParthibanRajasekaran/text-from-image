@@ -191,6 +191,35 @@ export default function RenderCheck() {
         </section>
 
         {/* CTA */}
+        {/* Beyond the test runner */}
+        <section id="beyond" className="border-t border-border pt-12 scroll-mt-24">
+          <h2 className="text-h2 text-foreground mb-6">Beyond the test runner</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="p-4">
+              <h3 className="mb-2 mt-0 text-h3 text-foreground">Command line</h3>
+              <p className="m-0 text-small text-muted-foreground">
+                <code>verify</code> and <code>read</code> check any screenshot from a shell or a CI job, with exit code 0 for a pass,
+                1 for a failed assertion and 2 for an error.
+              </p>
+            </Card>
+            <Card className="p-4">
+              <h3 className="mb-2 mt-0 text-h3 text-foreground">MCP server</h3>
+              <p className="m-0 text-small text-muted-foreground">
+                Four tools let a coding agent check what a UI shows and what an image claims, locally. Text read from an
+                image is marked as untrusted data.
+              </p>
+            </Card>
+            <Card className="p-4">
+              <h3 className="mb-2 mt-0 text-h3 text-foreground">Image provenance</h3>
+              <p className="m-0 text-small text-muted-foreground">
+                Reads the metadata an image file carries, offline, with four outcomes and no verdict. Metadata only: it
+                never says an image is not AI.{' '}
+                <a className="text-link underline underline-offset-2" href="/provenance">See the provenance reader</a>.
+              </p>
+            </Card>
+          </div>
+        </section>
+
         <section className="border-t border-border pt-12">
           <Card title="Ready to verify rendered UI?" className="p-8 text-center">
             <p className="mb-6 mt-0">Install steps, the quick start and the full reference are in the developer docs. No account and no API key.</p>
@@ -198,8 +227,8 @@ export default function RenderCheck() {
               <Button href={ROUTES.DEVELOPERS} variant="solid" size="md" className="min-h-11">
                 Read the developer docs
               </Button>
-              <Button href={ROUTES.HOME} variant="outline" size="md" className="min-h-11">
-                Try Browser Tool
+              <Button href={ROUTES.PROVENANCE} variant="outline" size="md" className="min-h-11">
+                Read the provenance docs
               </Button>
             </div>
           </Card>

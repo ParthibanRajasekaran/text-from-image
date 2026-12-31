@@ -104,9 +104,11 @@ export default function Security() {
       </p>
       <p>
         The command line and the MCP server (which talks to your agent over standard input and output, not
-        a port) write a usage log on your machine only, at <code>~/.rendercheck/usage.jsonl</code>. Each line
-        holds the time, whether it came from the command line or MCP, the tool name, pass or fail, a failure
-        type and the duration. It holds no image and no text. It is never sent anywhere; <code>rendercheck stats</code>{' '}
+        a port) write a usage log on your machine only, at <code>~/.rendercheck/usage.jsonl</code>. Each completed
+        command or finished tool call adds one line. A line holds the time, whether it came from the command line or
+        MCP, the tool name, pass or fail, a failure type and the duration. For the provenance tools it also holds the
+        outcome, the headline of a comparison and the number of pairs in a folder comparison, which are fixed lists
+        and a count. It holds no image, no file path and no text. It is never sent anywhere; <code>rendercheck stats</code>{' '}
         reads it back. Set <code>RENDERCHECK_NO_USAGE_LOG=1</code> to turn it off, or delete the file.
       </p>
       <p>
