@@ -57,7 +57,7 @@ This guide helps developers understand the transition from the **pre-guides mono
 | `ResultDisplay.tsx` | Marked `@deprecated` | ⚠️ Legacy | Use `GlassResultCard` (v3) |
 | N/A | `components/v3/*` | ✨ New | Premium UI components |
 
-**Deprecated components** are available in `components/` but marked with `@deprecated` JSDoc banner. See [docs/DEPRECATED.md](./docs/DEPRECATED.md) for migration timeline.
+**Deprecated components** are available in `components/` but marked with `@deprecated` JSDoc banner. See [docs/DEPRECATED.md](./DEPRECATED.md) for migration timeline.
 
 ### Services
 
@@ -102,7 +102,7 @@ This guide helps developers understand the transition from the **pre-guides mono
 export function FileInput() { ... }
 ```
 
-**Check status:** [docs/DEPRECATED.md](./docs/DEPRECATED.md) (auto-generated list with timelines)
+**Check status:** [docs/DEPRECATED.md](./DEPRECATED.md) (auto-generated list with timelines)
 
 ---
 
@@ -174,7 +174,7 @@ Error: Production file 'src/pages/NewFeature.tsx' imports from src/legacy-shims/
 ```
 
 **Solution:**
-1. Find the deprecated component in [docs/DEPRECATED.md](./docs/DEPRECATED.md)
+1. Find the deprecated component in [docs/DEPRECATED.md](./DEPRECATED.md)
 2. Check the migration guide
 3. Replace with new component
 4. Test with `npm run test`
@@ -193,7 +193,7 @@ grep -r "from 'src/components/FileInput'" src/pages/
 grep -r "from 'src/components/ProgressBar'" src/pages/
 ```
 
-Or check [docs/DEPRECATED.md](./docs/DEPRECATED.md) for full list.
+Or check [docs/DEPRECATED.md](./DEPRECATED.md) for full list.
 
 ### Step 2: Check the JSDoc Banner
 
@@ -209,7 +209,7 @@ export function FileInput() { ... }
 
 ### Step 3: Read Migration Guide
 
-Each deprecated component has a migration section in [docs/DEPRECATED.md](./docs/DEPRECATED.md):
+Each deprecated component has a migration section in [docs/DEPRECATED.md](./DEPRECATED.md):
 
 ```markdown
 ### FileInput → GlassDropzone
@@ -364,7 +364,7 @@ const routes = [
 ## Troubleshooting Migration
 
 ### Q: I see `@deprecated` warning in my IDE
-**A:** Safe to ignore for now, but plan to migrate. Check [docs/DEPRECATED.md](./docs/DEPRECATED.md) for timeline.
+**A:** Safe to ignore for now, but plan to migrate. Check [docs/DEPRECATED.md](./DEPRECATED.md) for timeline.
 
 ### Q: Tests fail with "legacy-shims import not allowed"
 **A:** Your production code imports from legacy-shims. Either:
@@ -379,13 +379,13 @@ const routes = [
 
 ### Q: How do I know which component is the replacement?
 **A:** Check JSDoc banner: `@deprecated Use <NewComponent /> instead`  
-Or read [docs/DEPRECATED.md](./docs/DEPRECATED.md)
+Or read [docs/DEPRECATED.md](./DEPRECATED.md)
 
 ---
 
 ## Support
 
-- **Questions?** Check [docs/DEPRECATED.md](./docs/DEPRECATED.md) and [CONTRIBUTING.md](./CONTRIBUTING.md)
+- **Questions?** Check [docs/DEPRECATED.md](./DEPRECATED.md) and [CONTRIBUTING.md](../CONTRIBUTING.md)
 - **Found a bug?** Open an issue on [GitHub](https://github.com/ParthibanRajasekaran/rendercheck/issues)
-- **Contributing?** See [CONTRIBUTING.md](./CONTRIBUTING.md) for code standards
+- **Contributing?** See [CONTRIBUTING.md](../CONTRIBUTING.md) for code standards
 
