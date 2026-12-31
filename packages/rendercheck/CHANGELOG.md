@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Refreshed the locked development dependencies to patched versions, including packages that are bundled into the MCP server build. The runtime dependencies are unchanged, and `npm audit` for the package now reports no known vulnerabilities.
+
 ### Fixed
 
 - `rendercheck init` keeps your own text when an instruction file has a start marker with no end marker, no longer removes content between a stray marker and its block, and skips an MCP config whose server list is a string or an array instead of rewriting it.
