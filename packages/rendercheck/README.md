@@ -110,7 +110,7 @@ cy.get('#total').matchText('Total: $14.00', { timeout: 8000, interval: 500 });
 
 ## Command line and AI agents
 
-Check a screenshot from a terminal, a script or an AI coding agent. Same local, offline OCR.
+Check a screenshot from a terminal, a script or an AI coding agent. Same local, offline OCR. See [CLI.md](CLI.md) for the full command, flag, exit-code, and environment-variable reference.
 
 ```bash
 npx @rendercheck/sdk verify screenshot.png --expect "Total: $14.00" --min-contrast 4.5

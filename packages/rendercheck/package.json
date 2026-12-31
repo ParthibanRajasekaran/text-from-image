@@ -84,6 +84,7 @@
     "!dist/cli/index.mjs",
     "!dist/cli/*.d.*",
     "README.md",
+    "CLI.md",
     "LICENSE",
     "CHANGELOG.md",
     "STABILITY.md",
