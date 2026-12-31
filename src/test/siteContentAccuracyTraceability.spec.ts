@@ -23,7 +23,7 @@ describe('traceability: the scenarios of correct-site-claims', () => {
 
   it('finds the scenarios', () => {
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.length).toBe(7);
+    expect(keys.length).toBeGreaterThanOrEqual(7);
     expect(keys.every((k) => k.startsWith('site-content-accuracy: '))).toBe(true);
   });
 

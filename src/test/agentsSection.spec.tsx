@@ -29,10 +29,12 @@ describe('For AI agents section', () => {
     });
   });
 
-  it('llms.txt mentions the agent tooling and 0.6.0', () => {
+  it('llms.txt mentions the agent tooling', () => {
     const txt = readFileSync(resolve(__dirname, '../../public/llms.txt'), 'utf8');
     expect(txt).toMatch(/For AI agents/);
-    expect(txt).toMatch(/0\.6\.0/);
+    // The versions in which each tool arrived are not typed by hand any more (site-content-accuracy: llms.txt versions are current).
+    expect(txt).toMatch(/verify_text/);
+    expect(txt).toMatch(/compare_provenance/);
     expect(txt).not.toMatch(/not yet on npm/i);
     expect(txt).not.toContain('—');
   });
