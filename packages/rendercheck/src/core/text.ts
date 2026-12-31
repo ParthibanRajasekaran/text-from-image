@@ -9,6 +9,31 @@ export function normalizeText(s: string, ignoreCase = true): string {
   return ignoreCase ? t.toLowerCase() : t;
 }
 
+const DIGIT = /\p{Nd}/u;
+const isDigit = (c: string | undefined) => c !== undefined && DIGIT.test(c);
+
+/**
+ * Where `needle` first occurs in `haystack` as a whole number, or -1. Matching is by substring, with one
+ * rule: if the needle begins with a digit, the character before the match is not a digit, and if it ends
+ * with a digit, the character after the match is not a digit. So `$14` is found in `$14.00` but not in
+ * `$140.00`, and `1.234,50 €` is not found in `11.234,50 €`.
+ */
+export function indexOfWhole(haystack: string, needle: string, from = 0): number {
+  if (!needle) return -1;
+  const startsWithDigit = isDigit(needle[0]);
+  const endsWithDigit = isDigit(needle[needle.length - 1]);
+  let i = haystack.indexOf(needle, from);
+  while (i !== -1) {
+    const longerBefore = startsWithDigit && isDigit(haystack[i - 1]);
+    const longerAfter = endsWithDigit && isDigit(haystack[i + needle.length]);
+    if (!longerBefore && !longerAfter) return i;
+    i = haystack.indexOf(needle, i + 1);
+  }
+  return -1;
+}
+
+export const containsWhole = (haystack: string, needle: string): boolean => indexOfWhole(haystack, needle) !== -1;
+
 type Op = 'eq' | 'sub' | 'del' | 'ins';
 
 /** The exact character diff is only computed when its table fits in this many cells (about 16 MB). */

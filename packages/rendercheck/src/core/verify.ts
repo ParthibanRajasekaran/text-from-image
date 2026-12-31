@@ -6,7 +6,7 @@ import { analyzeWordContrast, type BBox } from './contrast';
 import { decodeImage } from './image';
 import { recognize } from './ocr';
 import { validateOptions } from './validate';
-import { highlightDiff, normalizeText, similarity } from './text';
+import { containsWhole, highlightDiff, indexOfWhole, normalizeText, similarity } from './text';
 import type { AssertionOptions, FailureKind, OCRLine, OCRResult, OCRWord, Region, VerifyReport } from './types';
 
 export const DEFAULT_MIN_CONFIDENCE = 80;
@@ -32,6 +32,29 @@ function wordsInside(words: OCRWord[], box: BBox): OCRWord[] {
   });
 }
 
+/**
+ * The words of a line that make up the matched text. The confidence of a match is the mean over these
+ * and not over the whole line, so an icon or a word in another script on the same line does not lower it.
+ * If the words joined by spaces do not contain the text (OCR split it differently), the whole line stays.
+ */
+function wordsOfMatch(lineWords: OCRWord[], want: string, ic: boolean): OCRWord[] {
+  const words = [...lineWords].sort((a, b) => a.bbox.x0 - b.bbox.x0);
+  const texts = words.map((w) => normalizeText(w.text, ic));
+  const joined = texts.join(' ');
+  const start = indexOfWhole(joined, want);
+  if (start === -1) return lineWords;
+  const end = start + want.length;
+  const picked: OCRWord[] = [];
+  let pos = 0;
+  words.forEach((w, i) => {
+    const from = pos;
+    const to = pos + texts[i].length;
+    if (texts[i] && from < end && to > start) picked.push(w);
+    pos = to + 1;
+  });
+  return picked.length ? picked : lineWords;
+}
+
 /** Works out what OCR read, relative to the expected text. Pure: no OCR, no image. */
 export function evaluateOcr(
   ocr: OCRResult,
@@ -43,13 +66,13 @@ export function evaluateOcr(
   const lines: OCRLine[] = ocr.lines.length ? ocr.lines : [{ text: ocr.text, bbox: { x0: 0, y0: 0, x1: Infinity, y1: Infinity }, confidence: mean(ocr.words.map((w) => w.confidence)) }];
   const joined = normalizeText(lines.map((l) => l.text).join(' '), ic);
 
-  const found = options.exact ? joined === want : joined.includes(want);
+  const found = options.exact ? joined === want : containsWhole(joined, want);
 
   // The line that best explains the expected text.
   let best: { line: OCRLine; sim: number; contains: boolean } | null = null;
   for (const line of lines) {
     const have = normalizeText(line.text, ic);
-    const contains = have.includes(want);
+    const contains = containsWhole(have, want);
     const sim = contains ? 1 : similarity(have, want, ic);
     if (!best || (contains && !best.contains) || (contains === best.contains && sim > best.sim)) best = { line, sim, contains };
   }
@@ -63,6 +86,7 @@ export function evaluateOcr(
     if (Number.isFinite(b.x1) && Number.isFinite(b.y1)) box = { x: b.x0, y: b.y0, width: b.x1 - b.x0, height: b.y1 - b.y0 };
     read = best.line.text.trim();
     matchedWords = wordsInside(ocr.words, best.line.bbox);
+    if (best.contains && !options.exact) matchedWords = wordsOfMatch(matchedWords, want, ic);
     sim = best.sim;
   } else {
     read = ocr.text.replace(/\s+/g, ' ').trim();
@@ -100,7 +124,7 @@ export async function verifyText({ image, expected, options = {}, domText }: Ver
     ...extra,
   });
 
-  const domHas = domText === undefined ? undefined : normalizeText(domText, ic).includes(normalizeText(expected, ic));
+  const domHas = domText === undefined ? undefined : containsWhole(normalizeText(domText, ic), normalizeText(expected, ic));
   const checkDom = options.dom !== false && domText !== undefined;
 
   // 1. Is the text there at all?
@@ -154,7 +178,7 @@ export async function verifyText({ image, expected, options = {}, domText }: Ver
         .join(', ');
       return report(
         'INSUFFICIENT_CONTRAST',
-        `Found text ${q(expected)} (Confidence: ${pct(ev.confidence)}) but it is not legible: contrast must be at least ${options.minContrastRatio}:1, and ${bad.length} of ${results.length} word(s) fall short: ${worst}`,
+        `Found text ${q(expected)} (Confidence: ${pct(ev.confidence)}) but it is not legible: contrast must be at least ${options.minContrastRatio}:1, and ${bad.length} of ${results.length} word(s) fall short: ${worst}\n  The ratio is measured from the rendered pixels, so small or thin text can read lower than its CSS colours. Render at a device scale factor of 2, or lower minContrastRatio.`,
         { minContrast }
       );
     }

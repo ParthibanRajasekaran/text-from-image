@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A number is matched whole. `$14.00` is no longer found in `$14.001`, `1.234,50 €` in `11.234,50 €`, or `Total: $14` in `Total: $140.00`, for `verify`, `toShowText`, `cy.matchText`, `toShowCurrency` and `toShowDate`. Matching is otherwise still by substring, so `$14` is found in `$14.00`. An assertion that passed only because of adjacent digits now fails, which is the intent.
+- The confidence of a match is the mean over the words that make up the matched text, not over the whole line, so icons and words in other scripts on the same line no longer produce a false `LOW_CONFIDENCE`.
+- A contrast failure says that the ratio is measured from the rendered pixels and that small or thin text can read lower than its CSS colours, and the README documents the bias and the currency signs the English data cannot read.
+
 ## [0.9.4] - 2026-12-31
 
 ### Added

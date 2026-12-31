@@ -487,7 +487,17 @@ drawn on the screenshot. Everything stays in your workflow: no service, no token
   looks for, may not be read at all. Then the assertion still fails, reported as "in the DOM but not
   visible in the rendered pixels".
 - **Contrast is measured on pixels** (text colour vs the colour around it, by k-means), not from CSS.
-  Gradients, images behind text and anti-aliasing make it an estimate.
+  Gradients, images behind text and anti-aliasing make it an estimate, and the estimate is low: small or
+  thin text can measure well below its CSS colours (a thin 16px dark grey on white can read about 3.5:1 at
+  device scale 1 when its CSS contrast is above 12:1). So the check can fail text that is fine, and it
+  will not pass text that is hard to read. Render at a device scale factor of 2, or lower `minContrastRatio`.
+- **Numbers are matched whole.** A match is by substring, except that a number cannot be a piece of a
+  longer one: `$14.00` is not found in `$14.001`, `1.234,50 €` is not found in `11.234,50 €`, and
+  `Total: $14` is not found in `Total: $140.00`, but `$14` is found in `$14.00`.
+- **Confidence is the mean of the matched words**, not of the whole line, so an icon or a word in another
+  script on the same line does not lower it.
+- **Some currency signs are not read.** The English OCR data does not contain every sign (for example the
+  rupee and the won signs). For those, assert with the ISO code: `display: 'code'`.
 - It verifies **visible text**. It does not check layout, spacing or colour beyond contrast; use it with
   visual-regression tooling, not instead of it.
 - English only out of the box.
