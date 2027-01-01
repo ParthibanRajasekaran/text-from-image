@@ -83,6 +83,21 @@ describe('change-safety-gates: diff rules', () => {
   });
 });
 
+describe('change-safety-gates: api baseline', () => {
+  const p = 'packages/rendercheck/api.baseline.json';
+  it('change-safety-gates: Baseline line removed', () => {
+    expect(rules(diff(p, [], ['    "value verifyText",']))).toEqual(['api-baseline-shrunk']);
+    expect(rules(diff(p, ['    "value verifyText2",'], ['    "value verifyText",']))).toEqual(['api-baseline-shrunk']);
+    expect(rules(diff(p, [], ['    "value verifyText",']), ['api-baseline-shrunk'])).toEqual([]);
+  });
+
+  it('change-safety-gates: Baseline line added', () => {
+    expect(rules(diff(p, ['    "value newThing",', '    "value verifyText"'], ['    "value verifyText"']))).toEqual([]);
+    expect(rules(diff(p, ['    "value verifyText",'], ['    "value verifyText"']))).toEqual([]);
+    expect(rules(diff(p, ['    "value brandNew",']))).toEqual([]);
+  });
+});
+
 describe('change-safety-gates: protected paths', () => {
   it('change-safety-gates: Workflow edited', () => {
     const hits = checkProtectedPaths(['.github/workflows/quality.yml', 'README.md'], []);
@@ -95,6 +110,8 @@ describe('change-safety-gates: protected paths', () => {
       'packages/rendercheck/__tests__/core-verification-traceability.spec.ts',
       'packages/rendercheck/__tests__/mcp-schemas.snapshot.json',
       'openspec/specs/ai-image-provenance/spec.md',
+      'packages/rendercheck/api.baseline.json',
+      'packages/rendercheck/scripts/api-surface.mjs',
       'AGENTS.md',
     ]) {
       expect(checkProtectedPaths([f], []), f).toHaveLength(1);
