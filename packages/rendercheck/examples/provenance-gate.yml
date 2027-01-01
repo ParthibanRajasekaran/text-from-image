@@ -1,0 +1,36 @@
+# Example only: copy it to .github/workflows/ in your own project. The image path appears twice, so change
+# both IMAGE and the paths filter.
+# It reads the metadata an image file already carries. It never looks at pixels, and a file without
+# metadata passes, because missing metadata proves nothing.
+# Anyone can strip or add metadata, so a failure is a prompt to look and a pass is not a clearance.
+name: provenance-gate
+on:
+  pull_request:
+    # Remove this filter to make the workflow a required check. GitHub skips it when no path matches, and a
+    # skipped required check stays pending and blocks the merge.
+    paths:
+      - assets/hero.png
+
+permissions:
+  contents: read
+
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: assets/hero.png
+      # Pin a release, so that a new version cannot change the result.
+      RENDERCHECK_VERSION: 0.9.3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # npm exits with code 1 when a download fails, so the install has its own step.
+      - name: Install RenderCheck
+        run: npm install --no-save "@rendercheck/sdk@$RENDERCHECK_VERSION"
+      # Exit code 1: the metadata claims AI involvement. Exit code 2: the file is missing or unusable.
+      # npx --no also exits with code 1 when the package is missing. The install step above fails first in that
+      # case, so code 1 here comes from --fail-on.
+      - name: Check the image metadata
+        run: npx --no @rendercheck/sdk provenance "$IMAGE" --fail-on ai-claim
