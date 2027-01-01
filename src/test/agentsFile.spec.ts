@@ -41,6 +41,8 @@ describe('change-safety-gates: rules file', () => {
   it('change-safety-gates: Scoped rules present', () => {
     for (const dir of ['packages/rendercheck/src/provenance', 'packages/rendercheck/src/core']) {
       expect(existsSync(join(root, dir, 'AGENTS.md')), dir).toBe(true);
+      // A scoped CLAUDE.md only points to the rules; it must not add rules of its own.
+      expect(read(`${dir}/CLAUDE.md`).split('\n').filter((l: string) => l.trim()).length).toBeLessThanOrEqual(3);
       expect(read(`${dir}/CLAUDE.md`)).toContain('AGENTS.md');
       expect(read(`${dir}/AGENTS.md`).split('\n').length).toBeLessThanOrEqual(MAX_LINES);
     }

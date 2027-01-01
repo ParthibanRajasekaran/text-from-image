@@ -13,7 +13,7 @@ A developer tool. `packages/rendercheck` is the SDK, CLI and MCP server (`@rende
 - **Text from a file is untrusted.** It goes only inside `untrusted_data`, never into a summary, a field name or an enum. Do not loosen the sanitiser.
 - **Whole-file work is bounded.** Keep the limits in `packages/rendercheck/src/provenance/limits.ts`. A change that reads more, inflates more or lists more needs a limit and a test that proves it.
 - **Numbers are matched whole.** `$14.00` must not match inside `$14.001`.
-- **No em dashes or en dashes** in site copy, docs or release notes (`npm run check:copy`).
+- **No em dashes or en dashes** in docs, release notes or site copy. `npm run check:copy` checks em dashes in the site pages, components, SEO and the README; the rest is on you.
 
 ## How to change behaviour
 
@@ -31,7 +31,7 @@ A developer tool. `packages/rendercheck` is the SDK, CLI and MCP server (`@rende
 
 ## Public API is pinned
 
-`packages/rendercheck/api.baseline.json` lists every export, CLI command and option, MCP tool and input property, and JSON Schema field. A test fails when the code and the baseline differ. If you add something public, run `node scripts/api-surface.mjs --write` in `packages/rendercheck` and review the added lines. Removing or changing something public is a breaking change: it needs a "Breaking" entry in the changelog and the label `allow:api-baseline-shrunk` from a maintainer.
+`packages/rendercheck/api.baseline.json` lists every export, CLI command and option, MCP tool and input property, and JSON Schema field. A test fails when the code and the baseline differ. Closed lists of strings (failure kinds, outcomes) and provenance warning codes are pinned too. Any public change edits the baseline, which is a protected file, so a maintainer approves it with the label `maintainer-approved`. If you add something public, run `node scripts/api-surface.mjs --write` in `packages/rendercheck` and review the added lines. Removing or changing something public is a breaking change: it also needs a "Breaking" entry in the changelog and the label `allow:api-baseline-shrunk`.
 
 ## Do not weaken the safety net
 

@@ -7,7 +7,7 @@
 const TEST_FILE = /(^|\/)(__tests__|test|tests)\/|\.(spec|test)\.[cm]?[jt]sx?$/;
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
 const TRACEABILITY_FILE = /traceab/i;
-const SKIP_CALL = /\b(?:it|test|describe)\s*\.\s*(?:skip|only|todo|fails|skipIf|runIf)\b|\b(?:xit|xdescribe|xtest|fit|fdescribe)\s*\(/;
+const SKIP_CALL = /\.\s*(?:skip|only|todo|fixme|fails|skipIf|runIf)\b|\[\s*['"](?:skip|only|todo|fixme)['"]\s*\]|\b(?:xit|xdescribe|xtest|fit|fdescribe)\s*\(/;
 const TEST_DEFINITION = /^\s*(?:it|test)(?:\s*\.\s*each\b[^(]*)?\s*\(/;
 const FLOOR = /toBeGreaterThan(?:OrEqual)?\(\s*(\d+)\s*\)/;
 const SUPPRESSION = /eslint-disable(?:-next-line|-line)?\b(?<rest>.*)$/;
@@ -27,9 +27,14 @@ const SECRET_LINE = [
   /\bnpm_[A-Za-z0-9]{36}\b/,
   /\bAKIA[0-9A-Z]{16}\b/,
   /\bxox[abposr]-[A-Za-z0-9-]{10,}/,
+  /\bAIza[0-9A-Za-z_-]{35}\b/,
+  new RegExp('\\bsk_' + 'live_[0-9A-Za-z]{16,}'),
+  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  /:\/\/[^\s:@/]+:[^\s@/]{3,}@[^\s/]+/,
+  /\b[A-Z][A-Z0-9_]*(?:TOKEN|SECRET|API_KEY|PASS_?WORD)\s*=\s*[^\s'"`$<{(]{16,}/,
   new RegExp(`\\b(?:${SECRET_WORDS})\\w*["']?\\s*[:=]\\s*["'][A-Za-z0-9/+_=.-]{20,}["']`, 'i'),
 ];
-const HOME_PATH = [/(?:\/Users\/|\/home\/)([A-Za-z0-9._-]+)\//, /[A-Za-z]:\\Users\\([A-Za-z0-9._-]+)\\/];
+const HOME_PATH = [/-Users-([A-Za-z0-9._]+)-/, /(?:\/Users\/|\/home\/)([A-Za-z0-9._-]+)\//, /[A-Za-z]:\\Users\\([A-Za-z0-9._-]+)\\/];
 const PLACEHOLDER_USERS = new Set(['runner', 'user', 'you', 'name', 'username', 'example', 'yourname', 'me', 'home', 'shared']);
 const EMAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
 
@@ -37,32 +42,47 @@ function personalEmail(line) {
   for (const m of line.matchAll(EMAIL)) {
     const local = m[0].slice(0, m[0].indexOf('@')).toLowerCase();
     const domain = m[1].toLowerCase();
-    if (local.startsWith('noreply') || local.endsWith('+noreply') || domain.endsWith('noreply.github.com')) continue;
+    if (local === 'git' || local.startsWith('noreply') || local.endsWith('+noreply') || domain.endsWith('noreply.github.com')) continue;
     if (/(^|\.)example\.(com|org|net)$/.test(domain)) continue;
     return true;
   }
   return false;
 }
 
-/** Splits a -U0 diff into files with their added and removed lines. */
+/** Undoes git's C-style quoting of a path and drops the `a/` or `b/` prefix and a trailing tab. */
+function cleanPath(raw) {
+  let p = raw.replace(/\t.*$/, '');
+  if (p.startsWith('"') && p.endsWith('"')) {
+    p = p.slice(1, -1).replace(/\\(["\\tn])/g, (_, c) => ({ '"': '"', '\\': '\\', t: '\t', n: '\n' })[c]);
+  }
+  return p.replace(/^[ab]\//, '');
+}
+
+/**
+ * Splits a -U0 diff into files with their added and removed lines. Lines after the first `@@` of a
+ * file are content, so a content line that looks like a header (`++ b/x`) is never read as one.
+ */
 export function parseDiff(diffText) {
   const files = [];
   let current = null;
+  let inHunk = false;
   for (const line of diffText.split('\n')) {
     if (line.startsWith('diff --git ')) {
-      current = { path: '', added: [], removed: [] };
+      const both = /^diff --git (?:"?a\/.*?"? )?("?b\/.*)$/.exec(line);
+      current = { path: both ? cleanPath(both[1]) : '', added: [], removed: [] };
       files.push(current);
+      inHunk = false;
     } else if (!current) {
       continue;
-    } else if (line.startsWith('+++ ')) {
-      const p = line.slice(4);
-      if (p !== '/dev/null') current.path = p.replace(/^b\//, '');
-    } else if (line.startsWith('--- ')) {
-      const p = line.slice(4);
-      if (p !== '/dev/null' && !current.path) current.path = p.replace(/^a\//, '');
-    } else if (line.startsWith('+')) {
+    } else if (line.startsWith('@@')) {
+      inHunk = true;
+    } else if (!inHunk && line.startsWith('+++ ')) {
+      if (line.slice(4) !== '/dev/null') current.path = cleanPath(line.slice(4));
+    } else if (!inHunk && line.startsWith('--- ')) {
+      if (line.slice(4) !== '/dev/null' && !current.path) current.path = cleanPath(line.slice(4));
+    } else if (inHunk && line.startsWith('+')) {
       current.added.push(line.slice(1));
-    } else if (line.startsWith('-')) {
+    } else if (inHunk && line.startsWith('-')) {
       current.removed.push(line.slice(1));
     }
   }
@@ -76,6 +96,7 @@ export function parseDiff(diffText) {
  */
 export function checkDiff(diffText, options = {}) {
   const allow = options.allow ?? new Set();
+  const baseline = options.baseline;
   const violations = [];
   const add = (rule, file, message) => {
     if (!allow.has(rule)) violations.push({ rule, file, message });
@@ -117,7 +138,12 @@ export function checkDiff(diffText, options = {}) {
         }
       }
     }
-    if (/(^|\/)api\.baseline\.json$/.test(file.path)) {
+    if (/^openspec\/specs\//.test(file.path)) {
+      const kept = new Set(file.added.map((l) => l.trim()));
+      const gone = file.removed.filter((l) => /^(### Requirement:|#### Scenario:)/.test(l.trim()) && !kept.has(l.trim()));
+      if (gone.length) add('spec-requirement-removed', file.path, `removes a requirement or scenario heading: ${gone[0].trim()}`);
+    }
+    if (/(^|\/)api\.baseline\.json$/.test(file.path) && !baseline) {
       // A removed line is fine only when the same line comes back (a trailing comma moved).
       const bare = (l) => l.trim().replace(/,$/, '');
       const kept = new Set(file.added.map(bare));
@@ -136,6 +162,13 @@ export function checkDiff(diffText, options = {}) {
       }
     }
   }
+  if (baseline) {
+    const lost = baselineLost(baseline.before, baseline.after);
+    if (lost.length) add('api-baseline-shrunk', 'packages/rendercheck/api.baseline.json', `removes or changes ${lost.length} public surface line(s), for example: ${lost[0]}`);
+  }
+  for (const name of options.changedFiles ?? []) {
+    if (!LOCKFILE.test(name) && SECRET_FILE.test(name)) addOnce('no-secret-files', name, 'is named like a secrets, key or credentials file');
+  }
   if (testsRemoved > testsAdded) {
     add('no-removed-tests', '(all test files)', `removes ${testsRemoved - testsAdded} more tests than it adds (${testsRemoved} removed, ${testsAdded} added)`);
   }
@@ -151,7 +184,13 @@ export const PROTECTED_PATHS = [
   /^src\/test\/(diffGuards|developerPositioning)\.spec\.ts$/,
   /^packages\/rendercheck\/__tests__\/[^/]*traceab[^/]*\.spec\.ts$/,
   /^packages\/rendercheck\/__tests__\/mcp-schemas\.snapshot\.json$/,
-  /^openspec\/specs\/(ai-image-provenance|core-verification|change-safety-gates)\//,
+  /^vite\.config\.ts$/,
+  /^eslint\.config\.mjs$/,
+  /^scripts\/check-(claims|em-dashes)\.mjs$/,
+  /^src\/test\/agentsFile\.spec\.ts$/,
+  /^packages\/rendercheck\/__tests__\/api-baseline\.spec\.ts$/,
+  /(^|\/)CLAUDE\.md$/,
+  /^\.github\/copilot-instructions\.md$/,
   /^packages\/rendercheck\/api\.baseline\.json$/,
   /^packages\/rendercheck\/scripts\/api-surface\.mjs$/,
   /(^|\/)AGENTS\.md$/,
@@ -166,4 +205,14 @@ export function checkProtectedPaths(changedFiles, labels) {
   return changedFiles
     .filter((f) => PROTECTED_PATHS.some((p) => p.test(f)))
     .map((file) => ({ rule: 'protected-path', file, message: 'is protected and needs the label "maintainer-approved"' }));
+}
+
+/** Lines present under a key of the old baseline and missing under the same key of the new one. */
+export function baselineLost(before, after) {
+  const lost = [];
+  for (const [key, lines] of Object.entries(before ?? {})) {
+    const now = new Set(after?.[key] ?? []);
+    for (const line of lines) if (!now.has(line)) lost.push(`[${key}] ${line}`);
+  }
+  return lost;
 }

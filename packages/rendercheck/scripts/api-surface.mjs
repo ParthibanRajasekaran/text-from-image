@@ -49,7 +49,12 @@ function symbolLines(entries) {
       }
       if (symbol.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.TypeAlias)) {
         const type = checker.getDeclaredTypeOfSymbol(symbol);
-        // Unions of string literals expose the members of `String` (well-known symbols carry unstable ids).
+        // A closed list of strings (FailureKind, Outcome, ...) is pinned member by member.
+        if (type.isUnion() && type.types.every((t) => t.isStringLiteral())) {
+          for (const member of type.types) lines.push(`${exported.name} = ${JSON.stringify(member.value)}`);
+          continue;
+        }
+        // Other unions expose the members of `String` (well-known symbols carry unstable ids).
         if (!(type.flags & ts.TypeFlags.Object) && !type.isIntersection()) continue;
         for (const prop of type.getProperties()) {
           if (prop.name.startsWith('__@')) continue;
@@ -91,6 +96,8 @@ export function collectSurface() {
   const cli = read('src/cli/index.ts');
   surface['cli commands'] = [...new Set([...cli.matchAll(/cmd === '([a-z-]+)'/g)].map((m) => m[1]))].sort();
   surface['cli options'] = [...read('src/cli/args.ts').matchAll(/^\s+'?([a-z-]+)'?: \{ type/gm)].map((m) => m[1]).sort();
+  const warningList = /const WARNING_ORDER = \[([^\]]*)\]/.exec(read('src/provenance/assess.ts'));
+  surface['provenance warning codes'] = [...(warningList?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort();
   surface['mcp tools'] = [...read('src/mcp/server.ts').matchAll(/registerTool\(\s*'([a-z_]+)'/g)].map((m) => m[1]).sort();
   const tools = JSON.parse(read('__tests__/mcp-schemas.snapshot.json'));
   for (const [tool, schema] of Object.entries(tools)) {
