@@ -49,10 +49,10 @@ function whatAndWhy(body) {
   // Remove comments until none are left (nested markers can rebuild one), then an unclosed one.
   for (let before = ''; before !== text; ) {
     before = text;
-    text = text.replace(/<!--[\s\S]*?-->/g, '');
+    text = text.replace(/<!--[\s\S]*?--!?>/g, '');
   }
   // An unclosed comment hides the rest of the section when rendered, so it is not text either.
-  return text.replace(/<!--[\s\S]*$/, '').replace(/-->/g, '').trim();
+  return text.replace(/<!--[\s\S]*$/, '').replace(/--!?>/g, '').trim();
 }
 
 export function summarise({ declared, implied }) {

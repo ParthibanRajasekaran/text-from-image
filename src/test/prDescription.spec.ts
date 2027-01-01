@@ -33,6 +33,7 @@ describe('change-safety-gates: pull request scope', () => {
     expect(rules('', ['pages/Home.tsx'])).toContain('pr-description');
     // nested or unclosed comment markers cannot pass as text
     expect(rules(body('<!-<!-- x -->- padding padding padding', ['SDK']), ['packages/rendercheck/src/core/text.ts'])).toEqual(['pr-description']);
+    expect(rules(body('<!-- padding padding padding padding --!>', ['SDK']), ['packages/rendercheck/src/core/text.ts'])).toEqual(['pr-description']);
     expect(rules(body('<!-- never closed, and long enough to count as text', ['SDK']), ['packages/rendercheck/src/core/text.ts'])).toEqual(['pr-description']);
     expect(rules(body('', ['SDK']), ['pages/Home.tsx'], 'me', ['pr-description'])).not.toContain('pr-description');
   });
