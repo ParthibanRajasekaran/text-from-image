@@ -1,5 +1,5 @@
 name: Change safety
-# Reads the diff of a pull request. The check scripts come from a checkout of the base branch, so a
+# Reads the diff of a pull request. The check scripts come from a checkout of the base branch outside the workspace, so a
 # pull request cannot edit the scripts that judge it. It cannot protect this workflow file itself:
 # that needs a required CODEOWNERS approval for .github/ (see AGENTS.md). It uses the pull_request
 # trigger because GitHub blocks pull_request_target by default in public repositories.
@@ -24,20 +24,22 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
-          path: base
+          path: ${{ runner.temp }}/guards
           persist-credentials: false
       - name: Weakened tests, floors or lint rules
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GUARDS_DIR: ${{ runner.temp }}/guards
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: |
           ALLOW_RULES=$(printf '%s' "$LABELS" | tr ',' '\n' | sed -n 's/^allow://p' | paste -sd, -)
           export ALLOW_RULES
-          node base/scripts/check-diff-guards.mjs "$BASE_SHA" "$HEAD_SHA"
+          node "$GUARDS_DIR/scripts/check-diff-guards.mjs" "$BASE_SHA" "$HEAD_SHA"
       - name: Protected paths
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GUARDS_DIR: ${{ runner.temp }}/guards
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node base/scripts/check-protected-paths.mjs "$BASE_SHA" "$HEAD_SHA"
+        run: node "$GUARDS_DIR/scripts/check-protected-paths.mjs" "$BASE_SHA" "$HEAD_SHA"
