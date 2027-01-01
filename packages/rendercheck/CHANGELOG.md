@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Root GitHub Action metadata for failure-record annotations, with optional screenshot artifact upload disabled by default.
+
+### Fixed
+
+- An empty report summary now says no failure records were found, without implying tests ran or passed.
+
 ## [0.10.1] - 2027-01-01
 
 ### Fixed

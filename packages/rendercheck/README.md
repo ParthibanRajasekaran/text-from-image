@@ -482,6 +482,34 @@ switch them off there). A failure is recorded once, after the last retry, and a 
 GitHub annotations attach to source lines, not screen coordinates, so the region is written in the message and
 drawn on the screenshot. Everything stays in your workflow: no service, no token, no network call.
 
+### Root Action (release candidate)
+
+The root composite action is a candidate for GitHub Marketplace distribution; the nested action above
+remains available. After a release containing the root metadata, pin the full reviewed commit SHA
+in a consumer workflow. The Action reads records written by your existing tests; it does not run
+them. Use Node 22 or later on a runner that supports the pinned artifact action and set the test
+step to fail normally. Only run on synthetic or redacted test data: annotations and summaries can
+include recognized text. Screenshot artifact upload is off by default for the root action.
+
+```yaml
+# After a tagged release containing the root action, replace RELEASE_COMMIT_SHA.
+# The placeholder is not a usable ref.
+permissions:
+  contents: read
+steps:
+  - run: npx playwright test
+  - uses: ParthibanRajasekaran/rendercheck@RELEASE_COMMIT_SHA
+    if: always()
+    with:
+      report-dir: rendercheck-report
+      upload: 'false'
+```
+
+This snippet assumes checkout, Node and dependencies are already set up. The `failures` output
+counts records found, not passed tests. Zero may mean no report was generated. Upload only when
+the workflow's audience is authorized to see its report. The Marketplace listing and hosted
+execution are not claimed by this candidate.
+
 ## What it can and cannot do
 
 - **OCR is not perfect.** It can misread `l`/`I`/`1` and `O`/`0`, and it can skip text. Light text on a

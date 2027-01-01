@@ -1,0 +1,41 @@
+name: RenderCheck report
+description: Turn RenderCheck failure records into GitHub annotations and a job summary.
+author: Parthiban Rajasekaran
+branding:
+  icon: eye
+  color: purple
+
+inputs:
+  report-dir:
+    description: Directory containing RenderCheck failure records.
+    default: rendercheck-report
+  upload:
+    description: Opt in to uploading the report directory, including screenshots and OCR text.
+    default: 'false'
+  artifact-name:
+    description: Unique name for the uploaded report artifact.
+    default: rendercheck-report
+
+outputs:
+  failures:
+    description: Number of recorded failing assertions read; not a test verdict.
+    value: ${{ steps.annotate.outputs.failures }}
+
+runs:
+  using: composite
+  steps:
+    - id: upload
+      if: ${{ always() && inputs.upload == 'true' && hashFiles(format('{0}/*.json', inputs.report-dir)) != '' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.report-dir }}
+        retention-days: 14
+    - id: annotate
+      if: ${{ always() }}
+      shell: bash
+      env:
+        ACTION_DIR: ${{ github.action_path }}
+        RENDERCHECK_REPORT_DIR: ${{ inputs.report-dir }}
+        RENDERCHECK_ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+      run: node "$ACTION_DIR/packages/rendercheck/action/annotate.mjs"

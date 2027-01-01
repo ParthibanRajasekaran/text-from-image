@@ -53,7 +53,7 @@ describe('summaryMarkdown', () => {
     expect(md).toContain('(https://example.com/artifact/1)');
   });
   it('says so when there are no failures', () => {
-    expect(summaryMarkdown([], '/w')).toContain('No failing assertions');
+    expect(summaryMarkdown([], '/w')).toContain('No failure records found');
   });
 });
 
@@ -80,5 +80,27 @@ describe('main', () => {
     expect(fs.readFileSync(summary, 'utf8')).toContain('12 failing assertions');
     expect(fs.readFileSync(output, 'utf8')).toBe('failures=12\n');
     expect(readRecords(path.join(dir, 'missing'))).toEqual([]);
+  });
+});
+
+describe('root marketplace candidate', () => {
+  it('ci-reporting: Root action shares the report reader', () => {
+    const metadata = fs.readFileSync(path.join(__dirname, '../../../action.yml'), 'utf8');
+    expect(metadata).toContain('github.action_path');
+    expect(metadata).toContain('/packages/rendercheck/action/annotate.mjs');
+    expect(metadata).toContain('steps.annotate.outputs.failures');
+    expect(fs.existsSync(path.join(__dirname, '../action/annotate.mjs'))).toBe(true);
+  });
+
+  it('ci-reporting: Artifact upload is opt-in', () => {
+    const metadata = fs.readFileSync(path.join(__dirname, '../../../action.yml'), 'utf8');
+    expect(metadata).toMatch(/upload:\n\s+description:.*\n\s+default: 'false'/);
+    expect(metadata).toMatch(/uses: actions\/upload-artifact@[a-f0-9]{40}/);
+  });
+
+  it('ci-reporting: Empty reports do not imply passing tests', () => {
+    const message = summaryMarkdown([], '/w');
+    expect(message).toContain('No failure records found');
+    expect(message).toContain('does not establish that tests ran or passed');
   });
 });

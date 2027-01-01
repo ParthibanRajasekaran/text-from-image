@@ -62,7 +62,7 @@ export function toAnnotation(record, workspace) {
 const cell = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 
 export function summaryMarkdown(records, workspace, artifactUrl) {
-  if (!records.length) return '### RenderCheck\n\nNo failing assertions.\n';
+  if (!records.length) return '### RenderCheck\n\nNo failure records found. This does not establish that tests ran or passed.\n';
   const rows = records.map((r) => {
     const f = repoPath(r.file, workspace);
     const loc = f ? `\`${f}${r.line ? `:${r.line}` : ''}\`` : '';
@@ -77,7 +77,7 @@ export function summaryMarkdown(records, workspace, artifactUrl) {
     '',
     artifactUrl
       ? `Screenshots with the failing text outlined in red: [download the report](${artifactUrl}).`
-      : 'Screenshots with the failing text outlined in red are in the report directory.',
+      : 'If generated, screenshots with the failing text outlined in red remain in the report directory.',
     '',
   ].join('\n');
 }
