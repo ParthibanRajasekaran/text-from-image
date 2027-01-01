@@ -279,6 +279,7 @@ describe('change-safety-gates: protected paths', () => {
       'vite.config.ts',
       'eslint.config.mjs',
       'src/test/agentsFile.spec.ts',
+      'src/test/workflowSafety.spec.ts',
       'packages/rendercheck/src/core/CLAUDE.md',
       '.github/copilot-instructions.md',
       'packages/rendercheck/api.baseline.json',
