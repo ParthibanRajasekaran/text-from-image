@@ -29,6 +29,10 @@ A developer tool. `packages/rendercheck` is the SDK, CLI and MCP server (`@rende
 - `npm run check:copy` at the root.
 - `npx eslint --max-warnings=0 <changed files>`.
 
+## Public API is pinned
+
+`packages/rendercheck/api.baseline.json` lists every export, CLI command and option, MCP tool and input property, and JSON Schema field. A test fails when the code and the baseline differ. If you add something public, run `node scripts/api-surface.mjs --write` in `packages/rendercheck` and review the added lines. Removing or changing something public is a breaking change: it needs a "Breaking" entry in the changelog and the label `allow:api-baseline-shrunk` from a maintainer.
+
 ## Do not weaken the safety net
 
 These fail the `Change safety` check unless a maintainer labels the pull request:

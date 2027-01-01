@@ -68,6 +68,13 @@ export function checkDiff(diffText, options = {}) {
         }
       }
     }
+    if (/(^|\/)api\.baseline\.json$/.test(file.path)) {
+      // A removed line is fine only when the same line comes back (a trailing comma moved).
+      const bare = (l) => l.trim().replace(/,$/, '');
+      const kept = new Set(file.added.map(bare));
+      const lost = file.removed.map(bare).filter((l) => l && !kept.has(l));
+      if (lost.length) add('api-baseline-shrunk', file.path, `removes or changes ${lost.length} public surface line(s), for example: ${lost[0]}`);
+    }
     if (TRACEABILITY_FILE.test(file.path)) {
       const removedFloors = file.removed.map((l) => FLOOR.exec(l)).filter(Boolean).map((m) => Number(m[1]));
       const addedFloors = file.added.map((l) => FLOOR.exec(l)).filter(Boolean).map((m) => Number(m[1]));
@@ -96,6 +103,8 @@ export const PROTECTED_PATHS = [
   /^packages\/rendercheck\/__tests__\/[^/]*traceab[^/]*\.spec\.ts$/,
   /^packages\/rendercheck\/__tests__\/mcp-schemas\.snapshot\.json$/,
   /^openspec\/specs\/(ai-image-provenance|core-verification|change-safety-gates)\//,
+  /^packages\/rendercheck\/api\.baseline\.json$/,
+  /^packages\/rendercheck\/scripts\/api-surface\.mjs$/,
   /^AGENTS\.md$/,
 ];
 
