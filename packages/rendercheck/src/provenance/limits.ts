@@ -39,5 +39,8 @@ export const MAX_UNTRUSTED_TOTAL_CHARS = 4096;
 /** Most bytes of compressed text inflated across one whole file. Uncompressed values are bounded by the file size. */
 export const MAX_INFLATED_TOTAL_BYTES = 32 * MIB;
 
+/** Most signals listed in one report. Every signal read still counts towards the outcome. */
+export const MAX_SIGNALS_LISTED = 1000;
+
 /** Most unreadable signals listed one by one; any further ones are folded into one aggregate entry. */
 export const MAX_UNREADABLE_LISTED = 100;

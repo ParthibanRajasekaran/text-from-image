@@ -5,8 +5,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DASH = String.fromCharCode(0x2014);
 const targets = ['pages', 'components', 'src/seo.tsx', 'README.md'];
 const skip = /(_STRUCTURE\.md|\.spec\.tsx?$)/;

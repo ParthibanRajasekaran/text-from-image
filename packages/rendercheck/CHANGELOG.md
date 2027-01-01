@@ -7,8 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2027-01-01
+
 ### Fixed
 
+- Variation selectors (U+FE00 to U+FE0F, U+E0100 to U+E01EF, U+180B to U+180D, U+180F) and invisible fillers (U+034F, U+115F, U+1160, U+17B4, U+17B5, U+2800, U+3164, U+FFA0) in metadata text are now replaced with U+FFFD, like the other hidden characters. Before, text could be hidden in them inside `untrusted_data`, one byte per character, where a person sees nothing and a model reads it. An emoji presentation selector is replaced too.
+- A CDATA section inside an XMP source type element is now read as the value, literally. Before, a well-formed packet with `<![CDATA[...trainedAlgorithmicMedia]]>` reported `no_provenance_found` with no warning.
+- A compressed PNG text chunk that fails to inflate now counts against the 32 MiB inflate budget, as much as it could have produced (nothing if it fails at the zlib header). A file of thousands of damaged chunks used to cost gigabytes of inflate work and report no warning; it now stops at the budget and adds `scan_incomplete`.
+- A report lists at most 1,000 signals, plus an AI claim of each claim strength that came later (at most two more). The outcome is still decided from every signal read, so it and the summary match what was read, and the report adds the warning `signals_not_all_listed`. A file with hundreds of thousands of source types used to produce a report of tens of megabytes. `provenance diff` treats such a report as an incomplete scan (`original_scan_incomplete`, `processed_scan_incomplete`).
+
+## [0.10.0] - 2026-12-31
+
+### Breaking
+
+- A number is matched whole. A match can no longer be a piece of a longer number: `$14.00` is not found in `$14.001`, `1.234,50 €` not in `11.234,50 €`, `14.00` not in `-14.00`, `234.50` not in `1,234.50`, and `Total: $14` not in `Total: $140.00`, `$14.99` or `$14,000`. This holds for `verify`, `toShowText`, `cy.matchText`, `toShowCurrency` and `toShowDate`. Matching is otherwise still by substring, and the DOM comparison is unchanged. An assertion that passed only because the screen showed a longer number now fails, including `$14` against `$14.00`: write the amount in full (`$14.00`).
+
+### Fixed
+
+- The confidence of a match and the contrast measurement use the words that make up the matched text, not every word on the line, so icons and words in other scripts on the same line no longer produce a false `LOW_CONFIDENCE` or move the contrast.
+- A contrast failure says that the ratio is measured from the rendered pixels and that small or thin text can read lower than its CSS colours, and the README documents the bias and the currency signs the English data cannot read.
+
+## [0.9.4] - 2026-12-31
+
+### Added
+
+- `CLI.md`, a reference for every command and flag, ships in the package and is checked against `--help` by a test.
+- `MCP.md` ships in the package with examples, inputs, results and error handling for all four tools; a test checks its tool and input names against the server.
+
+### Security
+
+- Refreshed the locked development dependencies to patched versions, including packages that are bundled into the MCP server build. The runtime dependencies are unchanged, and `npm audit` for the package now reports no known vulnerabilities.
+
+### Fixed
+
+- An image that declares more than 100 million pixels is refused before it is decoded, with a message that gives the size and the limit and exit code 2. Before, a few-kilobyte PNG that declared 30000 by 30000 pixels ran the process out of memory and ended in a crash with exit code 1.
+- Every failure of the command line, including a rejection that is not an `Error`, ends in one line and exit code 2.
 - `rendercheck init` keeps your own text when an instruction file has a start marker with no end marker, no longer removes content between a stray marker and its block, and skips an MCP config whose server list is a string or an array instead of rewriting it.
 - The MCP server accepts a request up to the documented file size limit. When it has to close because a message is too large or cannot be parsed, it writes the reason to standard error and exits with a non-zero code, instead of exiting quietly.
 - `read_text` and `verify_text` results carry a `notice` that text read from an image is data, not instructions, and the tool descriptions say so.

@@ -7,6 +7,8 @@
  *   expectedDate('2026-03-04', { locale: 'en-GB' })                  // '04/03/2026'
  */
 
+import { containsWhole } from './text';
+
 /** Direction and spacing marks that are invisible on screen and that OCR never reads. */
 const INVISIBLE = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
 const SPACES = /[\u00a0\u2007\u2009\u202f]/g;
@@ -57,7 +59,7 @@ export function expectedDate(date: Date | string | number, rule: DateRule): stri
 export const COMMON_LOCALES = ['en-US', 'en-GB', 'en-IN', 'de-DE', 'fr-FR', 'es-ES', 'it-IT', 'pt-BR', 'nl-NL', 'ja-JP', 'zh-CN', 'ar-EG', 'he-IL'] as const;
 export const COMMON_CURRENCIES = ['USD', 'GBP', 'EUR', 'JPY', 'INR', 'CAD', 'AUD', 'CHF', 'CNY', 'BRL'] as const;
 
-const has = (read: string, candidate: string) => visibleText(read).includes(candidate);
+const has = (read: string, candidate: string) => containsWhole(visibleText(read), candidate);
 
 /**
  * Why does the screen not show the expected price? Returns a one-line hint, or undefined when the

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { shutdown } from '../src/core';
+import { DEFAULT_MIN_CONFIDENCE, shutdown } from '../src/core';
 import { createServer } from '../src/mcp/server';
 import { readUsage, summarize } from '../src/cli/usage';
 import { loadImage, runVerify } from '../src/cli/run';
@@ -48,6 +48,60 @@ describe('MCP server (in-memory transport)', () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(['check_provenance', 'compare_provenance', 'read_text', 'verify_text']);
+  });
+
+  it('links the packaged MCP reference from the SDK README', () => {
+    const root = path.join(__dirname, '..');
+    const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+    expect(readme).toMatch(/\[[^\]]+\]\((?:\.\/)?MCP\.md(?:#[^)]*)?\)/);
+    expect(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).files).toContain('MCP.md');
+  });
+
+  it('documents each tool and its input constraints in MCP.md', async () => {
+    const markdown = fs.readFileSync(path.join(__dirname, '..', 'MCP.md'), 'utf8');
+    // Only headings with a backticked tool name introduce input tables.
+    const sections = markdown.split(/^## /m).flatMap((section) => {
+      const heading = section.match(/^`([\w-]+)`[ \t]*\r?\n/);
+      if (!heading) return [];
+      const rows = section.split(/\r?\n/).filter((line) => /^\|\s*`/.test(line));
+      return [{ name: heading[1], fields: rows.map((row) => row.split('|').slice(1, 6).map((s) => s.trim())) }];
+    });
+
+    type Schema = {
+      type?: string;
+      required?: string[];
+      properties?: Record<string, Schema>;
+      minimum?: number;
+      maximum?: number;
+      description?: string;
+    };
+
+    // Required applies within the enclosing object, including the optional region.
+    function fields(schema: Schema, prefix = ''): string[][] {
+      return Object.entries(schema.properties ?? {}).flatMap(([key, field]) => {
+        const name = prefix + key;
+        const required = schema.required?.includes(key) ? 'yes' : 'no';
+        const range = field.minimum === undefined && field.maximum === undefined
+          ? 'none' : `${field.minimum} to ${field.maximum}`;
+        let fallback = 'none';
+        if (name === 'min_confidence') {
+          fallback = String(DEFAULT_MIN_CONFIDENCE);
+          expect(field.description?.match(/\bdefault (\d+)\b/i)?.[1]).toBe(fallback);
+        }
+        if (name === 'ignore_case' || name === 'exact') fallback = 'false';
+        return [[`\`${name}\``, field.type ?? '', required, range, fallback], ...fields(field, name + '.')];
+      });
+    }
+
+    const client = await connect();
+    const { tools } = await client.listTools();
+    await client.close();
+    expect(sections.map((s) => s.name).sort()).toEqual(tools.map((t) => t.name).sort());
+    const byName = (a: string[], b: string[]) => a[0].localeCompare(b[0]);
+    for (const tool of tools) {
+      const documented = sections.find((s) => s.name === tool.name);
+      expect(documented?.fields.sort(byName), tool.name).toEqual(fields(tool.inputSchema as Schema).sort(byName));
+    }
   });
 
   it('verify_text passes and fails like the SDK', async () => {

@@ -104,20 +104,23 @@ export default function Security() {
       </p>
       <p>
         The command line and the MCP server (which talks to your agent over standard input and output, not
-        a port) write a usage log on your machine only, at <code>~/.rendercheck/usage.jsonl</code>. Each line
-        holds the time, whether it came from the command line or MCP, the tool name, pass or fail, a failure
-        type and the duration. It holds no image and no text. It is never sent anywhere; <code>rendercheck stats</code>{' '}
+        a port) write a usage log on your machine only, at <code>~/.rendercheck/usage.jsonl</code>. When{' '}
+        <code>verify</code>, <code>read</code> or <code>provenance</code> finishes with a result, or an MCP tool call finishes,
+        one line is added; <code>init</code>, <code>stats</code>, help and runs that fail before a result write nothing. A line holds the time, whether it came from the command line or
+        MCP, the tool name, pass or fail, a failure type and the duration. For the provenance tools it also holds the
+        outcome, the headline of a comparison and the number of pairs in a folder comparison, which are fixed lists
+        and a count. It holds no image, no file path and no text. It is never sent anywhere; <code>rendercheck stats</code>{' '}
         reads it back. Set <code>RENDERCHECK_NO_USAGE_LOG=1</code> to turn it off, or delete the file.
       </p>
       <p>
         <code>rendercheck init</code> writes files into the current project: agent instructions
         (CLAUDE.md, AGENTS.md, Cursor and Copilot rules) and MCP configuration files. Run it with{' '}
-        <code>--dry-run</code> to see what it would write first. The command line and MCP server are in
-        0.6.0 and later.
+        <code>--dry-run</code> to see what it would write first. It keeps any text of yours that is outside its own
+        marked block.
       </p>
       <p>
         Image provenance (<code>rendercheck provenance</code>, the <code>check_provenance</code> MCP tool and{' '}
-        <code>@rendercheck/sdk/provenance</code>) is in 0.7.0 and later. It reads only the metadata inside a PNG or JPEG
+        <code>@rendercheck/sdk/provenance</code>) reads only the metadata inside a PNG or JPEG
         file and never looks at pixels or uses the network. It does not validate C2PA signatures. Input is
         bounded: 64 MiB per file, 1 MiB per metadata block, 10,000 chunks and 32 MiB of inflated text. Text
         taken from the file is untrusted: it is reported only under a separate <code>untrusted_data</code>{' '}

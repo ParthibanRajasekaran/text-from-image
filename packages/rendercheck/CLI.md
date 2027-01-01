@@ -179,7 +179,7 @@ Pass `--quiet` or `--json` to suppress it.
 - 10,000 chunks/segments inspected per file.
 - 16 levels of JUMBF box nesting and 32 levels of CBOR data nesting.
 - 32 MiB maximum inflated text across a file.
-- 512 Unicode characters per untrusted metadata value, 4,096 per report, and up to 100 individually listed unreadable signals.
+- 512 Unicode characters per untrusted metadata value, 4,096 per report, and up to 100 individually listed unreadable signals and 1,000 individually listed signals (the warning `signals_not_all_listed` says some were left out; an AI claim of each strength is listed even then, and `provenance diff` reports such a side as `original_scan_incomplete` or `processed_scan_incomplete`).
 
 ### Examples
 

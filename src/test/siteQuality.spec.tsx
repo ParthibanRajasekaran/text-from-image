@@ -135,16 +135,26 @@ describe('copy and claims', () => {
     expect(badgeHits('We run a HIPAA programme.')).toEqual(['HIPAA']);
   });
 
-  it('makes the claims script fail on a planted certification, trusted-by line or uptime figure', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claims-'));
-    fs.mkdirSync(path.join(dir, 'scripts'));
-    fs.mkdirSync(path.join(dir, 'pages'));
-    fs.copyFileSync(path.join(root, 'scripts/check-claims.mjs'), path.join(dir, 'scripts/check-claims.mjs'));
-    for (const planted of ['We are SOC 2 certified.', 'Trusted by teams.', '99.9% uptime.', 'Covered by an SLA.']) {
-      fs.writeFileSync(path.join(dir, 'pages/Planted.tsx'), `export const x = '${planted}';\n`);
-      expect(() => execFileSync('node', ['scripts/check-claims.mjs'], { cwd: dir, stdio: 'pipe' }), planted).toThrow();
+  it.each([
+    { script: 'check-claims.mjs', samples: ['We are SOC 2 certified.', 'Trusted by teams.', '99.9% uptime.', 'Covered by an SLA.'] },
+    { script: 'check-em-dashes.mjs', samples: ['Hello\u2014world.'] },
+  ])('runs $script from a directory with spaces', ({ script, samples }) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'copy check-'));
+    try {
+      fs.mkdirSync(path.join(dir, 'scripts'));
+      fs.mkdirSync(path.join(dir, 'pages'));
+      const checker = path.join('scripts', script);
+      fs.copyFileSync(path.join(root, checker), path.join(dir, checker));
+      const page = path.join(dir, 'pages/Planted.tsx');
+      const check = () => execFileSync(process.execPath, [checker], { cwd: dir, stdio: 'pipe' });
+      for (const planted of samples) {
+        fs.writeFileSync(page, `export const x = '${planted}';\n`);
+        expect(check, planted).toThrow(/Planted\.tsx:1/);
+      }
+      fs.writeFileSync(page, "export const x = 'Runs on your machine.';\n");
+      check();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
-    fs.writeFileSync(path.join(dir, 'pages/Planted.tsx'), "export const x = 'Runs on your machine.';\n");
-    execFileSync('node', ['scripts/check-claims.mjs'], { cwd: dir, stdio: 'pipe' });
   });
 });
