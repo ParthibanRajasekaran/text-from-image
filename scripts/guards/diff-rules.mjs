@@ -166,6 +166,12 @@ export function checkDiff(diffText, options = {}) {
     const lost = baselineLost(baseline.before, baseline.after);
     if (lost.length) add('api-baseline-shrunk', 'packages/rendercheck/api.baseline.json', `removes or changes ${lost.length} public surface line(s), for example: ${lost[0]}`);
   }
+  const changed = options.changedFiles;
+  if (changed) {
+    const sdkSource = changed.some((f) => /^packages\/rendercheck\/src\//.test(f) && /\.[cm]?[jt]sx?$/.test(f) && !TEST_FILE.test(f) && !/\.d\.ts$/.test(f));
+    if (sdkSource && !changed.includes('packages/rendercheck/CHANGELOG.md')) add('no-changelog', 'packages/rendercheck/CHANGELOG.md', 'SDK source changed without a changelog entry');
+    if (sdkSource && !changed.some((f) => /^openspec\/(changes|specs)\//.test(f))) add('no-spec-change', 'openspec/', 'SDK source changed without an OpenSpec change');
+  }
   for (const name of options.changedFiles ?? []) {
     if (!LOCKFILE.test(name) && SECRET_FILE.test(name)) addOnce('no-secret-files', name, 'is named like a secrets, key or credentials file');
   }
