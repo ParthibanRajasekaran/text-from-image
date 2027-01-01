@@ -2,6 +2,8 @@
 // RenderCheck GitHub Action: turn failure records into pull request annotations and a job summary.
 // No dependencies, no network. Reads the JSON files RenderCheck wrote on failure.
 import fs from 'node:fs';
+import process from 'node:process';
+import console from 'node:console';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
