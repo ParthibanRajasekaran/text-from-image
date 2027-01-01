@@ -1,8 +1,10 @@
 name: Change safety
-# Runs from the base branch (pull_request_target) and never executes code from the pull request:
-# it only reads the diff, so a pull request cannot edit the check that judges it.
+# Reads the diff of a pull request. The check scripts come from the base commit (extracted outside the workspace), so a
+# pull request cannot edit the scripts that judge it. It cannot protect this workflow file itself:
+# that needs a required CODEOWNERS approval for .github/ (see AGENTS.md). It uses the pull_request
+# trigger because GitHub blocks pull_request_target by default in public repositories.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
@@ -13,26 +15,31 @@ jobs:
     name: Change safety
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the base branch
+      - name: Check out the pull request (diff only, nothing is run from it)
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Fetch the pull request commits (not run)
+      - name: Take the check scripts from the base commit
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head:refs/pr/head"
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/guards"
+          git archive "$BASE_SHA" scripts/guards scripts/check-diff-guards.mjs scripts/check-protected-paths.mjs | tar -x -C "$RUNNER_TEMP/guards"
       - name: Weakened tests, floors or lint rules
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GUARDS_DIR: ${{ runner.temp }}/guards
           LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: |
           ALLOW_RULES=$(printf '%s' "$LABELS" | tr ',' '\n' | sed -n 's/^allow://p' | paste -sd, -)
           export ALLOW_RULES
-          node scripts/check-diff-guards.mjs "$BASE_SHA" refs/pr/head
+          node "$GUARDS_DIR/scripts/check-diff-guards.mjs" "$BASE_SHA" "$HEAD_SHA"
       - name: Protected paths
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GUARDS_DIR: ${{ runner.temp }}/guards
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node scripts/check-protected-paths.mjs "$BASE_SHA" refs/pr/head
+        run: node "$GUARDS_DIR/scripts/check-protected-paths.mjs" "$BASE_SHA" "$HEAD_SHA"

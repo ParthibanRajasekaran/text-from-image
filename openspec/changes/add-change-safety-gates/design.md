@@ -18,3 +18,5 @@ Required checks run the pull request's own copy of the workflow and the tests it
 
 - A rewrite that moves many tests can trip the net count; the `allow:no-removed-tests` label exists for that.
 - The rules match text, so an unusual way to skip a test (a custom wrapper) is not seen. The list of patterns is short on purpose and tested.
+
+**`pull_request`, not `pull_request_target`.** GitHub blocks `pull_request_target` by default in public repositories (from 2 December 2026), and a blocked run ends as a startup failure. The workflow uses `pull_request` and checks out the base branch into `base/` to run the scripts from there. A pull request can still edit the workflow file; only a required CODEOWNERS approval on `.github/` closes that, which is a repository setting.
