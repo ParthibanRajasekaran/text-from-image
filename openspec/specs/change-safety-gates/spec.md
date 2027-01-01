@@ -144,3 +144,45 @@ The system SHALL read changed paths correctly when they contain spaces, quotes o
 #### Scenario: Secret file without added text
 - **WHEN** a pull request adds an empty `.env.local` or a binary `server.pem`
 - **THEN** the check reports rule `no-secret-files`
+
+### Requirement: Workflows are pinned, scoped and injection-safe
+The system SHALL fail the tests when a workflow uses an external action not pinned to a 40-character commit SHA, lacks a top-level `permissions` key, uses `pull_request_target`, uses a secret other than the built-in token outside an allowlisted workflow, uses `id-token: write` outside the release workflow, or interpolates an untrusted event field (title, body, branch name, commit message, author) anywhere except an `if:` condition or an `env:` assignment.
+
+#### Scenario: Unpinned action
+- **WHEN** a workflow uses `actions/checkout@v7`
+- **THEN** the test fails and names the file and the action
+
+#### Scenario: Missing permissions
+- **WHEN** a workflow has no top-level `permissions` key
+- **THEN** the test fails and names the file
+
+#### Scenario: Secret in an unlisted workflow
+- **WHEN** a workflow that is not on the allowlist uses `secrets.NPM_TOKEN`
+- **THEN** the test fails and names the file
+
+#### Scenario: Untrusted text in a shell step
+- **WHEN** a `run:` step interpolates the pull request title or head branch name
+- **THEN** the test fails and names the line
+
+#### Scenario: Current workflows comply
+- **WHEN** the tests run on the repository
+- **THEN** every workflow passes all of these checks
+
+### Requirement: SDK wording never claims what OCR cannot know
+The system SHALL fail the tests when any string or template literal in the SDK source, or any failure message produced by `verifyText`, contains a banned word or phrase from the honest-wording list, and SHALL fail when `FailureKind` is not exactly `NOT_FOUND`, `LOW_CONFIDENCE`, `INSUFFICIENT_CONTRAST` and `DOM_MISMATCH`.
+
+#### Scenario: Banned word in source text
+- **WHEN** a source literal reads "the image is authentic"
+- **THEN** the scan reports it with its file and line
+
+#### Scenario: Source text is honest
+- **WHEN** the scan runs over the SDK source
+- **THEN** it reports nothing
+
+#### Scenario: Failure messages are honest
+- **WHEN** each failure kind is produced with mocked OCR
+- **THEN** none of the four messages contains a banned word
+
+#### Scenario: Failure kinds are a closed list
+- **WHEN** a fifth failure kind is added to `FailureKind`
+- **THEN** the test fails
