@@ -145,6 +145,36 @@ describe('change-safety-gates: rules read diffs reliably', () => {
   });
 });
 
+describe('change-safety-gates: changelog and spec requirement', () => {
+  const run = (changedFiles: string[]) => (checkDiff('', { changedFiles }) as { rule: string }[]).map((v) => v.rule);
+  const SRC = 'packages/rendercheck/src/core/text.ts';
+  const LOG = 'packages/rendercheck/CHANGELOG.md';
+
+  it('change-safety-gates: Source changed without changelog', () => {
+    expect(run([SRC, 'openspec/changes/x/proposal.md'])).toEqual(['no-changelog']);
+    expect(run([SRC, 'openspec/specs/core-verification/spec.md'])).toEqual(['no-changelog']);
+    expect(checkDiff('', { changedFiles: [SRC, 'openspec/changes/x/proposal.md'], allow: new Set(['no-changelog']) })).toEqual([]);
+  });
+
+  it('change-safety-gates: Source changed without spec', () => {
+    expect(run([SRC, LOG])).toEqual(['no-spec-change']);
+    expect(run([SRC])).toEqual(['no-changelog', 'no-spec-change']);
+    expect(checkDiff('', { changedFiles: [SRC, LOG], allow: new Set(['no-spec-change']) })).toEqual([]);
+  });
+
+  it('change-safety-gates: Complete change passes', () => {
+    expect(run([SRC, LOG, 'openspec/changes/x/specs/a/spec.md'])).toEqual([]);
+    expect(run([SRC, 'packages/rendercheck/src/provenance/limits.ts', LOG, 'openspec/specs/a/spec.md'])).toEqual([]);
+  });
+
+  it('change-safety-gates: Tests and other paths are exempt', () => {
+    expect(run(['packages/rendercheck/__tests__/a.spec.ts'])).toEqual([]);
+    expect(run(['packages/rendercheck/src/core/text.spec.ts', 'packages/rendercheck/src/__tests__/x.ts'])).toEqual([]);
+    expect(run(['pages/Home.tsx', 'docs/release-notes/rendercheck-v0.10.1.md', 'packages/rendercheck/package.json', 'packages/rendercheck/src/core/AGENTS.md'])).toEqual([]);
+    expect(run(['packages/rendercheckx/src/a.ts', 'packages/rendercheck/scripts/api-surface.mjs', 'packages/rendercheck/examples/playwright/a.ts'])).toEqual([]);
+  });
+});
+
 describe('change-safety-gates: more leakage shapes', () => {
   const f = 'docs/a.md';
   it('catches provider keys, JWTs, credentials in URLs and env-style assignments', () => {

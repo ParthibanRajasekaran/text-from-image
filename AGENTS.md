@@ -20,7 +20,7 @@ A developer tool. `packages/rendercheck` is the SDK, CLI and MCP server (`@rende
 1. Behaviour changes start as an OpenSpec change under `openspec/changes/<name>/` (proposal, design, spec delta, tasks). `openspec validate <name> --strict` must pass.
 2. Write the test first, titled `"<capability>: <Scenario name>"` exactly as in the spec, and watch it fail.
 3. Make it pass with the smallest change. Do not rewrite unrelated code.
-4. Add an entry under `[Unreleased]` in `packages/rendercheck/CHANGELOG.md` for anything a user can see.
+4. Add an entry under `[Unreleased]` in `packages/rendercheck/CHANGELOG.md` for anything a user can see. A change to `packages/rendercheck/src/` without a changelog entry and an OpenSpec change fails `Change safety` (a maintainer can approve a pure refactor with `allow:no-changelog` or `allow:no-spec-change`).
 5. Archive the change with `openspec archive <name> --yes` in its own pull request after merge.
 
 ## Checks to run before you push
