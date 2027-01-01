@@ -31,7 +31,7 @@ The system SHALL let a maintainer approve one rule for one pull request by a lab
 - **THEN** only `no-lower-floor` is reported
 
 ### Requirement: Protected paths need a maintainer
-The system SHALL fail a pull request that changes a workflow, CODEOWNERS, the guard scripts, the guard tests or the verdict specs unless the pull request carries the label `maintainer-approved`, and SHALL run that check from the base branch, not from the pull request.
+The system SHALL fail a pull request that changes a workflow, CODEOWNERS, the guard scripts, the guard tests or the verdict specs unless the pull request carries the label `maintainer-approved`, and SHALL run the check scripts from a checkout of the base branch, not from the pull request.
 
 #### Scenario: Workflow edited
 - **WHEN** a diff changes `.github/workflows/quality.yml` and the pull request has no `maintainer-approved` label
