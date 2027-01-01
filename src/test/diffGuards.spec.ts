@@ -222,6 +222,11 @@ describe('change-safety-gates: leakage rules', () => {
     }
   });
 
+  it('accepts only the exact GitHub noreply hosts', () => {
+    expect(rules(diff('docs/a.md', ['a@evilnoreply.github.com']))).toEqual(['no-personal-email']);
+    expect(rules(diff('docs/a.md', ['1+a@users.noreply.github.com']))).toEqual([]);
+  });
+
   it('skips lockfiles, exempts only the rule tests, and reports each rule once per file', () => {
     expect(rules(diff('src/test/diffGuards.spec.ts', ['see /Users/alice/x and a@gmail.com']))).toEqual([]);
     expect(rules(diff('src/test/other.spec.ts', ['see /Users/alice/x']))).toEqual(['no-local-paths']);

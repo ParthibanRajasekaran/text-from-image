@@ -42,7 +42,7 @@ function personalEmail(line) {
   for (const m of line.matchAll(EMAIL)) {
     const local = m[0].slice(0, m[0].indexOf('@')).toLowerCase();
     const domain = m[1].toLowerCase();
-    if (local === 'git' || local.startsWith('noreply') || local.endsWith('+noreply') || domain.endsWith('noreply.github.com')) continue;
+    if (local === 'git' || local.startsWith('noreply') || local.endsWith('+noreply') || domain === 'users.noreply.github.com' || domain === 'noreply.github.com') continue;
     if (/(^|\.)example\.(com|org|net)$/.test(domain)) continue;
     return true;
   }
