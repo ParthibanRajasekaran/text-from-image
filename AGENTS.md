@@ -72,4 +72,4 @@ Only a maintainer tags a release. Do not change version numbers, `server.json` o
 
 ## Commits and pull requests
 
-Conventional commits, lowercase, short, one logical change each. Fill in the pull request template honestly.
+Conventional commits, lowercase, short, one logical change each. Fill in the pull request template: a real "What and why", and tick every scope your files touch. `Change safety` compares the ticked scopes with the changed files and shows both in the job summary; an empty description or a missing scope fails it.
