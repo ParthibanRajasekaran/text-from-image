@@ -75,6 +75,7 @@ function multilineEvidence(lines: OCRLine[], words: OCRWord[], want: string, ic:
   const matchedWords = [...new Set(contributing.flatMap(({ line, matching }) =>
     wordsOfMatch(wordsInside(words, line.bbox), matching, ic)
   ))];
+  if (!matchedWords.length) return undefined; // no OCR words inside the lines: keep the previous report
   const boxes = contributing.map(({ line }) => line.bbox);
   const x = Math.min(...boxes.map(box => box.x0));
   const y = Math.min(...boxes.map(box => box.y0));

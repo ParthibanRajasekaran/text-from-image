@@ -28,4 +28,13 @@ describe('multiline match diagnostics', () => {
     expect(evaluateOcr(scoped, 'Connection 1').found).toBe(false);
     expect(evaluateOcr(scoped, 'Connection 10', { exact: true }).found).toBe(true);
   });
+  it('core-verification: Multiline match without word boxes keeps the previous report', () => {
+    const ocr = fixture();
+    const noWords = { ...ocr, words: [] };
+    const result = evaluateOcr(noWords, 'Connection 3');
+    expect(result.found).toBe(true);
+    expect(result.read).not.toBe('Connection 3'); // the joined evidence needs word boxes
+    expect(result.confidence).toBe(0);
+    expect(result.matchedWords).toEqual([]);
+  });
 });
