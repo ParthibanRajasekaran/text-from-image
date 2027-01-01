@@ -62,6 +62,10 @@ Never commit a token, key, `.env`, personal email, or an absolute path from your
 
 Rules for a sensitive area sit next to its code and are read together with this file: `packages/rendercheck/src/provenance/AGENTS.md` and `packages/rendercheck/src/core/AGENTS.md`. Keep this file under 150 lines and every path in it real; a test checks both.
 
+## Workflows
+
+Every external action is pinned to a commit SHA with its tag in a comment, every workflow declares `permissions`, `pull_request_target` is not used, secrets and `id-token: write` stay in the allowlisted workflows, and event text such as titles, bodies and branch names reaches a shell only through `env`. `src/test/workflowSafety.spec.ts` enforces this.
+
 ## Releases
 
 Only a maintainer tags a release. Do not change version numbers, `server.json` or release notes except in a release pull request.
