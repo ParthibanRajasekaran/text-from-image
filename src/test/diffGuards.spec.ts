@@ -98,6 +98,60 @@ describe('change-safety-gates: api baseline', () => {
   });
 });
 
+// Secret-shaped samples are assembled from pieces so no scanner flags this file.
+const piece = (...parts: string[]) => parts.join('');
+const GH = piece('gh', 'p_', 'a'.repeat(36));
+const NPM = piece('npm', '_', 'b'.repeat(36));
+const AWS = piece('AK', 'IA', 'C'.repeat(16));
+const SLACK = piece('xo', 'xb-', '1234567890-abcdef');
+const KEY = piece('-----BEGIN ', 'RSA PRIVATE', ' KEY-----');
+
+describe('change-safety-gates: leakage rules', () => {
+  const file = 'packages/rendercheck/src/a.ts';
+
+  it('change-safety-gates: Token added', () => {
+    for (const line of [`const t = '${GH}';`, `token ${NPM}`, `id ${AWS}`, `hook ${SLACK}`, KEY, `apiKey = "${'Ab1'.repeat(8)}"`, `PASSWORD: '${'x9'.repeat(12)}'`]) {
+      expect(rules(diff(file, [line])), line).toEqual(['no-secrets']);
+    }
+    expect(rules(diff(file, ["const apiKey = 'short';", 'const token = getToken();']))).toEqual([]);
+    expect(rules(diff(file, [`const t = '${GH}';`]), ['no-secrets'])).toEqual([]);
+    expect(rules(diff(file, [], [`const t = '${GH}';`]))).toEqual([]);
+  });
+
+  it('change-safety-gates: Secret file added', () => {
+    for (const p of ['.env', '.env.local', 'config/server.pem', 'a/b/id_rsa', 'deploy.key', '.npmrc', '.git-credentials', 'x.p12']) {
+      expect(rules(diff(p, ['x=1'])), p).toEqual(['no-secret-files']);
+    }
+    for (const p of ['.env.example', 'src/environment.ts', 'docs/keyboard.md', 'pages/keys.tsx']) {
+      expect(rules(diff(p, ['x=1'])), p).toEqual([]);
+    }
+  });
+
+  it('change-safety-gates: Local path added', () => {
+    expect(rules(diff('docs/a.md', ['see /Users/alice/project/file']))).toEqual(['no-local-paths']);
+    expect(rules(diff('docs/a.md', ['see /home/bob/code']))).toEqual(['no-local-paths']);
+    expect(rules(diff('docs/a.md', ['see C:\\Users\\carol\\x']))).toEqual(['no-local-paths']);
+    for (const ok of ['/Users/runner/work', '/Users/you/project', '/home/user/x', '/Users/<name>/x', 'use /home directory', '/home/runner/work']) {
+      expect(rules(diff('docs/a.md', [ok])), ok).toEqual([]);
+    }
+  });
+
+  it('change-safety-gates: Personal email added', () => {
+    expect(rules(diff('docs/a.md', ['mail someone@gmail.com']))).toEqual(['no-personal-email']);
+    expect(rules(diff('docs/a.md', ['mail dev@company.io']))).toEqual(['no-personal-email']);
+    for (const ok of ['1234+name@users.noreply.github.com', 'noreply@anthropic.com', 'me@example.com', 'a@b.example.org', 'npm i @scope/pkg', 'user@host']) {
+      expect(rules(diff('docs/a.md', [ok])), ok).toEqual([]);
+    }
+  });
+
+  it('skips lockfiles, exempts only the rule tests, and reports each rule once per file', () => {
+    expect(rules(diff('src/test/diffGuards.spec.ts', ['see /Users/alice/x and a@gmail.com']))).toEqual([]);
+    expect(rules(diff('src/test/other.spec.ts', ['see /Users/alice/x']))).toEqual(['no-local-paths']);
+    expect(rules(diff('package-lock.json', [`"integrity": "${GH}"`]))).toEqual([]);
+    expect(rules(diff(file, [`a ${GH}`, `b ${NPM}`]))).toEqual(['no-secrets']);
+  });
+});
+
 describe('change-safety-gates: protected paths', () => {
   it('change-safety-gates: Workflow edited', () => {
     const hits = checkProtectedPaths(['.github/workflows/quality.yml', 'README.md'], []);
@@ -113,6 +167,7 @@ describe('change-safety-gates: protected paths', () => {
       'packages/rendercheck/api.baseline.json',
       'packages/rendercheck/scripts/api-surface.mjs',
       'AGENTS.md',
+      'packages/rendercheck/src/provenance/AGENTS.md',
     ]) {
       expect(checkProtectedPaths([f], []), f).toHaveLength(1);
     }

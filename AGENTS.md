@@ -44,6 +44,24 @@ These fail the `Change safety` check unless a maintainer labels the pull request
 
 If a check is wrong, say so in the pull request and leave the check as it is. Do not edit it to get green.
 
+## Coding standards
+
+- TypeScript strict. No `any`, no `@ts-ignore` without a reason. Prefer `unknown` and narrow it.
+- Pure functions for logic; side effects (files, OCR, process, network) at the edges and passed in.
+- Small modules, one job each. A function that needs a long comment needs splitting.
+- Errors are explicit: return a typed result or throw a named error. Never swallow an error to make a test pass.
+- Names say what a thing is. No abbreviations a new contributor cannot guess.
+- One test per behaviour, written first, asserting an outcome rather than a call. No tests that only pin the implementation.
+- Comments explain why, not what. Keep docs and code in the same pull request.
+
+## Data and secrets
+
+Never commit a token, key, `.env`, personal email, or an absolute path from your machine. Fixtures are synthetic or licensed for redistribution, never real user images. The `Change safety` check fails added secrets, secret-like files, home paths and personal emails; use placeholders (`/Users/<name>`, `you@example.com`).
+
+## Scoped rules
+
+Rules for a sensitive area sit next to its code and are read together with this file: `packages/rendercheck/src/provenance/AGENTS.md` and `packages/rendercheck/src/core/AGENTS.md`. Keep this file under 150 lines and every path in it real; a test checks both.
+
 ## Releases
 
 Only a maintainer tags a release. Do not change version numbers, `server.json` or release notes except in a release pull request.
