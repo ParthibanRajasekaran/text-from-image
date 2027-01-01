@@ -45,7 +45,14 @@ export function declaredScopes(body) {
 /** The text under "## What and why", with comments removed. */
 function whatAndWhy(body) {
   const m = /^##\s+What and why\s*\n([\s\S]*?)(?=^##\s|\s*$(?![\s\S]))/m.exec(String(body ?? ''));
-  return (m ? m[1] : '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  let text = m ? m[1] : '';
+  // Remove comments until none are left (nested markers can rebuild one), then an unclosed one.
+  for (let before = ''; before !== text; ) {
+    before = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, '');
+  }
+  // An unclosed comment hides the rest of the section when rendered, so it is not text either.
+  return text.replace(/<!--[\s\S]*$/, '').replace(/-->/g, '').trim();
 }
 
 export function summarise({ declared, implied }) {
