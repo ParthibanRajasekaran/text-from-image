@@ -121,7 +121,8 @@ function clean(raw: unknown): CleanReport {
     outcome: r.outcome as Outcome,
     reason: (r.reason as string | undefined) ?? '',
     signals: r.signals.map(cleanSignal),
-    scanIncomplete: r.warnings.includes('scan_incomplete'),
+    // a report that lists only some of its signals cannot support a complete comparison either
+    scanIncomplete: r.warnings.includes('scan_incomplete') || r.warnings.includes('signals_not_all_listed'),
     unreadable: r.unreadable_signals.length > 0,
   };
 }

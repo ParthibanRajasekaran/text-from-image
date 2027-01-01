@@ -170,8 +170,9 @@ describe('readXmp: comments and CDATA are stripped before matching', () => {
     expect(types(doc(`<dc:description xmlns:dc="http://purl.org/dc/elements/1.1/"><![CDATA[${commented}]]></dc:description>`))).toEqual([]);
   });
 
-  it('gives no value when the element text is only CDATA', () => {
-    expect(types(doc(`<I:DigitalSourceType><![CDATA[${TRAINED}]]></I:DigitalSourceType>`))).toEqual([]);
+  it('reads the text of a CDATA section inside a source type element as its value', () => {
+    expect(types(doc(`<I:DigitalSourceType><![CDATA[${TRAINED}]]></I:DigitalSourceType>`))).toEqual([TRAINED]);
+    expect(types(doc(`<I:DigitalSourceType><![CDATA[a&amp;b]]></I:DigitalSourceType>`))).toEqual(['a&amp;b']);
   });
 
   it('still reads a real signal that sits after a comment or CDATA', () => {

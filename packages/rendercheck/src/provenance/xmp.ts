@@ -7,8 +7,9 @@
  * - Namespaces are resolved from the `xmlns` declarations in scope, so any prefix bound to the IPTC
  *   namespace works and a same-named element in another namespace does not count. Unprefixed
  *   attributes have no namespace and never match.
- * - Comments, CDATA sections and processing instructions are skipped by index scanning (no regex
- *   rewriting), so their contents produce no signal. CDATA inside a source type element gives no value.
+ * - Comments and processing instructions are skipped by index scanning (no regex rewriting), so their
+ *   contents produce no signal. CDATA sections are skipped too, except inside a source type or provenance
+ *   element, where the text is read as part of the value, literally.
  * - Any `<!` declaration outside a comment or CDATA (DOCTYPE, ENTITY, ELEMENT, ATTLIST, any case) makes
  *   the packet unreadable. Character references are decoded for the five predefined names and numeric
  *   forms only; nothing is ever expanded from a declaration.
@@ -147,6 +148,11 @@ function tokenize(s: string): XmpRead {
     if (s.startsWith('<![CDATA[', i)) {
       const end = s.indexOf(']]>', i + 9);
       if (end < 0) return fail('unterminated CDATA section in XMP packet');
+      // CDATA text is literal: `&` is written as a reference so the later reference decoding returns it unchanged
+      if (top !== undefined && (top.ds || top.prov)) {
+        // an open reference before the section (`&#x` then `41;` inside it) must not be completed by the section
+        top.text = top.text.replace(/&(?=[^;&]*$)/, '&amp;') + s.slice(i + 9, end).replaceAll('&', '&amp;');
+      }
       i = end + 3;
       continue;
     }
