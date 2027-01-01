@@ -1,5 +1,5 @@
 name: Change safety
-# Reads the diff of a pull request. The check scripts come from a checkout of the base branch outside the workspace, so a
+# Reads the diff of a pull request. The check scripts come from the base commit (extracted outside the workspace), so a
 # pull request cannot edit the scripts that judge it. It cannot protect this workflow file itself:
 # that needs a required CODEOWNERS approval for .github/ (see AGENTS.md). It uses the pull_request
 # trigger because GitHub blocks pull_request_target by default in public repositories.
@@ -20,12 +20,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check out the check scripts from the base branch
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: ${{ runner.temp }}/guards
-          persist-credentials: false
+      - name: Take the check scripts from the base commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/guards"
+          git archive "$BASE_SHA" scripts/guards scripts/check-diff-guards.mjs scripts/check-protected-paths.mjs | tar -x -C "$RUNNER_TEMP/guards"
       - name: Weakened tests, floors or lint rules
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
