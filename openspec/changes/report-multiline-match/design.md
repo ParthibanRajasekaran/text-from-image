@@ -1,0 +1,3 @@
+# Design
+
+Preserve existing normalized text matching. Only use the multiline path when the expected string is found in the joined lines but not in a single line. Track normalized character offsets for each contributing line. Select the matching words in their original spelling if word text can be aligned to line text; otherwise keep the full contributing line's words. Use the union of contributing line bounds, not a closest unrelated line. This is a region of contributing OCR text, not an exact glyph box; separated or ambiguous text should be checked using an explicit region. Do not alter the recognition mode or widen numeric matching. No change to how unmatched assertions are reported.

@@ -55,6 +55,35 @@ function wordsOfMatch(lineWords: OCRWord[], want: string, ic: boolean): OCRWord[
   return picked.length ? picked : lineWords;
 }
 
+/** Locate the contributing line span in the same normalized stream used for the verdict.
+ * A multiline box is deliberately the union of the OCR line boxes, not a precise glyph location.
+ */
+function multilineEvidence(lines: OCRLine[], words: OCRWord[], want: string, ic: boolean) {
+  const entries = lines.map(line => ({ line, text: normalizeText(line.text, ic) })).filter(entry => entry.text);
+  const joined = entries.map(entry => entry.text).join(' ');
+  const start = indexOfWhole(joined, want);
+  if (start < 0) return undefined;
+  const end = start + want.length;
+  let pos = 0;
+  const contributing = entries.flatMap(({ line, text }) => {
+    const from = Math.max(0, start - pos);
+    const to = Math.min(text.length, end - pos);
+    pos += text.length + 1;
+    return from < to ? [{ line, matching: text.slice(from, to) }] : [];
+  });
+  if (contributing.length < 2) return undefined;
+  const matchedWords = [...new Set(contributing.flatMap(({ line, matching }) =>
+    wordsOfMatch(wordsInside(words, line.bbox), matching, ic)
+  ))];
+  const boxes = contributing.map(({ line }) => line.bbox);
+  const x = Math.min(...boxes.map(box => box.x0));
+  const y = Math.min(...boxes.map(box => box.y0));
+  const right = Math.max(...boxes.map(box => box.x1));
+  const bottom = Math.max(...boxes.map(box => box.y1));
+  const box = [x, y, right, bottom].every(Number.isFinite) ? { x, y, width: right - x, height: bottom - y } : undefined;
+  return { read: normalizeText(contributing.map(({ line }) => line.text).join(' '), false), matchedWords, box };
+}
+
 /** Works out what OCR read, relative to the expected text. Pure: no OCR, no image. */
 export function evaluateOcr(
   ocr: OCRResult,
@@ -75,6 +104,14 @@ export function evaluateOcr(
     const contains = containsWhole(have, want);
     const sim = contains ? 1 : similarity(have, want, ic);
     if (!best || (contains && !best.contains) || (contains === best.contains && sim > best.sim)) best = { line, sim, contains };
+  }
+
+  if (found && !best?.contains) {
+    const evidence = multilineEvidence(lines, ocr.words, want, ic);
+    if (evidence) {
+      const confidence = mean(evidence.matchedWords.map(word => word.confidence));
+      return { pass: true, found: true, ...evidence, confidence, similarity: similarity(evidence.read, expected, ic) };
+    }
   }
 
   let read: string;
