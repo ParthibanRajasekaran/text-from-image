@@ -66,10 +66,14 @@ Rules for a sensitive area sit next to its code and are read together with this 
 
 Every external action is pinned to a commit SHA with its tag in a comment, every workflow declares `permissions`, `pull_request_target` is not used, secrets and `id-token: write` stay in the allowlisted workflows, and event text such as titles, bodies and branch names reaches a shell only through `env`. `src/test/workflowSafety.spec.ts` enforces this.
 
+## Claude Code hooks
+
+`.claude/settings.json` commits two hooks for Claude Code sessions: edits to protected paths are refused unless a maintainer starts the session with `RENDERCHECK_MAINTAINER=1`, and when the agent stops it runs the same diff rules as CI and is told once if any fires. The hooks cover the edit tools only, not shell commands, and other agents have no equivalent, so CI stays the gate.
+
 ## Releases
 
 Only a maintainer tags a release. Do not change version numbers, `server.json` or release notes except in a release pull request.
 
 ## Commits and pull requests
 
-Conventional commits, lowercase, short, one logical change each. Fill in the pull request template honestly.
+Conventional commits, lowercase, short, one logical change each. Fill in the pull request template: a real "What and why", and tick every scope your files touch. `Change safety` compares the ticked scopes with the changed files and shows both in the job summary; an empty description or a missing scope fails it.

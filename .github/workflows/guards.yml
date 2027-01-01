@@ -5,7 +5,7 @@ name: Change safety
 # trigger because GitHub blocks pull_request_target by default in public repositories.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -25,7 +25,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir -p "$RUNNER_TEMP/guards"
-          git archive "$BASE_SHA" scripts/guards scripts/check-diff-guards.mjs scripts/check-protected-paths.mjs | tar -x -C "$RUNNER_TEMP/guards"
+          # The base commit may not have the description check yet (the pull request that adds it).
+          {
+            git archive "$BASE_SHA" scripts/guards scripts/check-diff-guards.mjs scripts/check-protected-paths.mjs scripts/check-pr-description.mjs 2>/dev/null ||
+              git archive "$BASE_SHA" scripts/guards scripts/check-diff-guards.mjs scripts/check-protected-paths.mjs
+          } | tar -x -C "$RUNNER_TEMP/guards"
       - name: Weakened tests, floors or lint rules
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -43,3 +47,17 @@ jobs:
           GUARDS_DIR: ${{ runner.temp }}/guards
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: node "$GUARDS_DIR/scripts/check-protected-paths.mjs" "$BASE_SHA" "$HEAD_SHA"
+      - name: Description and scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GUARDS_DIR: ${{ runner.temp }}/guards
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          # The base commit may not have this script yet (the pull request that adds it).
+          if [ ! -f "$GUARDS_DIR/scripts/check-pr-description.mjs" ]; then echo "Base has no description check yet."; exit 0; fi
+          ALLOW_RULES=$(printf '%s' "$LABELS" | tr ',' '\n' | sed -n 's/^allow://p' | paste -sd, -)
+          export ALLOW_RULES
+          node "$GUARDS_DIR/scripts/check-pr-description.mjs" "$BASE_SHA" "$HEAD_SHA"

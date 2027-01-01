@@ -186,3 +186,60 @@ The system SHALL fail the tests when any string or template literal in the SDK s
 #### Scenario: Failure kinds are a closed list
 - **WHEN** a fifth failure kind is added to `FailureKind`
 - **THEN** the test fails
+
+### Requirement: Pull requests declare their scope
+The system SHALL fail a pull request whose description has no What and why text of at least 20 characters, or no ticked scope, or whose ticked scopes do not include every scope implied by the changed files (SDK behaviour, provenance reader, site or playground, docs or OpenSpec, CI scripts or settings, release or dependencies; test files imply none), unless the author is a dependency bot or a maintainer has approved the rule `pr-description` or `pr-scope` for the change.
+
+#### Scenario: Empty description
+- **WHEN** the description has only the template's comments
+- **THEN** the check reports rule `pr-description` and fails
+
+#### Scenario: No scope ticked
+- **WHEN** the description has text but no ticked scope
+- **THEN** the check reports rule `pr-scope` and fails
+
+#### Scenario: Scope misses the files
+- **WHEN** a pull request changes SDK source and ticks only the docs scope
+- **THEN** the check reports rule `pr-scope` naming the missing scope
+
+#### Scenario: Extra scope is allowed
+- **WHEN** a pull request changes only docs and ticks docs and CI
+- **THEN** the check reports nothing
+
+#### Scenario: Tests imply no scope
+- **WHEN** a pull request changes a test file and a site page and ticks only the site scope
+- **THEN** the check reports nothing
+
+#### Scenario: Dependency bot is exempt
+- **WHEN** the author is `dependabot[bot]` and the description is the bot's own text
+- **THEN** the check reports nothing
+
+### Requirement: The reviewer sees the scope
+The system SHALL write the declared scopes and the scopes implied by the changed files to the job summary of the check.
+
+#### Scenario: Summary written
+- **WHEN** the check runs on a pull request
+- **THEN** the summary lists the declared and the implied scopes
+
+### Requirement: Claude Code sessions are guarded by committed hooks
+The repository SHALL commit Claude Code hooks that refuse an edit to a protected path unless `RENDERCHECK_MAINTAINER=1` is set, and that, when the agent stops, run the diff rules over the working tree and block the stop once with the findings. The hooks SHALL use the same protected-path list and the same rules as the CI check, and SHALL do nothing when git or the base ref is unavailable.
+
+#### Scenario: Protected edit refused
+- **WHEN** an agent edits `.github/workflows/quality.yml` and the maintainer switch is not set
+- **THEN** the hook exits with the block code and names the file
+
+#### Scenario: Maintainer edit allowed
+- **WHEN** the same edit is made with `RENDERCHECK_MAINTAINER=1`
+- **THEN** the hook allows it
+
+#### Scenario: Ordinary edit allowed
+- **WHEN** an agent edits `packages/rendercheck/src/core/text.ts`
+- **THEN** the hook allows it
+
+#### Scenario: Findings block the stop once
+- **WHEN** the working tree contains a skipped test and the agent stops for the first time
+- **THEN** the stop hook blocks with the finding, and a second stop in the same turn is not blocked
+
+#### Scenario: No base, no block
+- **WHEN** the base ref cannot be found
+- **THEN** the stop hook allows the stop
