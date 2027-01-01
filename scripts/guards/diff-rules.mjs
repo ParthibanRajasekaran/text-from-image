@@ -194,7 +194,7 @@ export const PROTECTED_PATHS = [
   /^eslint\.config\.mjs$/,
   /^scripts\/check-(claims|em-dashes)\.mjs$/,
   /^src\/test\/agentsFile\.spec\.ts$/,
-  /^packages\/rendercheck\/__tests__\/api-baseline\.spec\.ts$/,
+  /^packages\/rendercheck\/__tests__\/(api-baseline|core-wording)\.spec\.ts$/,
   /(^|\/)CLAUDE\.md$/,
   /^\.github\/copilot-instructions\.md$/,
   /^packages\/rendercheck\/api\.baseline\.json$/,
