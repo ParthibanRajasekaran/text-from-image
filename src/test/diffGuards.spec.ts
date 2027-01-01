@@ -30,6 +30,15 @@ describe('change-safety-gates: diff rules', () => {
     expect(rules(diff('src/a.ts', ["it.skip('x')"]))).toEqual([]);
   });
 
+  it('exempts only the rule files from the skip and suppression rules', () => {
+    for (const f of ['src/test/diffGuards.spec.ts', 'scripts/guards/diff-rules.mjs']) {
+      expect(rules(diff(f, ["it.skip('x');", '// eslint-disable-next-line no-console']))).toEqual([]);
+    }
+    expect(rules(diff('src/test/other.spec.ts', ["it.skip('x');"]))).toEqual(['no-skipped-tests']);
+    expect(rules(diff('scripts/guards/other.mjs', ['// eslint-disable-next-line no-console']))).toEqual(['no-bare-lint-suppression']);
+    expect(rules(diff('src/test/diffGuards.spec.ts', [], ["  it('a', () => {", "  it('b', () => {"]))).toEqual(['no-removed-tests']);
+  });
+
   it('change-safety-gates: Tests removed', () => {
     const p = 'packages/rendercheck/__tests__/a.spec.ts';
     expect(rules(diff(p, [], ["  it('a', () => {", "  it('b', () => {"]))).toEqual(['no-removed-tests']);

@@ -14,6 +14,8 @@ const SUPPRESSION = /eslint-disable(?:-next-line|-line)?\b(?<rest>.*)$/;
 
 // The rule tests hold deliberate samples of what the rules catch.
 const LEAK_EXEMPT = /^src\/test\/diffGuards\.spec\.ts$/;
+// These two files hold samples of what the skip and suppression rules catch; both are protected paths.
+const RULE_FILES = /^(scripts\/guards\/diff-rules\.mjs|src\/test\/diffGuards\.spec\.ts)$/;
 const LOCKFILE = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|[^/]+\.lock)$/;
 const SECRET_FILE = /(^|\/)(\.env(\.(?!example$)[^/]+)?|[^/]+\.(pem|key|p12|pfx)|id_(rsa|dsa|ecdsa|ed25519)[^/]*|\.npmrc|\.git-credentials)$/;
 // Words that name a secret value; kept as a list so the scanner on a developer machine does not flag this file.
@@ -99,14 +101,15 @@ export function checkDiff(diffText, options = {}) {
       }
     }
     const isTest = TEST_FILE.test(file.path);
+    const ruleFile = RULE_FILES.test(file.path);
     if (isTest) {
-      for (const line of file.added) {
+      for (const line of ruleFile ? [] : file.added) {
         if (SKIP_CALL.test(line)) add('no-skipped-tests', file.path, `adds a skipped, focused or todo test: ${line.trim()}`);
       }
       testsRemoved += file.removed.filter((l) => TEST_DEFINITION.test(l)).length;
       testsAdded += file.added.filter((l) => TEST_DEFINITION.test(l)).length;
     }
-    if (SOURCE_FILE.test(file.path)) {
+    if (SOURCE_FILE.test(file.path) && !ruleFile) {
       for (const line of file.added) {
         const m = SUPPRESSION.exec(line);
         if (m && !/--\s*\S/.test(m.groups.rest)) {
