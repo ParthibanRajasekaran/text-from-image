@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Successful multiline OCR matches now report the contributing lines, confidence and their combined bounding region, instead of a similar but unrelated line. Whole-number matching is unchanged. Full-image OCR can still miss isolated canvas labels; use an explicit region for ambiguous layouts.
+
 ## [0.10.1] - 2027-01-01
 
 ### Fixed
