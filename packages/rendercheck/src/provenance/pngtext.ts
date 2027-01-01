@@ -19,13 +19,17 @@ export type GeneratorMatch = { claim: true; format: 'comfyui-prompt' | 'comfyui-
 
 const MAX_KEY_BYTES = 79;
 
+/** The most one byte of deflate data can expand to. */
+const MAX_DEFLATE_RATIO = 1032;
+
 const fail = (reason: string): TextRead => ({ ok: false, reason });
 const latin1 = (b: Uint8Array): string => Buffer.from(b.buffer, b.byteOffset, b.byteLength).toString('latin1');
 const utf8 = (b: Uint8Array): string => Buffer.from(b.buffer, b.byteOffset, b.byteLength).toString('utf8');
 
 /**
  * Inflates zlib data, never producing more than MAX_TEXT_VALUE_BYTES or what is left of the budget.
- * The bytes produced are charged to the budget; a chunk that hits the cap is charged the cap.
+ * The bytes produced are charged to the budget; a chunk that hits the cap is charged the cap, and a chunk
+ * that fails is charged the most it could have produced.
  */
 function inflateCapped(compressed: Uint8Array, budget?: InflateBudget): Uint8Array | string {
   const limited = budget !== undefined && budget.remaining < MAX_TEXT_VALUE_BYTES;
@@ -43,6 +47,9 @@ function inflateCapped(compressed: Uint8Array, budget?: InflateBudget): Uint8Arr
       }
       return limited ? INFLATE_BUDGET_REASON : 'text chunk inflates past 1 MiB';
     }
+    // zlib does not say how much it produced before it failed, so a damaged chunk is charged the most it
+    // could have produced: deflate cannot expand more than 1032 times, and never more than the per-value cap.
+    if (budget) budget.remaining -= Math.min(MAX_TEXT_VALUE_BYTES, budget.remaining, compressed.length * MAX_DEFLATE_RATIO);
     return 'damaged compressed text';
   }
 }

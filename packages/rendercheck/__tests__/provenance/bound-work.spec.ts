@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { checkProvenance } from '../../src/provenance';
+import { checkProvenance, compareReports } from '../../src/provenance';
 import { itxtChunk, simplePng, ztxtRaw } from './builders/png';
 import { iptc, xmpPacket } from './builders/xmp';
 
@@ -62,6 +62,17 @@ describe('ai-image-provenance: whole-file work', () => {
     const r = checkProvenance(xmpPng(xmpPacket({ extraChildren: sourceTypes([CAMERA, CAMERA]) })));
     expect(r.signals).toHaveLength(2);
     expect(r.warnings).not.toContain('signals_not_all_listed');
+  });
+});
+
+describe('provenance-comparison: capped reports', () => {
+  it('provenance-comparison: Report with unlisted signals', () => {
+    const capped = checkProvenance(xmpPng(xmpPacket({ extraChildren: sourceTypes(Array.from({ length: 3000 }, () => CAMERA)) })));
+    const plain = checkProvenance(xmpPng(xmpPacket({ value: CAMERA })));
+    const r = compareReports(capped, plain);
+    expect(r.warnings).toContain('original_scan_incomplete');
+    expect(r.warnings).not.toContain('processed_scan_incomplete');
+    expect(compareReports(plain, plain).warnings).not.toContain('original_scan_incomplete');
   });
 });
 
