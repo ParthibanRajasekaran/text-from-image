@@ -489,6 +489,13 @@ drawn on the screenshot. Everything stays in your workflow: no service, no token
   (`page.locator('#pay')`) or a `region`. Very faint text, which is exactly what a contrast check
   looks for, may not be read at all. Then the assertion still fails, reported as "in the DOM but not
   visible in the rendered pixels".
+- **Text inside shapes on a canvas or diagram.** On a whole image, a circle, box or arrow line around a label can
+  stop OCR from reading it, and two labels on one row can be read as a single line. In one public diagram
+  (six labels), every whole-image check missed all three labels drawn inside circles, while a `region` that hugs
+  the text found all six. Page segmentation modes, upscaling, thresholding and tiling did not help in that test.
+  Give the assertion a `region` that sits close to the text, within about 15 pixels, and leaves the outline out:
+  with 10 to 20 pixels of margin the label was still read, with 30 it was not. This is one image and one
+  engine, so treat it as guidance and not a guarantee.
 - **Contrast is measured on pixels** (text colour vs the colour around it, by k-means), not from CSS.
   Gradients, images behind text and anti-aliasing make it an estimate, and the estimate is low: small or
   thin text can measure well below its CSS colours: in our tests a very thin (weight 100) dark grey on white
