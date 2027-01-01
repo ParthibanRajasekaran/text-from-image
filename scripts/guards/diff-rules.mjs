@@ -188,6 +188,8 @@ export const PROTECTED_PATHS = [
   /^scripts\/guards\//,
   /^scripts\/check-(diff-guards|protected-paths|pr-description)\.mjs$/,
   /^\.github\/pull_request_template\.md$/,
+  /^\.claude\/(settings\.json|hooks\/)/,
+  /^src\/test\/claudeHooks\.spec\.ts$/,
   /^src\/test\/prDescription\.spec\.ts$/,
   /^src\/test\/(diffGuards|developerPositioning)\.spec\.ts$/,
   /^packages\/rendercheck\/__tests__\/[^/]*traceab[^/]*\.spec\.ts$/,
