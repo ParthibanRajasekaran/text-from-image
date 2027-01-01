@@ -82,9 +82,29 @@ export function summarise(outcome: Outcome, signals: readonly Signal[]): string 
   }
 }
 
-// Unicode categories whose characters are replaced: Cc, Cf, Co, Cs (lone surrogates), Zl, Zp.
-// Cf covers bidi controls, zero-width characters and the tag characters.
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]/u;
+// Characters replaced: Unicode categories Cc, Cf (bidi controls, zero-width characters and the tag
+// characters), Co, Cs (lone surrogates), Zl, Zp, plus an explicit list of invisible characters the
+// categories miss: variation selectors (which can each carry a byte of hidden text) and fillers.
+const HIDDEN_CATEGORIES = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]/u;
+const HIDDEN_EXTRA: ReadonlyArray<readonly [number, number]> = [
+  [0x034f, 0x034f],
+  [0x115f, 0x1160],
+  [0x17b4, 0x17b5],
+  [0x180b, 0x180d],
+  [0x180f, 0x180f],
+  [0x2800, 0x2800],
+  [0x3164, 0x3164],
+  [0xfe00, 0xfe0f],
+  [0xffa0, 0xffa0],
+  [0xe0100, 0xe01ef],
+];
+const HIDDEN = {
+  test(ch: string): boolean {
+    if (HIDDEN_CATEGORIES.test(ch)) return true;
+    const cp = ch.codePointAt(0) ?? 0;
+    return HIDDEN_EXTRA.some(([lo, hi]) => cp >= lo && cp <= hi);
+  },
+};
 const REPLACEMENT = '�';
 
 /**
