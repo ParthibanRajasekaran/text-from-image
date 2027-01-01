@@ -1,0 +1,38 @@
+name: Change safety
+# Runs from the base branch (pull_request_target) and never executes code from the pull request:
+# it only reads the diff, so a pull request cannot edit the check that judges it.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  change-safety:
+    name: Change safety
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the base branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch the pull request commits (not run)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head:refs/pr/head"
+      - name: Weakened tests, floors or lint rules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          ALLOW_RULES=$(printf '%s' "$LABELS" | tr ',' '\n' | sed -n 's/^allow://p' | paste -sd, -)
+          export ALLOW_RULES
+          node scripts/check-diff-guards.mjs "$BASE_SHA" refs/pr/head
+      - name: Protected paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/check-protected-paths.mjs "$BASE_SHA" refs/pr/head
