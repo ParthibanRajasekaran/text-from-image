@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2027-01-01
+
 ### Fixed
 
 - Variation selectors (U+FE00 to U+FE0F, U+E0100 to U+E01EF, U+180B to U+180D, U+180F) and invisible fillers (U+034F, U+115F, U+1160, U+17B4, U+17B5, U+2800, U+3164, U+FFA0) in metadata text are now replaced with U+FFFD, like the other hidden characters. Before, text could be hidden in them inside `untrusted_data`, one byte per character, where a person sees nothing and a model reads it. An emoji presentation selector is replaced too.
