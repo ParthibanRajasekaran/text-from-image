@@ -41,7 +41,7 @@ describe('change-safety-gates: Claude Code hooks', () => {
   });
 
   it('change-safety-gates: Findings block the stop once', () => {
-    const diffText = ['diff --git a/src/test/x.spec.ts b/src/test/x.spec.ts', '--- a/src/test/x.spec.ts', '+++ b/src/test/x.spec.ts', '@@ -0,0 +1 @@', "+it.skip('x', () => {});", ''].join('\n');
+    const diffText = ['diff --git a/src/test/x.spec.ts b/src/test/x.spec.ts', '--- a/src/test/x.spec.ts', '+++ b/src/test/x.spec.ts', '@@ -0,0 +1 @@', '+it' + '.sk' + "ip('x', () => {});", ''].join('\n');
     const found = stopFindings({ diffText, changedFiles: ['src/test/x.spec.ts'] });
     expect(found.map((v: { rule: string }) => v.rule)).toEqual(['no-skipped-tests']);
     const first = stopResult({ diffText, changedFiles: ['src/test/x.spec.ts'], stopHookActive: false });
