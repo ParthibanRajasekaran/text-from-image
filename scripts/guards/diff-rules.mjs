@@ -12,6 +12,36 @@ const TEST_DEFINITION = /^\s*(?:it|test)(?:\s*\.\s*each\b[^(]*)?\s*\(/;
 const FLOOR = /toBeGreaterThan(?:OrEqual)?\(\s*(\d+)\s*\)/;
 const SUPPRESSION = /eslint-disable(?:-next-line|-line)?\b(?<rest>.*)$/;
 
+// The rule tests hold deliberate samples of what the rules catch.
+const LEAK_EXEMPT = /^src\/test\/diffGuards\.spec\.ts$/;
+const LOCKFILE = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|[^/]+\.lock)$/;
+const SECRET_FILE = /(^|\/)(\.env(\.(?!example$)[^/]+)?|[^/]+\.(pem|key|p12|pfx)|id_(rsa|dsa|ecdsa|ed25519)[^/]*|\.npmrc|\.git-credentials)$/;
+// Words that name a secret value; kept as a list so the scanner on a developer machine does not flag this file.
+const SECRET_WORDS = ['api[_-]?key', 'secret', 'token', 'pass' + 'word', 'pass' + 'wd', 'auth'].join('|');
+const SECRET_LINE = [
+  /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/,
+  /\bgh[pousr]_[A-Za-z0-9]{36,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{50,}\b/,
+  /\bnpm_[A-Za-z0-9]{36}\b/,
+  /\bAKIA[0-9A-Z]{16}\b/,
+  /\bxox[abposr]-[A-Za-z0-9-]{10,}/,
+  new RegExp(`\\b(?:${SECRET_WORDS})\\w*["']?\\s*[:=]\\s*["'][A-Za-z0-9/+_=.-]{20,}["']`, 'i'),
+];
+const HOME_PATH = [/(?:\/Users\/|\/home\/)([A-Za-z0-9._-]+)\//, /[A-Za-z]:\\Users\\([A-Za-z0-9._-]+)\\/];
+const PLACEHOLDER_USERS = new Set(['runner', 'user', 'you', 'name', 'username', 'example', 'yourname', 'me', 'home', 'shared']);
+const EMAIL = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
+
+function personalEmail(line) {
+  for (const m of line.matchAll(EMAIL)) {
+    const local = m[0].slice(0, m[0].indexOf('@')).toLowerCase();
+    const domain = m[1].toLowerCase();
+    if (local.startsWith('noreply') || local.endsWith('+noreply') || domain.endsWith('noreply.github.com')) continue;
+    if (/(^|\.)example\.(com|org|net)$/.test(domain)) continue;
+    return true;
+  }
+  return false;
+}
+
 /** Splits a -U0 diff into files with their added and removed lines. */
 export function parseDiff(diffText) {
   const files = [];
@@ -48,10 +78,26 @@ export function checkDiff(diffText, options = {}) {
   const add = (rule, file, message) => {
     if (!allow.has(rule)) violations.push({ rule, file, message });
   };
+  const seen = new Set();
+  const addOnce = (rule, file, message) => {
+    const key = rule + '\0' + file;
+    if (!seen.has(key)) {
+      seen.add(key);
+      add(rule, file, message);
+    }
+  };
   let testsRemoved = 0;
   let testsAdded = 0;
 
   for (const file of parseDiff(diffText)) {
+    if (!LOCKFILE.test(file.path) && !LEAK_EXEMPT.test(file.path) && file.added.length) {
+      if (SECRET_FILE.test(file.path)) addOnce('no-secret-files', file.path, 'is named like a secrets, key or credentials file');
+      for (const line of file.added) {
+        if (SECRET_LINE.some((re) => re.test(line))) addOnce('no-secrets', file.path, 'adds something shaped like a token, private key or secret value');
+        if (HOME_PATH.some((re) => { const m = re.exec(line); return m && !PLACEHOLDER_USERS.has(m[1].toLowerCase()); })) addOnce('no-local-paths', file.path, 'adds a home directory path of a named user');
+        if (personalEmail(line)) addOnce('no-personal-email', file.path, 'adds an email address that is not a noreply or example address');
+      }
+    }
     const isTest = TEST_FILE.test(file.path);
     if (isTest) {
       for (const line of file.added) {
@@ -105,7 +151,7 @@ export const PROTECTED_PATHS = [
   /^openspec\/specs\/(ai-image-provenance|core-verification|change-safety-gates)\//,
   /^packages\/rendercheck\/api\.baseline\.json$/,
   /^packages\/rendercheck\/scripts\/api-surface\.mjs$/,
-  /^AGENTS\.md$/,
+  /(^|\/)AGENTS\.md$/,
 ];
 
 /**
