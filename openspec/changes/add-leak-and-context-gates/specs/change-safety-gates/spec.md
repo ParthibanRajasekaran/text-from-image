@@ -33,3 +33,30 @@ The system SHALL keep `AGENTS.md` at 150 lines or fewer, SHALL fail when it name
 #### Scenario: Scoped rules present
 - **WHEN** an agent works in `packages/rendercheck/src/provenance/` or `packages/rendercheck/src/core/`
 - **THEN** an `AGENTS.md` in that directory states its rules
+
+### Requirement: The rules read diffs reliably
+The system SHALL read changed paths correctly when they contain spaces, quotes or a trailing tab, SHALL NOT read a content line that looks like a file header as one, SHALL recognise skipped tests written as `.fixme`, `.concurrent.skip`, `ctx.skip()`, a split `.skip(` line or `['skip']`, and SHALL compare the API baseline under each key, not across the whole file.
+
+#### Scenario: Path with spaces
+- **WHEN** a diff adds a skipped test in a file whose path contains a space or a quote
+- **THEN** the check reports rule `no-skipped-tests`
+
+#### Scenario: Header-like content line
+- **WHEN** a hunk contains an added line that reads like a `+++ b/` header before a skipped test
+- **THEN** the file path is unchanged and the skipped test is reported
+
+#### Scenario: Other skip forms
+- **WHEN** a diff adds `test.fixme(` or `it.concurrent.skip(` to a test file
+- **THEN** the check reports rule `no-skipped-tests`
+
+#### Scenario: Baseline reordered
+- **WHEN** a name is moved from one baseline key to another
+- **THEN** the check reports rule `api-baseline-shrunk` for the key that lost it
+
+#### Scenario: Spec requirement removed
+- **WHEN** a diff removes a `### Requirement:` or `#### Scenario:` heading from a main spec and does not add it back
+- **THEN** the check reports rule `spec-requirement-removed`, and editing the text under a heading passes
+
+#### Scenario: Secret file without added text
+- **WHEN** a pull request adds an empty `.env.local` or a binary `server.pem`
+- **THEN** the check reports rule `no-secret-files`
