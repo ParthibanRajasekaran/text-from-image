@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- README: a table of every provenance warning code and what it means, and the Security page now states the 1,000 listed-signal limit and that a stopped scan shows in the warnings.
 - README: how to check text inside circles, boxes and arrows on a canvas or diagram, by scoping the assertion to a region close to the text (#261).
 
 ### Fixed

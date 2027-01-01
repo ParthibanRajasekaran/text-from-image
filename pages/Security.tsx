@@ -122,7 +122,9 @@ export default function Security() {
         Image provenance (<code>rendercheck provenance</code>, the <code>check_provenance</code> MCP tool and{' '}
         <code>@rendercheck/sdk/provenance</code>) reads only the metadata inside a PNG or JPEG
         file and never looks at pixels or uses the network. It does not validate C2PA signatures. Input is
-        bounded: 64 MiB per file, 1 MiB per metadata block, 10,000 chunks and 32 MiB of inflated text. Text
+        bounded: 64 MiB per file, 1 MiB per metadata block, 10,000 chunks and 32 MiB of inflated text, and at most
+        1,000 signals are listed one by one. When a limit or a damaged chunk stops the scan, the report says so in its
+        warnings and never reads as a clean result. Text
         taken from the file is untrusted: it is reported only under a separate <code>untrusted_data</code>{' '}
         field, with hidden characters replaced and lengths capped.
       </p>

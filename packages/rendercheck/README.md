@@ -201,6 +201,18 @@ report adds the warning `signals_not_all_listed`; the outcome still comes from e
 claim strength is listed even past the cap (so up to two more). `provenance diff` treats such a report as an incomplete
 scan and adds `original_scan_incomplete` or `processed_scan_incomplete`. A hostile file ends in a report or an error, not a crash.
 
+**Warnings.** A report's `warnings` list says where the scan was partial, so read it before treating `no_provenance_found`
+as more than "nothing was found in what was read". The codes, in the order they appear:
+
+| Warning | Meaning |
+|---|---|
+| `scan_incomplete` | The scan stopped early (a damaged file structure, or the 32 MiB inflate limit). Signals read so far are kept. |
+| `signals_not_all_listed` | More than 1,000 signals were read and not all are listed. The outcome still uses every signal. |
+| `trailing_data` | There are bytes after the end of the image data. They are not read. |
+| `embedded_image_not_scanned` | A JPEG carries an embedded image (a multi-picture file). Its metadata is not read. |
+| `ingredients_not_scanned` | A C2PA manifest lists ingredients (earlier assets). Their manifests are not read. |
+| `Remote manifest referenced, not fetched.` | The file points to a manifest on the network. RenderCheck is offline and does not fetch it. |
+
 **Use it as a library.** The reader is exported separately as `@rendercheck/sdk/provenance`, so Playwright and
 Cypress users never load it. `checkProvenance` takes the file bytes (a `Buffer` or `Uint8Array`) and returns the
 report synchronously.
