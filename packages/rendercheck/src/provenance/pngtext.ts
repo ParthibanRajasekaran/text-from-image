@@ -19,6 +19,11 @@ export type GeneratorMatch = { claim: true; format: 'comfyui-prompt' | 'comfyui-
 
 const MAX_KEY_BYTES = 79;
 
+/** Deflate method 8 and a header check value that divides by 31: the only data zlib does work on. */
+function validZlibHeader(b: Uint8Array): boolean {
+  return b.length >= 2 && (b[0] & 0x0f) === 8 && ((b[0] << 8) | b[1]) % 31 === 0;
+}
+
 /** The most one byte of deflate data can expand to. */
 const MAX_DEFLATE_RATIO = 1032;
 
@@ -49,7 +54,8 @@ function inflateCapped(compressed: Uint8Array, budget?: InflateBudget): Uint8Arr
     }
     // zlib does not say how much it produced before it failed, so a damaged chunk is charged the most it
     // could have produced: deflate cannot expand more than 1032 times, and never more than the per-value cap.
-    if (budget) budget.remaining -= Math.min(MAX_TEXT_VALUE_BYTES, budget.remaining, compressed.length * MAX_DEFLATE_RATIO);
+    // Data that fails at the zlib header did no work, so it is charged nothing.
+    if (budget && validZlibHeader(compressed)) budget.remaining -= Math.min(MAX_TEXT_VALUE_BYTES, budget.remaining, compressed.length * MAX_DEFLATE_RATIO);
     return 'damaged compressed text';
   }
 }

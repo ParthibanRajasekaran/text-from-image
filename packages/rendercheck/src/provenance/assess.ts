@@ -54,12 +54,14 @@ export function reportForTooLarge(_size: number): ProvenanceReport {
 }
 
 interface Scan {
-  /** The signals listed in the report: at most MAX_SIGNALS_LISTED, plus one claim if that was past the cap. */
+  /** The signals listed in the report: at most MAX_SIGNALS_LISTED, plus a claim of each strength that came later. */
   signals: Signal[];
   /** Every signal read, listed or not. */
   read: number;
   /** Whether any signal read is an AI claim. */
   claimed: boolean;
+  /** The claim strengths the listed signals show, because the summary is built from them. */
+  strengthsListed: Set<string>;
   unreadable: UnreadableSignal[];
   untrusted: string[];
   /** Code points held in `untrusted`, each value counted up to the per-value cap. */
@@ -69,7 +71,7 @@ interface Scan {
   budget: InflateBudget;
 }
 
-const newScan = (): Scan => ({ signals: [], read: 0, claimed: false, unreadable: [], untrusted: [], held: 0, overflowed: false, warnings: new Set(), budget: { remaining: MAX_INFLATED_TOTAL_BYTES } });
+const newScan = (): Scan => ({ signals: [], read: 0, claimed: false, strengthsListed: new Set(), unreadable: [], untrusted: [], held: 0, overflowed: false, warnings: new Set(), budget: { remaining: MAX_INFLATED_TOTAL_BYTES } });
 
 /**
  * A flat copy of the first 513 code points of a value. Built from single characters so it does not
@@ -107,18 +109,25 @@ function listUnreadable(all: readonly UnreadableSignal[]): UnreadableSignal[] {
 
 /**
  * Counts a signal and lists it while there is room. Past the cap the outcome still comes from every signal,
- * so the first AI claim is listed even then, and the report says that not all signals are listed.
+ * so an AI claim of a strength the list does not show yet is listed even then, and the report says that not
+ * all signals are listed.
  */
 function addSignal(scan: Scan, signal: Signal): void {
   scan.read++;
-  const firstClaim = signal.ai_claim && !scan.claimed;
   if (signal.ai_claim) scan.claimed = true;
+  const strength = signal.ai_claim ? String(signal.claim_strength) : undefined;
   if (scan.signals.length < MAX_SIGNALS_LISTED) {
     scan.signals.push(signal);
+    if (strength !== undefined) scan.strengthsListed.add(strength);
     return;
   }
   scan.warnings.add('signals_not_all_listed');
-  if (firstClaim && !scan.signals.some((s) => s.ai_claim)) scan.signals.push(signal);
+  // A claim of a strength the list does not show yet is listed past the cap (two strengths exist), so
+  // the outcome and the summary, which is built from the listed claims, still match what was read.
+  if (strength !== undefined && !scan.strengthsListed.has(strength)) {
+    scan.signals.push(signal);
+    scan.strengthsListed.add(strength);
+  }
 }
 
 function addXmp(scan: Scan, packet: Uint8Array): void {

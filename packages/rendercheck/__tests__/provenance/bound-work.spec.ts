@@ -3,12 +3,15 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { checkProvenance, compareReports } from '../../src/provenance';
-import { itxtChunk, simplePng, ztxtRaw } from './builders/png';
+import { chunk, itxtChunk, simplePng, ztxtRaw } from './builders/png';
+import { manifest, manifestStore } from './builders/jumbf';
+import { readTextChunk, INFLATE_BUDGET_REASON } from '../../src/provenance/pngtext';
+import { REMOTE_MANIFEST_NOTE } from '../../src/provenance/assess';
 import { iptc, xmpPacket } from './builders/xmp';
 
 const TRAINED = iptc('trainedAlgorithmicMedia');
 const CAMERA = iptc('digitalCapture');
-const BUDGET_REASON = 'inflate budget for the file is used up';
+const BUDGET_REASON = INFLATE_BUDGET_REASON;
 const xmpPng = (packet: string) => simplePng({ before: [itxtChunk('XML:com.adobe.xmp', packet)] });
 const sourceTypes = (values: string[]) => values.map((v) => `<Iptc4xmpExt:DigitalSourceType>${v}</Iptc4xmpExt:DigitalSourceType>`).join('');
 
@@ -76,6 +79,60 @@ describe('provenance-comparison: capped reports', () => {
   });
 });
 
+describe('damaged chunk charge', () => {
+  it('is never below what the chunk produced', () => {
+    // 1 MiB of zeros deflates to about 1 KiB: the most a chunk can expand, so the charge must be the cap
+    const zeros = Uint8Array.from(zlib.deflateSync(Buffer.alloc(1024 * 1024), { level: 9 }));
+    zeros[zeros.length - 1] ^= 0xff;
+    const budget = { remaining: 32 * 1024 * 1024 };
+    expect(readTextChunk('zTXt', ztxtRaw('k', zeros).subarray(8, -4), budget)).toEqual({ ok: false, reason: 'damaged compressed text' });
+    expect(32 * 1024 * 1024 - budget.remaining).toBeGreaterThanOrEqual(1024 * 1024);
+  });
+
+  it('never takes the budget below zero', () => {
+    const data = ztxtRaw('k', damagedMiB()).subarray(8, -4);
+    const budget = { remaining: 1_045_000 }; // above what the chunk produces, below the cap
+    expect(readTextChunk('zTXt', data, budget)).toEqual({ ok: false, reason: 'damaged compressed text' });
+    expect(budget.remaining).toBeGreaterThanOrEqual(0);
+  });
+
+  it('is small for a tiny damaged stream, so harmless damage does not end the scan', () => {
+    const tiny = Uint8Array.of(0x78, 0x9c, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
+    const r = checkProvenance(simplePng({ before: Array.from({ length: 300 }, (_, i) => ztxtRaw(`k${i}`, tiny)) }));
+    expect(r.unreadable_signals.every((u) => u.reason !== BUDGET_REASON)).toBe(true);
+    expect(r.warnings).not.toContain('scan_incomplete');
+  });
+
+  it('is nothing for data that fails at the zlib header, so garbage cannot starve a later claim', () => {
+    const garbage = new Uint8Array(1500).fill(0xff);
+    const claim = itxtChunk('XML:com.adobe.xmp', xmpPacket({ value: TRAINED }));
+    const r = checkProvenance(simplePng({ before: [...Array.from({ length: 200 }, (_, i) => ztxtRaw(`g${i}`, garbage)), claim, itxtChunk('parameters', 'x', true)] }));
+    expect(r.outcome).toBe('ai_claim_in_metadata');
+    expect(r.warnings).not.toContain('scan_incomplete');
+  });
+});
+
+describe('listed claims past the cap', () => {
+  it('ai-image-provenance: Summary matches claims past the cap', () => {
+    const many = itxtChunk('XML:com.adobe.xmp', xmpPacket({ extraChildren: sourceTypes([...Array.from({ length: 1500 }, () => CAMERA), TRAINED]) }));
+    const store = manifestStore(manifest({ actions: [{ action: 'c2pa.created', digitalSourceType: TRAINED }] }));
+    const r = checkProvenance(simplePng({ before: [many, chunk('caBX', store)] }));
+    expect(r.outcome).toBe('ai_claim_in_metadata');
+    expect(r.signals.some((s) => s.type === 'xmp' && s.ai_claim)).toBe(true);
+    expect(r.signals.some((s) => s.type === 'c2pa' && s.ai_claim)).toBe(true);
+    expect(r.summary).toContain('Manifest present, signature not validated.');
+    expect(r.warnings).toContain('signals_not_all_listed');
+    expect(r.signals.length).toBeLessThanOrEqual(1002);
+  });
+
+  it('lists warnings in a fixed order', () => {
+    const many = itxtChunk('XML:com.adobe.xmp', xmpPacket({ extraChildren: sourceTypes(Array.from({ length: 1500 }, () => CAMERA)) }));
+    const damaged = damagedMiB();
+    const r = checkProvenance(simplePng({ before: [many, ...Array.from({ length: 60 }, (_, i) => ztxtRaw(`k${i}`, damaged))] }));
+    expect(r.warnings.slice(0, 2)).toEqual(['scan_incomplete', 'signals_not_all_listed']);
+  });
+});
+
 describe('ai-image-provenance: CDATA source types', () => {
   it('ai-image-provenance: CDATA claim', () => {
     const plain = checkProvenance(xmpPng(xmpPacket({ value: TRAINED, form: 'element' })));
@@ -95,6 +152,16 @@ describe('ai-image-provenance: CDATA source types', () => {
     // reference decoding still applies outside CDATA
     const plain = checkProvenance(xmpPng(xmpPacket({ value: 'x&amp;y', form: 'element' })));
     expect(plain.untrusted_data[0].text).toBe('x&y');
+  });
+
+  it('does not let a CDATA section complete a reference that was opened before it', () => {
+    const r = checkProvenance(xmpPng(xmpPacket({ value: '&#x<![CDATA[41;]]>', form: 'element' })));
+    expect(r.untrusted_data[0].text).toBe('&#x41;');
+  });
+
+  it('reads CDATA in a provenance element as a remote manifest reference', () => {
+    const r = checkProvenance(xmpPng(xmpPacket({ value: CAMERA, form: 'element', extraChildren: '<dcterms:provenance><![CDATA[https://example.test/m.c2pa]]></dcterms:provenance>' })));
+    expect(r.warnings).toContain(REMOTE_MANIFEST_NOTE);
   });
 
   it('an unterminated CDATA section still makes the packet unreadable', () => {

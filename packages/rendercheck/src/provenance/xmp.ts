@@ -149,7 +149,10 @@ function tokenize(s: string): XmpRead {
       const end = s.indexOf(']]>', i + 9);
       if (end < 0) return fail('unterminated CDATA section in XMP packet');
       // CDATA text is literal: `&` is written as a reference so the later reference decoding returns it unchanged
-      if (top !== undefined && (top.ds || top.prov)) top.text += s.slice(i + 9, end).replaceAll('&', '&amp;');
+      if (top !== undefined && (top.ds || top.prov)) {
+        // an open reference before the section (`&#x` then `41;` inside it) must not be completed by the section
+        top.text = top.text.replace(/&(?=[^;&]*$)/, '&amp;') + s.slice(i + 9, end).replaceAll('&', '&amp;');
+      }
       i = end + 3;
       continue;
     }
