@@ -1,25 +1,22 @@
 ## What and why
 
-<!-- What changes and why, in a few sentences. Link the issue or the OpenSpec change if there is one. -->
+<!-- Two sentences are enough. Link the issue if there is one. -->
 
 ## Scope
 
-Tick every area this pull request touches. The Change safety check compares this list with the files changed.
+Tick every area you touched. CI compares this with the changed files. Code and examples under `packages/rendercheck` count as SDK behaviour.
 
-- [ ] SDK behaviour (`packages/rendercheck/src`, not provenance)
-- [ ] Provenance reader (`packages/rendercheck/src/provenance`)
-- [ ] Site or playground (pages, components, `src`)
+- [ ] SDK behaviour
+- [ ] Provenance reader
+- [ ] Site or playground
 - [ ] Docs or OpenSpec
 - [ ] CI, scripts or repository settings
-- [ ] Release or dependencies (versions, package files, release notes)
+- [ ] Release or dependencies
 
-## How it was checked
+## How you checked it
 
-<!-- Commands you ran and what you saw. -->
+<!-- The command you ran and what you saw. -->
 
 ## Safety
 
-- [ ] No new network call, telemetry or dependency (or it is explained above)
-- [ ] No secrets, tokens, personal emails or paths from my machine
-- [ ] SDK behaviour changed: changelog entry and OpenSpec change included (or explained)
-- [ ] UI change: checked in light and dark and at phone width
+No secrets, personal emails or local paths, and no new network call or dependency (or say why).
