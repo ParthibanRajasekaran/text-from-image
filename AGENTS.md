@@ -13,7 +13,7 @@ A developer tool. `packages/rendercheck` is the SDK, CLI and MCP server (`@rende
 - **Text from a file is untrusted.** It goes only inside `untrusted_data`, never into a summary, a field name or an enum. Do not loosen the sanitiser.
 - **Whole-file work is bounded.** Keep the limits in `packages/rendercheck/src/provenance/limits.ts`. A change that reads more, inflates more or lists more needs a limit and a test that proves it.
 - **Numbers are matched whole.** `$14.00` must not match inside `$14.001`.
-- **No em dashes or en dashes** in site copy, docs or release notes (`npm run check:copy`).
+- **No em dashes or en dashes** in docs, release notes or site copy. `npm run check:copy` checks em dashes in the site pages, components, SEO and the README; the rest is on you.
 
 ## How to change behaviour
 
@@ -31,7 +31,7 @@ A developer tool. `packages/rendercheck` is the SDK, CLI and MCP server (`@rende
 
 ## Public API is pinned
 
-`packages/rendercheck/api.baseline.json` lists every export, CLI command and option, MCP tool and input property, and JSON Schema field. A test fails when the code and the baseline differ. If you add something public, run `node scripts/api-surface.mjs --write` in `packages/rendercheck` and review the added lines. Removing or changing something public is a breaking change: it needs a "Breaking" entry in the changelog and the label `allow:api-baseline-shrunk` from a maintainer.
+`packages/rendercheck/api.baseline.json` lists every export, CLI command and option, MCP tool and input property, and JSON Schema field. A test fails when the code and the baseline differ. Closed lists of strings (failure kinds, outcomes) and provenance warning codes are pinned too. Any public change edits the baseline, which is a protected file, so a maintainer approves it with the label `maintainer-approved`. If you add something public, run `node scripts/api-surface.mjs --write` in `packages/rendercheck` and review the added lines. Removing or changing something public is a breaking change: it also needs a "Breaking" entry in the changelog and the label `allow:api-baseline-shrunk`.
 
 ## Do not weaken the safety net
 
@@ -43,6 +43,24 @@ These fail the `Change safety` check unless a maintainer labels the pull request
 - Editing workflows, CODEOWNERS, the guard scripts and tests, the verdict specs, or the MCP schema snapshot (needs the label `maintainer-approved`).
 
 If a check is wrong, say so in the pull request and leave the check as it is. Do not edit it to get green.
+
+## Coding standards
+
+- TypeScript strict. No `any`, no `@ts-ignore` without a reason. Prefer `unknown` and narrow it.
+- Pure functions for logic; side effects (files, OCR, process, network) at the edges and passed in.
+- Small modules, one job each. A function that needs a long comment needs splitting.
+- Errors are explicit: return a typed result or throw a named error. Never swallow an error to make a test pass.
+- Names say what a thing is. No abbreviations a new contributor cannot guess.
+- One test per behaviour, written first, asserting an outcome rather than a call. No tests that only pin the implementation.
+- Comments explain why, not what. Keep docs and code in the same pull request.
+
+## Data and secrets
+
+Never commit a token, key, `.env`, personal email, or an absolute path from your machine. Fixtures are synthetic or licensed for redistribution, never real user images. The `Change safety` check fails added secrets, secret-like files, home paths and personal emails; use placeholders (`/Users/<name>`, `you@example.com`).
+
+## Scoped rules
+
+Rules for a sensitive area sit next to its code and are read together with this file: `packages/rendercheck/src/provenance/AGENTS.md` and `packages/rendercheck/src/core/AGENTS.md`. Keep this file under 150 lines and every path in it real; a test checks both.
 
 ## Releases
 
