@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A CDATA section inside an XMP source type element is now read as the value, literally. Before, a well-formed packet with `<![CDATA[...trainedAlgorithmicMedia]]>` reported `no_provenance_found` with no warning.
-- A compressed PNG text chunk that fails to inflate now counts against the 32 MiB inflate budget, as much as it could have produced. A file of thousands of damaged chunks used to cost gigabytes of inflate work and report no warning; it now stops at the budget and adds `scan_incomplete`.
-- A report lists at most 1,000 signals. The outcome is still decided from every signal read, an AI claim is always listed when one was read, and the report adds the warning `signals_not_all_listed`. A file with hundreds of thousands of source types used to produce a report of tens of megabytes. `provenance diff` treats such a report as an incomplete scan (`original_scan_incomplete`, `processed_scan_incomplete`).
+- A compressed PNG text chunk that fails to inflate now counts against the 32 MiB inflate budget, as much as it could have produced (nothing if it fails at the zlib header). A file of thousands of damaged chunks used to cost gigabytes of inflate work and report no warning; it now stops at the budget and adds `scan_incomplete`.
+- A report lists at most 1,000 signals, plus an AI claim of each claim strength that came later (at most two more). The outcome is still decided from every signal read, so it and the summary match what was read, and the report adds the warning `signals_not_all_listed`. A file with hundreds of thousands of source types used to produce a report of tens of megabytes. `provenance diff` treats such a report as an incomplete scan (`original_scan_incomplete`, `processed_scan_incomplete`).
 
 ## [0.10.0] - 2026-12-31
 

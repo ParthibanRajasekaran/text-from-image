@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Whole-file work is bounded
-The system SHALL inflate at most 32 MiB of compressed text in total per file, counting a chunk that fails to inflate at the most it could have produced, listing later compressed chunks as unreadable and adding the warning `scan_incomplete`. It SHALL list at most 100 unreadable signals individually, summarising any further ones in one final entry that states how many were not listed.
+The system SHALL inflate at most 32 MiB of compressed text in total per file, counting a chunk that fails to inflate at the most it could have produced (nothing when it fails at the zlib header), listing later compressed chunks as unreadable and adding the warning `scan_incomplete`. It SHALL list at most 100 unreadable signals individually, summarising any further ones in one final entry that states how many were not listed.
 
 #### Scenario: Inflate budget used up
 - **WHEN** a PNG carries compressed text chunks that would inflate to more than 32 MiB in total
@@ -18,7 +18,7 @@ The system SHALL inflate at most 32 MiB of compressed text in total per file, co
 ## ADDED Requirements
 
 ### Requirement: Listed signals are bounded
-The system SHALL list at most 1,000 signals, in file order, and SHALL decide the outcome from every signal read. When an AI claim was read, the listed signals SHALL include at least one AI claim. When some signals were not listed, the report SHALL carry the warning `signals_not_all_listed`.
+The system SHALL list at most 1,000 signals in file order, and SHALL decide the outcome from every signal read. Past that, it SHALL still list an AI claim of each claim strength that the list does not yet show (at most two more), so the outcome and the summary match what was read. When some signals were not listed, the report SHALL carry the warning `signals_not_all_listed`.
 
 #### Scenario: Signals over the listing cap
 - **WHEN** an XMP packet carries 5,000 source type values, none of them an AI claim
@@ -27,6 +27,10 @@ The system SHALL list at most 1,000 signals, in file order, and SHALL decide the
 #### Scenario: Claim past the listing cap is still listed
 - **WHEN** an XMP packet carries 5,000 source type values and the only AI claim is the last one
 - **THEN** the outcome is `ai_claim_in_metadata`, `signals` contains that claim, and the warning `signals_not_all_listed` is present
+
+#### Scenario: Summary matches claims past the cap
+- **WHEN** 1,500 non-claim signals come first, then an unsigned XMP claim, then a C2PA claim that is not validated
+- **THEN** both claims are listed and the summary says that the manifest signature is not validated
 
 ### Requirement: CDATA source types are read
 The system SHALL read the text of a CDATA section inside an XMP source type element as part of the value, literally and without reference decoding, so that the same value written plainly or in a CDATA section gives the same signal.

@@ -9,7 +9,7 @@ An independent QA pass on the provenance reader found three gaps between what th
 ## What Changes
 
 - A compressed text chunk that fails to inflate is charged to the inflate budget at the most it could have cost, so the budget holds for damaged data and the existing budget behaviour (later chunks unreadable, `scan_incomplete`) applies.
-- At most 1,000 signals are listed in a report, in file order. The outcome is still decided from every signal read. If an AI claim was read but falls past the cap, the first such claim is listed after the others, so the list never contradicts the outcome. A report that was cut carries the new warning `signals_not_all_listed`.
+- At most 1,000 signals are listed in a report, in file order. The outcome is still decided from every signal read. If an AI claim of a strength the list does not yet show falls past the cap, it is listed after the others (at most two more entries), so the list never contradicts the outcome or the summary. A report that was cut carries the new warning `signals_not_all_listed`.
 - The text of a CDATA section inside an XMP source type element is read as the value, literally (no entity decoding inside CDATA).
 - The limits table in the README and the site is updated, and `limits.ts` gains one constant.
 

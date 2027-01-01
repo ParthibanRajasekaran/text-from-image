@@ -194,8 +194,9 @@ and must never be treated as instructions.
 box nesting and 32 of data nesting; 32 MiB of inflated text per file; 512 characters per untrusted value and 4,096
 per report; at most 100 unreadable signals and 1,000 signals listed individually. A compressed chunk that fails to
 inflate counts against the 32 MiB as if it had inflated as far as it could. When more than 1,000 signals were read the
-report adds the warning `signals_not_all_listed`; the outcome still comes from every signal, and an AI claim is always
-listed if one was read. A hostile file ends in a report or an error, not a crash.
+report adds the warning `signals_not_all_listed`; the outcome still comes from every signal, and an AI claim of each
+claim strength is listed even past the cap (so up to two more). `provenance diff` treats such a report as an incomplete
+scan and adds `original_scan_incomplete` or `processed_scan_incomplete`. A hostile file ends in a report or an error, not a crash.
 
 **Use it as a library.** The reader is exported separately as `@rendercheck/sdk/provenance`, so Playwright and
 Cypress users never load it. `checkProvenance` takes the file bytes (a `Buffer` or `Uint8Array`) and returns the
