@@ -18,8 +18,9 @@
  *   attribute, a tag with no name, an `xmlns:` with no prefix name) and structural (a stray or
  *   mismatched end tag, an element still open at the end of the packet).
  * - Namespace URIs are compared as written (after character references), never trimmed.
- * - Known false negative, accepted by design decision 6: a source type held in rdf:Bag or rdf:li
- *   children of a DigitalSourceType element gives no signal (only its own text counts).
+ * - A source type written as a list is read: each rdf:li (text or rdf:resource) inside an rdf:Bag, rdf:Seq
+ *   or rdf:Alt that is a direct child of a DigitalSourceType element is its own value. Only that shape
+ *   counts, so a list anywhere else gives no signal.
  * - Nesting is tracked with an explicit stack and capped at MAX_ELEMENT_DEPTH open elements.
  * - The only input forms are UTF-8 (with or without a byte order mark). UTF-16 and any NUL byte are
  *   unreadable.
@@ -41,6 +42,10 @@ interface Frame {
   name: string;
   declared: string[];
   ds: boolean;
+  /** An rdf:Bag, rdf:Seq or rdf:Alt directly inside a source type element. */
+  list: boolean;
+  /** An rdf:li of such a list: its value is read like a source type, but it holds no list of its own. */
+  item: boolean;
   prov: boolean;
   text: string;
 }
@@ -221,7 +226,7 @@ function tokenize(s: string): XmpRead {
     }
     i = p;
 
-    const frame: Frame = { name, declared: [], ds: false, prov: false, text: '' };
+    const frame: Frame = { name, declared: [], ds: false, list: false, item: false, prov: false, text: '' };
     for (const [aName, raw] of attrs) {
       let prefix: string | undefined;
       if (aName === 'xmlns') prefix = '';
@@ -242,6 +247,8 @@ function tokenize(s: string): XmpRead {
     const elocal = colon < 0 ? name : name.slice(colon + 1);
     if (ens === IPTC_NS && elocal === 'DigitalSourceType') frame.ds = true;
     if (ens === DCTERMS_NS && elocal === 'provenance') frame.prov = true;
+    if (ens === RDF_NS && parent?.ds && !parent.item && (elocal === 'Bag' || elocal === 'Seq' || elocal === 'Alt')) frame.list = true;
+    if (ens === RDF_NS && parent?.list && elocal === 'li') frame.ds = frame.item = true;
 
     for (const [aName, raw] of attrs) {
       if (aName === 'xmlns' || aName.startsWith('xmlns:')) continue;

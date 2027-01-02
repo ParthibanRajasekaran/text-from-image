@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The provenance reader now reads an XMP source type written as a list: each `rdf:li` inside an `rdf:Bag`, `rdf:Seq` or `rdf:Alt` directly under `Iptc4xmpExt:DigitalSourceType` is judged like any other source type. Before, an AI claim written that way gave no signal and no warning. Lists anywhere else are still not read.
+
 ### Documentation
 
 - README: a table of every provenance warning code and what it means, and the Security page now states the 1,000 listed-signal limit and that a stopped scan shows in the warnings.

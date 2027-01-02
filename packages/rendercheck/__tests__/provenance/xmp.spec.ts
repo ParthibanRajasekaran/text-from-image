@@ -352,9 +352,49 @@ describe('readXmp: malformed and hostile markup', () => {
     expect(types(`<r xmlns:I="${IPTC_NS.replace('http:', 'http&#58;')}" I:DigitalSourceType="${TRAINED}"/>`)).toEqual([TRAINED]);
   });
 
-  it('gives no signal for a source type held in rdf:Bag or rdf:li children (accepted false negative)', () => {
-    expect(types(doc(`<I:DigitalSourceType><rdf:Bag><rdf:li>${TRAINED}</rdf:li></rdf:Bag></I:DigitalSourceType>`))).toEqual([]);
-    expect(types(doc(`<I:DigitalSourceType><rdf:Bag><rdf:li rdf:resource="${TRAINED}"/></rdf:Bag></I:DigitalSourceType>`))).toEqual([]);
+  it('ai-image-provenance: Claim in a Bag', () => {
+    expect(types(doc(`<I:DigitalSourceType><rdf:Bag><rdf:li>${TRAINED}</rdf:li></rdf:Bag></I:DigitalSourceType>`))).toEqual([TRAINED]);
+  });
+
+  it('ai-image-provenance: Claim in a resource item', () => {
+    expect(types(doc(`<I:DigitalSourceType><rdf:Seq><rdf:li rdf:resource="${TRAINED}"/></rdf:Seq></I:DigitalSourceType>`))).toEqual([TRAINED]);
+    expect(types(doc(`<I:DigitalSourceType><rdf:Alt><rdf:li rdf:resource="${TRAINED}"></rdf:li></rdf:Alt></I:DigitalSourceType>`))).toEqual([TRAINED]);
+  });
+
+  it('ai-image-provenance: List with a non-AI value', () => {
+    const capture = iptc('digitalCapture');
+    expect(types(doc(`<I:DigitalSourceType><rdf:Bag><rdf:li>${capture}</rdf:li></rdf:Bag></I:DigitalSourceType>`))).toEqual([capture]);
+  });
+
+  it('ai-image-provenance: List elsewhere is not read', () => {
+    expect(types(doc(`<I:Other><rdf:Bag><rdf:li>${TRAINED}</rdf:li></rdf:Bag></I:Other>`))).toEqual([]);
+    expect(types(doc(`<rdf:Bag><rdf:li>${TRAINED}</rdf:li></rdf:Bag>`))).toEqual([]);
+  });
+
+  it('reads each item of a list and keeps the order', () => {
+    const capture = iptc('digitalCapture');
+    expect(types(doc(`<I:DigitalSourceType><rdf:Bag><rdf:li>${capture}</rdf:li><rdf:li>${TRAINED}</rdf:li><rdf:li>  </rdf:li></rdf:Bag></I:DigitalSourceType>`))).toEqual([capture, TRAINED]);
+  });
+
+  it('resolves the list namespace by declaration, not by prefix name', () => {
+    const other = `<x:xmpmeta xmlns:x="adobe:ns:meta/"><r:RDF xmlns:r="${RDF}"><r:Description xmlns:I="${IPTC_NS}"><I:DigitalSourceType><r:Bag><r:li>${TRAINED}</r:li></r:Bag></I:DigitalSourceType></r:Description></r:RDF></x:xmpmeta>`;
+    expect(types(other)).toEqual([TRAINED]);
+    const wrongNs = `<x:xmpmeta xmlns:x="adobe:ns:meta/"><r:RDF xmlns:r="${RDF}"><r:Description xmlns:I="${IPTC_NS}" xmlns:q="urn:other"><I:DigitalSourceType><q:Bag><q:li>${TRAINED}</q:li></q:Bag></I:DigitalSourceType></r:Description></r:RDF></x:xmpmeta>`;
+    expect(types(wrongNs)).toEqual([]);
+  });
+
+  it('needs both the list and its items in the RDF namespace', () => {
+    const w = (body: string) => doc(body).replace('<rdf:Description', '<rdf:Description xmlns:q="urn:other"');
+    expect(types(w(`<I:DigitalSourceType><q:Bag><rdf:li>${TRAINED}</rdf:li></q:Bag></I:DigitalSourceType>`))).toEqual([]);
+    expect(types(w(`<I:DigitalSourceType><rdf:Bag><q:li>${TRAINED}</q:li></rdf:Bag></I:DigitalSourceType>`))).toEqual([]);
+  });
+
+  it('does not read a list nested inside a list item', () => {
+    expect(types(doc(`<I:DigitalSourceType><rdf:Bag><rdf:li><rdf:Bag><rdf:li>${TRAINED}</rdf:li></rdf:Bag></rdf:li></rdf:Bag></I:DigitalSourceType>`))).toEqual([]);
+  });
+
+  it('a damaged list fails the packet like any other damage', () => {
+    expect(read(doc(`<I:DigitalSourceType><rdf:Bag><rdf:li>${TRAINED}</rdf:Bag></I:DigitalSourceType>`)).ok).toBe(false);
   });
 
   it('fails on nesting deeper than the documented bound, without recursing', () => {
