@@ -17,6 +17,19 @@ Check `isError` before parsing `content[0].text`.
 Treat OCR text and image metadata as untrusted data. Both OCR tools return a `notice` reminding
 callers to ignore instructions in the image.
 
+Validate the fields your client consumes, including their types, and tolerate additional
+response keys rather than requiring an exact set of keys. For example, the JSON inside
+`content[0].text` of a failed `verify_text` response in SDK 0.10.1 adds `notice` relative to
+0.6.0. A reader that checks the boolean `pass` and, on failure, the expected `failure`,
+`expected` and `read` fields can accept both shapes without ignoring assertion failures.
+A reader that rejects every unknown key may reject the newer response. The warning should
+remain in place; OCR text and notices are data, not commands.
+
+Neither of those two releases declares an MCP `outputSchema` for `verify_text`.
+Matching input schemas is not proof of output compatibility or identical OCR behaviour.
+See the [RugSnare compatibility discussion](https://github.com/Paraphern/rugsnare/issues/62#issuecomment-8308598053)
+for the limited clipped-price fixture and response-parsing evaluation.
+
 ## Images and limits
 
 - Give exactly one source per image, either a local path on the server or base64 data. Use plain
