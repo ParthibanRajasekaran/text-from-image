@@ -122,6 +122,36 @@ describe('MCP server (in-memory transport)', () => {
     expect(err.isError).toBe(true);
   }, 120_000);
 
+  it('accepts additional MCP response fields while still rejecting a changed assertion result', async () => {
+    const client = await connect();
+    try {
+      const response = await client.callTool({
+        name: 'verify_text',
+        arguments: { image_path: fx('total-eur'), expected: 'Total: $14.00' },
+      }) as { content: { text: string }[]; isError?: boolean };
+      expect(response.isError).not.toBe(true);
+      const body = JSON.parse(response.content[0].text) as Record<string, unknown>;
+      const { notice, ...legacyShape } = body;
+      expect(typeof notice).toBe('string');
+
+      // Example of a consumer validating the fields it uses, not the complete key set.
+      const matchesFailedAssertion = (value: unknown) => {
+        if (typeof value !== 'object' || value === null) return false;
+        const result = value as Record<string, unknown>;
+        return result.pass === false && result.failure === 'NOT_FOUND' &&
+          result.expected === 'Total: $14.00' && result.read === 'Total: €14.00';
+      };
+      expect(matchesFailedAssertion(body)).toBe(true);
+      // An illustrative legacy shape, not a second historical SDK invocation.
+      expect(matchesFailedAssertion(legacyShape)).toBe(true);
+      expect(matchesFailedAssertion({ ...body, pass: true })).toBe(false);
+      expect(matchesFailedAssertion({ ...body, read: undefined })).toBe(false);
+      expect(matchesFailedAssertion({ ...body, failure: 'LOW_CONFIDENCE' })).toBe(false);
+    } finally {
+      await client.close();
+    }
+  }, 60_000);
+
   it('logs usage locally only', () => {
     const s = summarize(readUsage());
     expect(s.bySurface.mcp).toBeGreaterThanOrEqual(4);
